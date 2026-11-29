@@ -736,6 +736,42 @@
   .ext-status { font-size: 12px; color: var(--gray-text); margin-top: 8px; }
   .ext-status.err { color: #c62828; font-weight: 700; }
   @media (max-width: 600px) { .ext-field { flex-direction: column; align-items: stretch; } .ext-field span { flex: none; } }
+  /* ================= 畑（苗と収穫） ================= */
+  .sprout { display: inline-flex; align-items: flex-end; margin-right: 6px; vertical-align: -3px; }
+  .sprout svg { display: block; }
+  .sprout .veg { margin-left: -7px; margin-bottom: 4px; }
+  .task.done .sprout { display: none; }
+  .harvest-mark { display: inline-flex; margin-right: 6px; vertical-align: -4px; }
+  .harvest-toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+    display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: 6px;
+    padding: 10px 16px; box-shadow: 0 6px 20px rgba(0,0,0,0.12); transition: all 0.25s; z-index: 300; max-width: 90vw;
+  }
+  .harvest-toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .harvest-toast b { display: block; font-size: 13.5px; color: var(--text); }
+  .harvest-toast small { display: block; font-size: 11.5px; color: var(--gray-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 60vw; }
+  .hv-top { display: flex; gap: 16px; align-items: stretch; flex-wrap: wrap; margin-bottom: 12px; }
+  .hv-big { flex: 0 0 180px; background: var(--canvas); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; }
+  .hv-label { font-size: 12.5px; color: var(--gray-text); font-weight: 700; }
+  .hv-num { font-size: 44px; font-weight: 600; color: var(--text); line-height: 1.1; font-family: "Jost", sans-serif; }
+  .hv-num small { font-size: 14px; margin-left: 4px; color: var(--gray-text); }
+  .hv-sub { font-size: 12px; color: var(--gray-text); margin-top: 4px; }
+  .hv-basket { flex: 1 1 300px; display: flex; flex-wrap: wrap; gap: 4px; align-content: flex-start; border: 1px dashed var(--line); border-radius: 6px; padding: 10px; min-height: 90px; background: #fff; }
+  .hv-veg { display: inline-flex; padding: 2px; border-radius: 4px; }
+  .hv-veg:hover { background: var(--canvas); }
+  .hv-season { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: var(--gray-text); margin-bottom: 14px; }
+  .hv-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 4px; border: 1px solid var(--line); border-radius: 4px; background: #fff; color: var(--text); }
+  .hv-months { display: flex; flex-direction: column; gap: 4px; }
+  .hv-row { display: grid; grid-template-columns: 92px 1fr 46px minmax(0, 200px); align-items: center; gap: 10px; font-size: 12.5px; padding: 4px 6px; border-radius: 4px; }
+  .hv-row.now { background: var(--canvas); font-weight: 700; }
+  .hv-m { color: var(--text); }
+  .hv-bar { height: 10px; background: color-mix(in srgb, var(--line) 50%, #fff); border-radius: 0 3px 3px 0; overflow: hidden; }
+  .hv-fill { display: block; height: 100%; background: var(--blue-700); border-radius: 0 3px 3px 0; }
+  .hv-n { text-align: right; font-variant-numeric: tabular-nums; color: var(--text); }
+  .hv-vs { display: flex; gap: 6px; }
+  .hv-mini { display: inline-flex; align-items: center; gap: 2px; font-size: 11px; color: var(--gray-text); }
+  .season-tag { display: inline-block; margin-left: 6px; font-size: 11px; padding: 0 6px; border-radius: 3px; background: rgba(255,255,255,0.2); }
+  @media (max-width: 600px) { .hv-row { grid-template-columns: 70px 1fr 40px; } .hv-vs { display: none; } .hv-big { flex: 1 1 100%; } }
   .sort-wrap { font-size: 12px; color: var(--gray-text); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
   .sort-sel {
     font-size: 12px;
@@ -1291,6 +1327,341 @@
   .th-color-u { border-left: 1px dashed var(--line); padding-left: 10px; }
   .th-color-u.off input[type="color"], .th-color-u.off input[type="text"] { opacity: 0.4; }
   .th-color-u input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--blue-700); }
+
+  /* ================= 上部の帯をアクセント色で塗る ================= */
+  .page-header { background: var(--blue-700) !important; color: #fff; box-shadow: none; border-bottom: 0; }
+  .page-header .date-day { color: #fff; }
+  .page-header .date-ym { color: rgba(255,255,255,0.85); }
+  .page-header .date-wd { background: rgba(255,255,255,0.18); border-color: rgba(255,255,255,0.35); color: #fff; }
+  .page-header .place-sel { background: rgba(255,255,255,0.18); border-color: rgba(255,255,255,0.45); color: #fff; }
+  .page-header .place-sel option { color: #23313f; }
+  .page-header .app-tools button { background: #fff; border-color: transparent; color: var(--text); }
+  .page-header .app-tools button:hover { background: rgba(255,255,255,0.88); }
+  .page-header .nav { border-color: rgba(255,255,255,0.6); background: transparent; }
+  .page-header .nav button, .page-header .nav button:not(:disabled) { color: #fff !important; }
+  .page-header .nav button + button { border-left-color: rgba(255,255,255,0.4); }
+  .page-header .nav button:hover:not(:disabled) { background: rgba(255,255,255,0.16); }
+  .page-header .nav button:disabled { color: rgba(255,255,255,0.6) !important; }
+  .past-banner { border-top: 0; }
+
+  /* ================= 色のテーマ：大きな色見本 ================= */
+  .th-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+  .th-item { flex-direction: column; align-items: stretch; gap: 8px; padding: 8px; }
+  .th-item.on { padding: 7px; }
+  .th-big { display: flex; border-radius: 4px; overflow: hidden; border: 1px solid rgba(0,0,0,0.08); height: 84px; }
+  .th-cell { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 8px 4px 7px; min-width: 0; }
+  .th-cell .th-en { font-family: Georgia, "Times New Roman", serif; font-size: 12.5px; line-height: 1.2; }
+  .th-cell .th-ja { font-size: 9.5px; opacity: 0.9; }
+  .th-cell .th-hex { font-family: Georgia, serif; font-size: 11px; margin-top: auto; }
+  .th-item .th-text { padding: 0 2px; }
+  .th-item .th-text small { white-space: normal; }
+  .th-del { position: absolute; bottom: 8px; right: 8px; }
+
+  /* ================= 上部をシャープに整理 ================= */
+  /* ログイン情報：右上に小さく1行で */
+  .account-bar {
+    display: flex; justify-content: flex-end; align-items: center; gap: 10px;
+    background: transparent !important; border: 0 !important; box-shadow: none !important;
+    padding: 0 2px !important; margin: 0 0 8px !important; min-height: 26px;
+  }
+  .acct-info { gap: 6px; font-size: 12.5px; }
+  .acct-info img { width: 20px; height: 20px; }
+  .acct-info .acct-mail { display: none; }
+  .acct-info .acct-name { font-weight: 600; color: var(--text); }
+  .acct-actions { gap: 8px; }
+  .sync-status { font-size: 11.5px; }
+  .sync-status.ok::before { content: "●"; font-size: 8px; margin-right: 4px; vertical-align: 1px; }
+  .acct-btn { padding: 4px 10px; font-size: 12px; border-radius: 4px; box-shadow: none; }
+  .acct-btn.secondary { background: transparent; border: 1px solid var(--line); color: var(--gray-text); }
+  .acct-btn.secondary:hover { color: var(--text); background: #fff; }
+
+  /* 上部の帯：左に日付、右に1列で「日付移動・本日終了・道具」 */
+  .page-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 14px 20px !important; }
+  .date-block { display: flex; align-items: center; gap: 12px; }
+  .date-day { font-size: 38px; line-height: 1; }
+  .date-meta { display: flex; flex-direction: column; gap: 5px; }
+  .date-ym { font-size: 13px; line-height: 1.2; }
+  .date-row { gap: 6px; }
+  .date-wd { font-size: 12px; padding: 1px 8px; line-height: 20px; }
+  .place-sel { font-size: 12px; height: 24px; padding: 0 4px; }
+  .header-right { flex-direction: row !important; align-items: center; gap: 8px !important; flex-wrap: wrap; justify-content: flex-end; }
+  .page-header .nav button { height: 32px; }
+  .top-end-bar { display: flex; gap: 6px; padding: 0 !important; background: transparent !important; border: 0 !important; justify-content: flex-end; }
+  .top-end-bar .end-day-btn {
+    height: 32px; padding: 0 14px !important; font-size: 13px !important; font-weight: 700;
+    background: #fff !important; color: var(--blue-700) !important; border: 0 !important; border-radius: 4px; box-shadow: none !important;
+  }
+  .top-end-bar .end-day-btn:hover { background: rgba(255,255,255,0.88) !important; }
+  .top-end-bar .undo-end-btn {
+    height: 32px; padding: 0 10px !important; font-size: 12px !important; margin: 0;
+    background: transparent !important; color: #fff !important; border: 1px solid rgba(255,255,255,0.6) !important; border-radius: 4px;
+  }
+  .top-end-bar .undo-end-btn.is-disabled { display: none; }
+  .page-header .app-tools { gap: 4px; padding-left: 8px; border-left: 1px solid rgba(255,255,255,0.35); }
+  .page-header .app-tools button {
+    height: 32px; padding: 0 10px; font-size: 12.5px; background: transparent !important; color: #fff !important;
+    border: 1px solid transparent !important; border-radius: 4px;
+  }
+  .page-header .app-tools button .ico { color: #fff !important; }
+  .page-header .app-tools button:hover { background: rgba(255,255,255,0.16) !important; }
+  .page-header .app-tools button.icon-only { padding: 0 8px; }
+
+  /* 入力欄：1行の高さで横一列に揃える */
+  .add-row { align-items: stretch; padding: 12px 20px !important; gap: 6px !important; }
+  .add-row textarea#taskInput { min-height: 40px; height: 40px; padding: 9px 12px; line-height: 1.5; resize: none; border-radius: 4px; }
+  .add-row input[type="date"], .add-row .urgent-toggle, .add-row #addBtn { height: 40px; align-self: flex-start; border-radius: 4px; }
+  .add-row input[type="date"] { padding: 0 8px; }
+  .add-row .urgent-toggle { padding: 0 12px; }
+  .add-row #addBtn { padding: 0 20px; font-size: 14px; }
+  .toolbar { padding: 8px 20px !important; }
+  @media (max-width: 760px) {
+    .header-right { width: 100%; justify-content: space-between; }
+    .page-header .app-tools { border-left: 0; padding-left: 0; }
+  }
+  .add-row input[type="date"], .add-row .urgent-toggle, .add-row #addBtn { height: 40px !important; min-height: 0 !important; box-sizing: border-box; padding-top: 0 !important; padding-bottom: 0 !important; }
+  @media (max-width: 600px) { .add-row textarea#taskInput { flex: 1 1 100%; } }
+
+  /* ================= スマホ表示の修正 ================= */
+  @media (hover: none), (max-width: 600px) {
+    /* 操作ボタンは重ねず、常に本文の下に1列で表示 */
+    .task .act {
+      position: static !important; opacity: 1 !important; pointer-events: auto !important;
+      background: transparent !important; box-shadow: none !important; padding: 0 !important;
+    }
+  }
+  @media (max-width: 600px) {
+    body { padding: 12px 10px 40px !important; }
+    .task { padding: 10px 12px !important; gap: 8px !important; align-items: flex-start; }
+    .task .drag-handle.off { display: none; }
+    .task .body { flex: 1 1 calc(100% - 40px) !important; min-width: 0 !important; }
+    .task > .badge-due { order: 5; margin-left: 30px; }
+    .task > .act { order: 6; flex: 1 1 auto; justify-content: flex-end; margin-left: auto; gap: 0; }
+    .task > .badge-due { align-self: center; }
+    .task > .inline-detail { order: 7; }
+    .task .icon-btn { width: 34px; height: 32px; opacity: 0.6; }
+    .col-wait .task { margin: 0 0 6px; }
+    .section-head { padding: 12px 12px 6px !important; }
+    .add-row { padding: 10px 12px !important; flex-wrap: wrap; }
+    .add-row input[type="date"] { flex: 1 1 0; min-width: 0; }
+    .add-row .urgent-toggle { flex: 0 0 auto; }
+    .add-row #addBtn { flex: 0 0 auto; padding: 0 16px !important; }
+    .toolbar { padding: 8px 12px !important; flex-wrap: wrap; gap: 6px; }
+    .page-header { padding: 12px 14px !important; gap: 10px; }
+    .date-day { font-size: 34px; }
+    .header-right { gap: 6px !important; }
+    .page-header .app-tools { width: 100%; justify-content: space-between; border-top: 1px solid rgba(255,255,255,0.25); padding-top: 6px; }
+    .page-header .app-tools button { flex: 1 1 0; justify-content: center; }
+    .page-footer { padding: 14px 12px !important; }
+  }
+
+  /* ================= 畑らしさ：白っぽく透ける面＋うっすら野菜の背景 ================= */
+  body.farm {
+    background-color: color-mix(in srgb, var(--page-bg, #f6f4ef) 55%, #ffffff) !important;
+    background-image: var(--veg-pattern), linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0)) !important;
+    background-size: 240px 290px, 100% 100% !important;
+    background-attachment: fixed;
+  }
+  body.farm .page {
+    background: rgba(255, 255, 255, 0.78) !important;
+    -webkit-backdrop-filter: blur(8px) saturate(1.1); backdrop-filter: blur(8px) saturate(1.1);
+    border: 1px solid rgba(255,255,255,0.9) !important;
+    box-shadow: 0 2px 14px color-mix(in srgb, var(--text) 8%, transparent) !important;
+  }
+  /* 上部：白く透ける帯＋季節色の文字（下に土の色の細い線） */
+  body.farm .page-header {
+    background: rgba(255,255,255,0.55) !important; color: var(--text) !important;
+    border-bottom: 1px solid color-mix(in srgb, var(--blue-700) 25%, transparent) !important;
+    box-shadow: inset 0 3px 0 var(--blue-700) !important;
+  }
+  body.farm .page-header .date-day { color: var(--blue-700) !important; }
+  body.farm .page-header .date-ym { color: var(--gray-text) !important; }
+  body.farm .page-header .season-tag { background: color-mix(in srgb, var(--blue-700) 14%, #fff); color: var(--blue-700); font-weight: 700; }
+  body.farm .page-header .date-wd { background: #fff !important; border: 1px solid var(--line) !important; color: var(--text) !important; }
+  body.farm .page-header .place-sel { background: #fff !important; border: 1px solid var(--line) !important; color: var(--text) !important; }
+  body.farm .page-header .nav { border-color: var(--line) !important; background: #fff !important; }
+  body.farm .page-header .nav button, body.farm .page-header .nav button:not(:disabled) { color: var(--text) !important; }
+  body.farm .page-header .nav button + button { border-left-color: var(--line) !important; }
+  body.farm .page-header .nav button:hover:not(:disabled) { background: var(--canvas) !important; }
+  body.farm .page-header .nav button:disabled { color: #a5adb5 !important; }
+  body.farm .top-end-bar .end-day-btn { background: var(--blue-700) !important; color: #fff !important; }
+  body.farm .top-end-bar .end-day-btn:hover { background: var(--blue-900) !important; }
+  body.farm .top-end-bar .undo-end-btn { color: var(--text) !important; border-color: var(--line) !important; background: #fff !important; }
+  body.farm .page-header .app-tools { border-left-color: var(--line) !important; }
+  body.farm .page-header .app-tools button { color: var(--text) !important; }
+  body.farm .page-header .app-tools button .ico { color: var(--blue-700) !important; }
+  body.farm .page-header .app-tools button:hover { background: color-mix(in srgb, var(--blue-700) 8%, #fff) !important; }
+  /* 面も白く透けるように */
+  body.farm .add-row, body.farm .page-footer, body.farm .top-end-bar { background: color-mix(in srgb, var(--canvas) 45%, transparent) !important; }
+  body.farm .toolbar { background: rgba(255,255,255,0.5) !important; }
+  body.farm .task-list, body.farm .task { background-color: transparent; }
+  @media (min-width: 860px) { body.farm .col-wait { background: color-mix(in srgb, var(--canvas) 50%, transparent) !important; } }
+  body.farm .col-wait .task { background: rgba(255,255,255,0.85) !important; }
+  body.farm .account-bar { background: transparent !important; }
+  /* 畝（うね）のような区切り線 */
+  body.farm .col-main .task, body.farm .col-done .task { border-bottom: 1px dashed color-mix(in srgb, #9c7b55 30%, transparent) !important; }
+  /* 苗を少し大きく */
+  body.farm .sprout svg { width: 21px; height: 21px; }
+  body.farm .sprout .veg { width: 15px; height: 15px; }
+  body.farm .harvest-mark svg { width: 21px; height: 21px; }
+  /* 最優先：じょうろ（水やり）マーク */
+  body.farm .task.urgent .txt::before { -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 10h11v8.5A2.5 2.5 0 0 1 11.5 21h-6A2.5 2.5 0 0 1 3 18.5z' fill='black'/%3E%3Cpath d='M13.5 12.5l6.5-4.6 1.3 1.6-7.8 5.3z' fill='black'/%3E%3Cpath d='M6 10V8.4a2.5 2.5 0 0 1 5 0V10' fill='none' stroke='black' stroke-width='1.8'/%3E%3Ccircle cx='22' cy='13' r='1.2' fill='black'/%3E%3Ccircle cx='20.3' cy='15.6' r='1.2' fill='black'/%3E%3Ccircle cx='22.6' cy='16.9' r='1.1' fill='black'/%3E%3C/svg%3E") center / contain no-repeat !important; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 10h11v8.5A2.5 2.5 0 0 1 11.5 21h-6A2.5 2.5 0 0 1 3 18.5z' fill='black'/%3E%3Cpath d='M13.5 12.5l6.5-4.6 1.3 1.6-7.8 5.3z' fill='black'/%3E%3Cpath d='M6 10V8.4a2.5 2.5 0 0 1 5 0V10' fill='none' stroke='black' stroke-width='1.8'/%3E%3Ccircle cx='22' cy='13' r='1.2' fill='black'/%3E%3Ccircle cx='20.3' cy='15.6' r='1.2' fill='black'/%3E%3Ccircle cx='22.6' cy='16.9' r='1.1' fill='black'/%3E%3C/svg%3E") center / contain no-repeat !important; width: 16px !important; height: 16px !important; }
+
+  body.farm .task:not(.done) > .badge-urgent {
+    display: inline-flex !important; align-items: center; flex: 0 0 auto; align-self: flex-start; margin-top: 1px;
+    font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 3px; line-height: 1.5;
+    background: color-mix(in srgb, var(--urgent) 22%, #fff); color: var(--urgent-ink, #8a6400); border: 1px solid color-mix(in srgb, var(--urgent) 55%, #fff);
+  }
+  body.farm .task > .badge-urgent .ico-wrap { margin-right: 3px; }
+  body.farm .task.done > .badge-urgent { display: none !important; }
+  body.farm .task.urgent .txt::before { display: none !important; }
+
+  /* 背景にたまっていく今月の収穫 */
+  body.farm { background-image: linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0)) !important; background-size: 100% 100% !important; }
+  body.farm .veg-pile { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  body.farm .veg-pile .pv { position: absolute; opacity: 0.55; filter: saturate(0.9); }
+  body.farm .veg-pile .pv svg { display: block; }
+  body.farm .app { position: relative; z-index: 1; }
+  .modal-overlay, .harvest-toast { z-index: 300; }
+
+  body.farm .page { background: rgba(255,255,255,0.74) !important; -webkit-backdrop-filter: blur(2px) !important; backdrop-filter: blur(2px) !important; }
+  body.farm .veg-pile .pv { opacity: 0.8; }
+
+  /* ================= 畑：土 ================= */
+  body.farm .veg-pile .soil {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22160%22 height=%2280%22 viewBox=%220 0 160 80%22 preserveAspectRatio=%22none%22%3E%3Crect y=%2212%22 width=%22160%22 height=%2268%22 fill=%22%237a5a3c%22/%3E%3Cpath d=%22M0 16 Q20 2 40 16 T80 16 T120 16 T160 16 V80 H0z%22 fill=%22%238f6b47%22/%3E%3Cpath d=%22M0 36 Q40 29 80 36 T160 36%22 stroke=%22%236b4d33%22 stroke-width=%223%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M0 56 Q40 49 80 56 T160 56%22 stroke=%22%235f442c%22 stroke-width=%223%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cg fill=%22%23a98361%22%3E%3Ccircle cx=%2222%22 cy=%2226%22 r=%221.6%22/%3E%3Ccircle cx=%2297%22 cy=%2224%22 r=%221.3%22/%3E%3Ccircle cx=%22135%22 cy=%2245%22 r=%221.6%22/%3E%3Ccircle cx=%2258%22 cy=%2247%22 r=%221.2%22/%3E%3Ccircle cx=%2212%22 cy=%2266%22 r=%221.4%22/%3E%3Ccircle cx=%22110%22 cy=%2268%22 r=%221.3%22/%3E%3C/g%3E%3C/svg%3E") repeat-x left top / 160px 100%;
+    opacity: 0.92;
+  }
+  body.farm .veg-pile .pv { z-index: 1; }
+  body.farm .app { padding-bottom: 60px; }
+  /* 「育てている苗」の下に小さな畝（土の筋） */
+  body.farm .section-head.now-head { position: relative; padding-bottom: 12px !important; }
+  body.farm .section-head.now-head::after {
+    content: ""; position: absolute; left: 20px; right: 20px; bottom: 2px; height: 6px; border-radius: 3px;
+    background: repeating-linear-gradient(90deg, #8f6b47 0 18px, #7a5a3c 18px 22px); opacity: 0.55;
+  }
+  /* 苗の足元に土 */
+  body.farm .sprout { position: relative; }
+  /* デザイン切り替え */
+  .design-panel { border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; margin-bottom: 14px; background: #fff; }
+  .design-panel h4 { margin: 0 0 8px; font-size: 14px; color: var(--text); }
+  .design-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px; }
+  .design-opt { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: #fff; cursor: pointer; font-family: inherit; position: relative; }
+  .design-opt.on { border: 2px solid var(--blue-700); padding: 7px; }
+  .design-opt.on::after { content: "使用中"; position: absolute; top: -8px; right: 8px; font-size: 10px; background: var(--blue-700); color: #fff; padding: 1px 6px; border-radius: 3px; }
+  .design-opt b { font-size: 13.5px; color: var(--text); }
+  .design-opt small { font-size: 11px; color: var(--gray-text); }
+  .do-prev { display: block; width: 100%; height: 64px; border-radius: 4px; border: 1px solid var(--line); }
+  .design-opt.p-farm .do-prev { background: linear-gradient(180deg, #fff 0 60%, #8f6b47 60% 72%, #7a5a3c 72%); }
+  .design-opt.p-simple .do-prev { background: linear-gradient(180deg, var(--blue-700) 0 26%, var(--canvas) 26% 44%, #fff 44%); }
+
+  /* 畑の地面：ページの一番下に土と今月の収穫 */
+  body.farm .veg-pile { position: relative !important; inset: auto !important; z-index: 0; margin: 16px 0 0; border-radius: 6px; overflow: hidden; pointer-events: none; }
+  body.farm .veg-pile .soil { z-index: 0; display: flex; align-items: flex-end; justify-content: center; }
+  body.farm .soil-label { position: relative; z-index: 3; margin-bottom: 8px; font-size: 12px; font-weight: 700; color: #f6ead9; letter-spacing: 0.05em; text-shadow: 0 1px 2px rgba(0,0,0,0.35); }
+  body.farm .veg-pile .pv { opacity: 1 !important; filter: drop-shadow(0 1px 1px rgba(0,0,0,0.18)); }
+  body.farm .page { background: rgba(255,255,255,0.88) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  body.farm .app { padding-bottom: 0; }
+
+  /* ================= 畑の様子（苗を土に植えた一覧） ================= */
+  .field-wrap { display: none; }
+  body.farm .field-wrap { display: block; border-bottom: 1px solid var(--line); background: rgba(255,255,255,0.6); }
+  .field-toggle { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 20px; border: 0; background: transparent; cursor: pointer; font-family: inherit; text-align: left; color: var(--text); }
+  .field-toggle b { font-size: 13px; }
+  .field-toggle .ico-wrap { color: #4E8F38; margin: 0; }
+  .field-toggle .fs { font-size: 12px; color: var(--gray-text); flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .field-toggle .fchev { font-size: 11.5px; color: var(--blue-700); flex: 0 0 auto; }
+  .field { padding: 0 20px 12px; }
+  .bed {
+    display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0 2px; padding: 0 6px; position: relative;
+    background: repeating-linear-gradient(180deg, transparent 0 40px, #8f6b47 40px 46px, #7a5a3c 46px 52px);
+    border-radius: 4px;
+  }
+  .bed + .bed { margin-top: 8px; }
+  .bed-wait { background: repeating-linear-gradient(180deg, transparent 0 40px, #a38c74 40px 46px, #937b63 46px 52px); }
+  .bed-label { position: absolute; left: 6px; top: 2px; font-size: 10.5px; color: var(--gray-text); }
+  .bed-wait { padding-top: 14px; background-position: 0 14px; }
+  .plant {
+    position: relative; width: 40px; height: 52px; padding: 0 0 6px; border: 0; background: transparent; cursor: pointer;
+    display: flex; align-items: flex-end; justify-content: center; border-radius: 4px 4px 0 0;
+  }
+  .plant:hover { background: rgba(255,255,255,0.7); }
+  .plant .pl { display: flex; align-items: flex-end; }
+  .plant .pl svg { display: block; }
+  .plant .pl .veg { margin-left: -12px; margin-bottom: 8px; }
+  .plant.waiting .pl { opacity: 0.6; filter: grayscale(0.4); }
+  .plant .pm { position: absolute; top: 0; right: 2px; display: inline-flex; align-items: center; justify-content: center; min-width: 15px; height: 15px; border-radius: 8px; font-size: 10px; font-weight: 700; }
+  .plant .pm-u { background: var(--urgent); color: #5a3d00; }
+  .plant .pm-o { background: #c62828; color: #fff; }
+  .plant .pm-w { background: #e6e8ec; color: #59636e; }
+  .plant .pm svg { display: block; }
+  .field-empty { font-size: 12.5px; color: var(--gray-text); padding: 6px 0; }
+  .task.flash { animation: flashRow 1.4s ease; }
+  @keyframes flashRow { 0%, 60% { background: color-mix(in srgb, var(--blue-700) 18%, #fff); } 100% { background: transparent; } }
+  @media (max-width: 600px) { .field-toggle, .field { padding-left: 12px; padding-right: 12px; } .field-toggle .fs { display: none; } }
+
+  /* 畑の様子：既定は1列だけ。「苗を見る」で畑全体 */
+  .field.compact .bed:first-child { max-height: 56px; overflow: hidden; }
+  .field.compact .bed-wait { display: none; }
+  .field-toggle .fchev { padding: 3px 10px; border: 1px solid var(--line); border-radius: 4px; background: #fff; font-weight: 700; }
+  .field-toggle:hover .fchev { border-color: var(--blue-700); }
+
+  /* 収穫どきの苗：土の上端（y=40）に合わせて全体を描く */
+  .plant.s3 { padding: 0; }
+  .plant.s3 .pl { position: absolute; left: 0; bottom: 0; }
+  .plant.s3 .pl svg.ripe { display: block; overflow: visible; }
+  .plant { overflow: visible; }
+
+  .plant.s0, .plant.s1, .plant.s2 { padding: 0; }
+  .plant.s0 .pl, .plant.s1 .pl, .plant.s2 .pl { position: absolute; left: 0; bottom: 0; }
+  .plant .pl svg.ripe { display: block; overflow: visible; }
+
+  /* ================= 収穫カゴ ================= */
+  .field-row { display: flex; align-items: stretch; gap: 10px; padding-right: 20px; }
+  .field-row .field { flex: 1; min-width: 0; padding-right: 0; }
+  .basket-box { display: none; }
+  body.farm .basket-box {
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px;
+    flex: 0 0 92px; border: 0; background: transparent; cursor: pointer; padding: 0 0 10px; font-family: inherit;
+  }
+  .basket { position: relative; display: block; width: 84px; height: 50px; }
+  .basket.big { width: 220px; height: 64px; }
+  .basket .bk-handle { position: absolute; left: 14%; right: 14%; top: -6px; height: 40px; border: 3px solid #B57B3E; border-bottom: 0; border-radius: 40px 40px 0 0; }
+  .basket .bk-veg { position: absolute; left: 8%; right: 8%; bottom: 14px; display: flex; flex-wrap: wrap-reverse; justify-content: center; align-items: flex-end; gap: 0 1px; max-height: 44px; overflow: visible; }
+  .basket .bk-v { display: inline-flex; margin: 0 -2px -6px; }
+  .basket .bk-front {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 24px; border-radius: 3px 3px 14px 14px;
+    background:
+      repeating-linear-gradient(90deg, rgba(0,0,0,0.10) 0 2px, transparent 2px 9px),
+      repeating-linear-gradient(0deg, #C8915A 0 5px, #B57B3E 5px 7px);
+    box-shadow: inset 0 3px 0 #D9A56C;
+  }
+  .basket.big .bk-front { height: 30px; }
+  .basket.big .bk-veg { bottom: 18px; max-height: 60px; }
+  .bk-count { font-size: 11px; color: var(--gray-text); white-space: nowrap; }
+  .bk-count b { color: var(--text); font-size: 13px; }
+  .basket-box.bump .basket, .done-basket.bump .basket { animation: bump 0.4s ease; }
+  @keyframes bump { 0% { transform: scale(1); } 40% { transform: scale(1.12) rotate(-3deg); } 100% { transform: scale(1); } }
+  .veg-fly { position: fixed; z-index: 400; pointer-events: none; }
+  .veg-fly svg { display: block; }
+  .done-basket-row { list-style: none; padding: 6px 22px 10px; }
+  .done-basket { display: flex; justify-content: center; width: 100%; border: 1px dashed color-mix(in srgb, #B57B3E 45%, transparent); border-radius: 6px; background: color-mix(in srgb, #FAEEDA 50%, transparent); padding: 18px 10px 8px; cursor: pointer; }
+  .done-basket:hover { background: color-mix(in srgb, #FAEEDA 85%, transparent); }
+  @media (max-width: 600px) { .field-row { padding-right: 12px; } body.farm .basket-box { flex-basis: 76px; } .basket { width: 70px; } .basket.big { width: 180px; } }
+
+  .basket .bk-veg { bottom: 21px !important; max-height: none !important; gap: 0 !important; z-index: 1; }
+  .basket .bk-v { margin: 0 -3px -4px !important; }
+  .basket .bk-front { z-index: 2; }
+  .basket .bk-handle { z-index: 0; }
+  .basket.big .bk-veg { bottom: 27px !important; }
+  .basket.big { height: 78px; }
+  .done-basket { padding-top: 28px; }
+
+  /* カゴ（SVG版） */
+  .basket { width: 92px !important; height: auto !important; }
+  .basket.big { width: 230px !important; height: auto !important; }
+  .basket .bk-svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .done-basket { padding: 10px 10px 6px !important; }
 </style>
 <script src="https://accounts.google.com/gsi/client" async></script>
 </head>
@@ -1323,17 +1694,23 @@
           </div>
         </div>
         <div class="header-right">
-        <div class="app-tools">
-          <button id="calendarBtn" title="月・週のカレンダー（締切・LINE WORKSの予定・勤務場所・メモ）" data-ico="calendar"><span>カレンダー</span></button>
-          <button id="analyticsBtn" title="これまでの完了タスクを1か月・半年・1年で振り返る" data-ico="chart"><span>分析</span></button>
-          <button id="settingsBtn" title="色・タグ・繰り返し・LINE WORKS連携の設定" data-ico="sliders"><span>設定</span></button>
-          <button id="helpBtn" title="使い方" data-ico="help" class="icon-only"><span>使い方</span></button>
-        </div>
         <div class="nav">
           <button id="prevBtn" title="前の日">‹</button>
           <button id="todayBtn" class="today-btn" title="今日のページへ">今日</button>
           <button id="nextBtn" title="次の日">›</button>
         </div>
+        <div class="top-end-bar" id="topEndBar">
+          <button class="undo-end-btn is-disabled" id="undoEndBtnTop" disabled title="「本日終了」の取り消し">取り消し</button>
+          <button class="end-day-btn" id="endDayBtnTop" title="今日を終えて、次のページ（日付を選べます）へ">本日終了 →</button>
+        </div>
+        <div class="app-tools">
+          <button id="calendarBtn" title="月・週のカレンダー（締切・LINE WORKSの予定・勤務場所・メモ）" data-ico="calendar"><span>カレンダー</span></button>
+          <button id="harvestBtn" title="タスク（苗）を完了＝収穫。月ごとの収穫量を見る" data-ico="basket"><span>収穫</span></button>
+          <button id="analyticsBtn" title="これまでの完了タスクを1か月・半年・1年で振り返る" data-ico="chart"><span>分析</span></button>
+          <button id="settingsBtn" title="色・タグ・繰り返し・LINE WORKS連携の設定" data-ico="sliders"><span>設定</span></button>
+          <button id="helpBtn" title="使い方" data-ico="help" class="icon-only"><span>使い方</span></button>
+        </div>
+
         </div>
       </div>
 
@@ -1341,16 +1718,19 @@
         過去のページを表示中です（閲覧のみ・編集できません）
       </div>
 
-      <div class="top-end-bar" id="topEndBar">
-        <button class="end-day-btn" id="endDayBtnTop">本日終了 → 次のページへ</button>
-        <button class="undo-end-btn is-disabled" id="undoEndBtnTop" disabled title="「本日終了」の取り消し">↩ 取り消し</button>
+      <div class="add-row" id="addRow">
+        <textarea id="taskInput" rows="1" maxlength="2000" placeholder="タスクを入力（改行して2行目以降はメモ）"></textarea>
+        <input type="date" id="dueInput" title="締切日（任意・空欄でOK）">
+        <button type="button" id="urgentToggle" class="urgent-toggle" aria-pressed="false" title="最優先（水やり優先）として追加する（もう一度押すと解除）"><span>最優先</span></button>
+        <button id="addBtn">追加</button>
       </div>
 
-      <div class="add-row" id="addRow">
-        <textarea id="taskInput" rows="2" maxlength="2000" placeholder="1行目＝タイトル、2行目以降＝メモ（改行: Enter、追加: Alt+Enter または「追加」ボタン）"></textarea>
-        <input type="date" id="dueInput" title="締切日（任意・空欄でOK）">
-        <button type="button" id="urgentToggle" class="urgent-toggle" aria-pressed="false" title="最優先として追加する（もう一度押すと解除）"><span>最優先</span></button>
-        <button id="addBtn">追加</button>
+      <div class="field-wrap" id="fieldWrap">
+        <button type="button" class="field-toggle" id="fieldToggle"></button>
+        <div class="field-row">
+          <div class="field" id="field"></div>
+          <button type="button" class="basket-box" id="fieldBasket" title="今日の収穫カゴ（クリックで収穫の記録）"></button>
+        </div>
       </div>
 
       <div class="toolbar" id="toolbar">
@@ -1384,7 +1764,7 @@
     <button class="help-toggle" id="helpToggle" type="button">使い方を見る</button>
     <p class="hint" id="hint">
       ✔ チェックした項目は完了として記録され、未チェックの項目だけが書いた順のまま翌日ページへ移ります。<br>
-      旗のボタンで「最優先」の目印を付けると、タスクの頭に旗が付き、どの並び順でも一番上に来ます。新しく追加するときは入力欄の横の「最優先」を押してから追加できます。操作ボタン（締切・相手待ち・タグ・最優先・削除）は、PCではタスクにマウスを乗せると表示されます。<br>
+      じょうろのボタンで「最優先（水やり優先）」の目印を付けると、タスクの頭にじょうろが付き、どの並び順でも一番上に来ます。新しく追加するときは入力欄の横の「最優先」を押してから追加できます。操作ボタン（締切・相手待ち・タグ・最優先＝じょうろ・削除）は、PCではタスクにマウスを乗せると表示されます。<br>
       📅ボタンで締切日を設定・変更・削除できます（任意）。締切の横に「あと○日」、当日は「今日まで」、過ぎると赤で「○日超過」と表示されます。<br>
       入力欄の1行目がタイトル、2行目以降がメモになります。一覧にはタイトルとメモの3行目までが表示され、クリックするとタスクの下に詳細が開き、タイトルとメモ全文を表示・編集できます（いつでも修正可・自動保存）。<br>
       上部の「🗓 カレンダー」「📊 分析」「⚙ 設定（タグ・繰り返し・LINE WORKS連携）」から各画面を開けます。<br>
@@ -1392,6 +1772,8 @@
       「🗓 カレンダー」で、月表示と週表示（月〜日を左から右へ）を切り替えて、締切・フォロー日・繰り返し予定・完了したタスクを確認できます。週表示では日ごとにメモを書けます（自動保存）。<br>
       日付の横の「勤務場所」と、カレンダーの週表示で、日ごとに「休日・中野・三郷・その他」を記録できます。週表示の「📋 LINE用にコピー」で、その週の勤務場所とメモをLINEに貼れる文章でコピーできます。<br>
       カレンダーの「🔗 LINE WORKS」から、LINE WORKSカレンダーのiCal URLを登録すると、LINE WORKSの予定がこのカレンダー（週・月）にも表示されます（開くたびに30分おきに自動更新）。LINE WORKSに「休日・代休・有給・午前休」などの予定があれば、その日の勤務場所が自動で「休日」になります（手で選んだ場所が優先）。<br>
+      畑のデザインでは、ページの一番下が畑の土になり、今月収穫した野菜（完了したタスク）が収穫した数だけたまっていきます（月が変わるとリセット）。<br>
+      苗の育ち具合は締切の近さで決まります（締切まで15日以上＝芽、8〜14日＝苗、3〜7日＝育ち中、2日以内・当日・超過＝収穫どき）。締切がないタスクは登録からの日数で育ち、収穫どきにはなりません。<br>
       「📊 分析」で、これまでに完了したタスクを1か月・半年・1年ごとに振り返れます（完了数・かかった日数・締切内の割合・分野別など。CSVで書き出しも可）。<br>
       並び順は上の「並び順」で選べます（締切日の近い順・遠い順／登録の古い順・新しい順／手動）。★を付けたタスクは常に一番上、締切日順では締切未設定のタスクがその次に来ます。☰ドラッグでの入れ替えは「手動」のときに使えます。<br>
       ⏳ボタンで「返事待ち・確認待ち・承認待ち・保留」を付けると、リスト下の「相手待ち」欄に移り、毎日そのまま繰り越されます。相手やフォロー日もメモでき、フォロー日が来るとオレンジで知らせます。戻ってきたら⏳→「戻ってきた」で一番上に戻ります。<br>
@@ -1530,7 +1912,7 @@
     return { off: off, work: work, total: daysBetween(a, b) - 1 };
   }
 
-  var ICONS = {"calendar": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M16 2v4M8 2v4M3 10h18\"/>", "hourglass": "<path d=\"M5 22h14M5 2h14M17 22v-4.17a2 2 0 0 0-.59-1.42L12 12l-4.41 4.41A2 2 0 0 0 7 17.83V22M7 2v4.17a2 2 0 0 0 .59 1.42L12 12l4.41-4.41A2 2 0 0 0 17 6.17V2\"/>", "tag": "<path d=\"M12.59 2.59A2 2 0 0 0 11.17 2H4a2 2 0 0 0-2 2v7.17a2 2 0 0 0 .59 1.42l8.7 8.7a2.43 2.43 0 0 0 3.42 0l6.58-6.58a2.43 2.43 0 0 0 0-3.42z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\"1.2\"/>", "flag": "<path d=\"M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z\"/><path d=\"M4 22v-7\"/>", "x": "<path d=\"M18 6 6 18M6 6l12 12\"/>", "chart": "<path d=\"M3 3v18h18\"/><path d=\"M18 17V9M13 17V5M8 17v-3\"/>", "sliders": "<path d=\"M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6\"/>", "user": "<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/>", "check": "<path d=\"M20 6 9 17l-5-5\"/>", "list": "<path d=\"M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01\"/>", "palette": "<circle cx=\"13.5\" cy=\"6.5\" r=\"1\"/><circle cx=\"17.5\" cy=\"10.5\" r=\"1\"/><circle cx=\"8.5\" cy=\"7.5\" r=\"1\"/><circle cx=\"6.5\" cy=\"12.5\" r=\"1\"/><path d=\"M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.13-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.97 6.01 17.46 2 12 2z\"/>", "repeat": "<path d=\"m17 2 4 4-4 4\"/><path d=\"M3 11v-1a4 4 0 0 1 4-4h14\"/><path d=\"m7 22-4-4 4-4\"/><path d=\"M21 13v1a4 4 0 0 1-4 4H3\"/>", "link": "<path d=\"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71\"/><path d=\"M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71\"/>", "help": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01\"/>", "chevron": "<path d=\"m9 18 6-6-6-6\"/>", "copy": "<rect x=\"9\" y=\"9\" width=\"13\" height=\"13\" rx=\"2\"/><path d=\"M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1\"/>", "bell": "<path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9\"/><path d=\"M10.3 21a1.94 1.94 0 0 0 3.4 0\"/>", "alert": "<path d=\"M12 9v4M12 17h.01\"/><path d=\"M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z\"/>"};
+  var ICONS = {"calendar": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M16 2v4M8 2v4M3 10h18\"/>", "hourglass": "<path d=\"M5 22h14M5 2h14M17 22v-4.17a2 2 0 0 0-.59-1.42L12 12l-4.41 4.41A2 2 0 0 0 7 17.83V22M7 2v4.17a2 2 0 0 0 .59 1.42L12 12l4.41-4.41A2 2 0 0 0 17 6.17V2\"/>", "tag": "<path d=\"M12.59 2.59A2 2 0 0 0 11.17 2H4a2 2 0 0 0-2 2v7.17a2 2 0 0 0 .59 1.42l8.7 8.7a2.43 2.43 0 0 0 3.42 0l6.58-6.58a2.43 2.43 0 0 0 0-3.42z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\"1.2\"/>", "flag": "<path d=\"M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z\"/><path d=\"M4 22v-7\"/>", "x": "<path d=\"M18 6 6 18M6 6l12 12\"/>", "chart": "<path d=\"M3 3v18h18\"/><path d=\"M18 17V9M13 17V5M8 17v-3\"/>", "sliders": "<path d=\"M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6\"/>", "user": "<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/>", "check": "<path d=\"M20 6 9 17l-5-5\"/>", "list": "<path d=\"M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01\"/>", "palette": "<circle cx=\"13.5\" cy=\"6.5\" r=\"1\"/><circle cx=\"17.5\" cy=\"10.5\" r=\"1\"/><circle cx=\"8.5\" cy=\"7.5\" r=\"1\"/><circle cx=\"6.5\" cy=\"12.5\" r=\"1\"/><path d=\"M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.13-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.97 6.01 17.46 2 12 2z\"/>", "repeat": "<path d=\"m17 2 4 4-4 4\"/><path d=\"M3 11v-1a4 4 0 0 1 4-4h14\"/><path d=\"m7 22-4-4 4-4\"/><path d=\"M21 13v1a4 4 0 0 1-4 4H3\"/>", "link": "<path d=\"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71\"/><path d=\"M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71\"/>", "help": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01\"/>", "chevron": "<path d=\"m9 18 6-6-6-6\"/>", "copy": "<rect x=\"9\" y=\"9\" width=\"13\" height=\"13\" rx=\"2\"/><path d=\"M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1\"/>", "bell": "<path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9\"/><path d=\"M10.3 21a1.94 1.94 0 0 0 3.4 0\"/>", "can":"<path d=\"M3.5 10.5h10v8a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2z\"/><path d=\"M13.5 13l6.5-4.5\"/><path d=\"M18.5 6.5l3 3\"/><path d=\"M6 10.5V8.5a2.5 2.5 0 0 1 5 0v2\"/><path d=\"M21 12.5v.01M19.5 15v.01M22 16v.01\"/>", "sprout":"<path d=\"M12 21v-9\"/><path d=\"M12 13c-4.5 0-7-2.5-7-6 4 0 7 2.5 7 6z\"/><path d=\"M12 11c0-3.5 2.5-6 7-6 0 3.5-2.5 6-7 6z\"/><path d=\"M5 21h14\"/>", "basket":"<path d=\"M4.5 10h15l-1.6 9.2a2 2 0 0 1-2 1.8H8.1a2 2 0 0 1-2-1.8z\"/><path d=\"M2.5 10h19M8 10l3.2-6M16 10l-3.2-6M9.5 14v3M14.5 14v3\"/>", "alert": "<path d=\"M12 9v4M12 17h.01\"/><path d=\"M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z\"/>"};
   // 線のアイコン（SVG）を返す
   function icoHTML(name, size) {
     return '<svg class="ico" width="' + (size || 16) + '" height="' + (size || 16) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || "") + "</svg>";
@@ -1572,6 +1954,8 @@
     if (!Array.isArray(s.tags)) s.tags = [];
     if (!Array.isArray(s.recurring)) s.recurring = [];
     if (!s.memos || typeof s.memos !== "object") s.memos = {};
+    // 一度だけ：配色を「季節で自動」にする（あとから設定で変更可）
+    if (!s.seasonAutoSet) { s.themeId = "auto"; s.seasonAutoSet = true; }
     if (!s.places || typeof s.places !== "object") s.places = {};
     return s;
   }
@@ -1889,6 +2273,11 @@
     if (t.done) {
       // チェックした瞬間に一番下（完了欄の最後）へ
       t.doneAt = Date.now();
+      if (farmMode()) {
+        var rowEl = document.querySelector('.task[data-id="' + t.id + '"]');
+        var fromRect = rowEl ? rowEl.getBoundingClientRect() : null;
+        setTimeout(function () { if (!flyToBasket(t, fromRect)) harvestToast(t, state.currentDate); }, 30);
+      }
       list.push(t);
     } else {
       // チェックを外したら通常の位置（期限なし=一番上／期限あり=期限順）に戻す
@@ -2174,8 +2563,9 @@
     var d = parseDate(viewDate);
 
     document.getElementById("dateDay").textContent = d.getDate();
-    document.getElementById("dateYm").textContent =
-      d.getFullYear() + "年 " + (d.getMonth() + 1) + "月";
+    document.getElementById("dateYm").innerHTML = "";
+    document.getElementById("dateYm").appendChild(document.createTextNode(d.getFullYear() + "年 " + (d.getMonth() + 1) + "月"));
+    document.getElementById("dateYm").appendChild(el("span", "season-tag", SEASON_JA[seasonOf(viewDate)]));
     document.getElementById("dateWd").textContent = WD[d.getDay()] + "曜日";
     var ps = document.getElementById("placeSel");
     var pl = placeOf(viewDate);
@@ -2214,7 +2604,7 @@
     var ft = filter.indexOf("tag:") === 0 ? findTag(filter.slice(4)) : null;
     input.placeholder = ft
       ? "タスクを入力 → タグ「#" + ft.name + "」付きで追加されます。追加(完了): Alt+Enter または「追加」ボタン"
-      : "1行目＝タイトル、2行目以降＝メモ（改行: Enter、追加: Alt+Enter または「追加」ボタン）";
+      : "タスクを入力（改行して2行目以降はメモ）";
 
     var ul = document.getElementById("taskList");
     var wl = document.getElementById("waitList");
@@ -2241,7 +2631,7 @@
     }
 
     // 左列：いまのタスク
-    head(ul, "now-head", "タスク（" + active.length + "件）", "", "list");
+    head(ul, "now-head", (farmMode() ? "育てている苗（" : "タスク（") + active.length + "件）", "", "list");
     if (active.length) {
       active.forEach(function (t) { ul.appendChild(buildRow(t, isCurrent)); });
     } else {
@@ -2261,10 +2651,21 @@
     // 左列の下：その日に完了したもの（チェックした順）
     if (finished.length) {
       var openDone = prefGet("doneOpen") === "1";
-      head(dl, "done-head toggle" + (openDone ? " open" : ""), "完了（" + finished.length + "件）",
+      head(dl, "done-head toggle" + (openDone ? " open" : ""), (farmMode() ? (isCurrent ? "今日の収穫（" : "この日の収穫（") : "完了（") + finished.length + "件）",
         openDone ? (isCurrent ? "日付を進めると一覧から消え、この日の記録に残ります" : "") : "クリックで表示", "chevron");
       dl.lastChild.title = openDone ? "クリックで閉じる" : "クリックで完了したタスクを表示";
       dl.lastChild.addEventListener("click", function () { prefSet("doneOpen", openDone ? "0" : "1"); render(); });
+      if (farmMode()) {
+        var bli = document.createElement("li");
+        bli.className = "done-basket-row";
+        var bb = el("button", "done-basket");
+        bb.type = "button";
+        bb.innerHTML = '<span class="basket big">' + basketHTML(finished.map(function (t) { return { t: t, d: viewDate }; }), 26, 18) + "</span>";
+        bb.title = openDone ? "クリックで一覧を閉じる" : "クリックで収穫したタスクの一覧を表示";
+        bb.addEventListener("click", function () { prefSet("doneOpen", openDone ? "0" : "1"); render(); });
+        bli.appendChild(bb);
+        dl.appendChild(bli);
+      }
       if (openDone) finished.forEach(function (t) { dl.appendChild(buildRow(t, isCurrent)); });
     }
 
@@ -2649,7 +3050,10 @@
   // 詳細を入力中に画面が描き直されても、入力位置を保つ
   var renderCore = render;
   render = function () {
+    document.body.classList.toggle("farm", farmMode());
     applyTheme();
+    if (typeof drawVegPile === "function") drawVegPile();
+    if (typeof renderField === "function") setTimeout(renderField, 0);
     var a = document.activeElement, keep = null;
     if (a && a.getAttribute && a.getAttribute("data-tid")) {
       keep = { tid: a.getAttribute("data-tid"), f: a.getAttribute("data-field"), s: a.selectionStart, e: a.selectionEnd };
@@ -2679,7 +3083,18 @@
   function contrast(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
   function validHex(h) { return /^#?[0-9a-f]{6}$/i.test(String(h || "").trim()); }
   function normHex(h) { h = String(h).trim(); return (h[0] === "#" ? h : "#" + h).toUpperCase(); }
-  function allThemes() { return THEMES.concat((state.customThemes || []).map(function (c) { c.custom = true; return c; })); }
+  // 四季の配色（季節で自動）
+  var SEASON_THEMES = {
+    spring: { a: "#C27A8C", b: "#F8F0EE", t: "#3B2D31" },
+    summer: { a: "#2F8A78", b: "#ECF5F1", t: "#1F2D2A" },
+    autumn: { a: "#B0652F", b: "#F6EEE3", t: "#33271E" },
+    winter: { a: "#4A6585", b: "#EDF1F6", t: "#212A34" }
+  };
+  function autoTheme() {
+    var se = seasonOf(todayStr()), p0 = SEASON_THEMES[se];
+    return { id: "auto", name: "季節で自動（いまは" + SEASON_JA[se] + "）", a: p0.a, b: p0.b, t: p0.t, note: "春・夏・秋・冬で自動で切り替わる" };
+  }
+  function allThemes() { return [autoTheme()].concat(THEMES).concat((state.customThemes || []).map(function (c) { c.custom = true; return c; })); }
   function currentTheme() {
     var id = state.themeId || "std", list = allThemes();
     for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
@@ -2695,8 +3110,6 @@
   // 鮮やかなオレンジを基本に、アクセントが赤〜茶系なら鮮やかな青を使う（期限切れの赤とも区別）
   // 基本は黄色。アクセントが黄色〜オレンジ系で紛れる場合だけ鮮やかな青
   function urgentColorFor(accent) {
-    var hu = hueOf(accent);
-    if (hu >= 25 && hu <= 70) return "#1C6FD6";
     return "#F5B800";
   }
   var appliedThemeKey = "";
@@ -2738,11 +3151,26 @@
     r.setProperty("--line", mixHex(base, th.t, 0.16));
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", strong);
+    if (typeof setVegPattern === "function") setVegPattern();
     AN_C_DONE = strong; AN_C_ONE = strong; AN_C_NEW = mixHex(strong, "#ffffff", 0.45);
   }
   function themeSwatch(th) {
     var w = el("span", "th-swatch");
     [th.a, th.b, th.t].concat(th.u ? [th.u] : []).forEach(function (c, k) { var i = el("i", k === 3 ? "u" : null); i.style.background = c; w.appendChild(i); });
+    return w;
+  }
+  // 見本のような大きな色見本（Accent / Base / Text ＋ 最優先）
+  function themeBigSwatch(th) {
+    var w = el("div", "th-big");
+    [["Accent", "アクセント", th.a], ["Base", "ベース", th.b], ["Text", "テキスト", th.t]].concat(th.u ? [["Priority", "最優先", th.u]] : []).forEach(function (c) {
+      var cell = el("div", "th-cell");
+      cell.style.background = c[2];
+      cell.style.color = contrast(c[2], "#ffffff") >= 3 ? "#ffffff" : "#2b2b2b";
+      cell.appendChild(el("span", "th-en", c[0]));
+      cell.appendChild(el("span", "th-ja", c[1]));
+      cell.appendChild(el("span", "th-hex", c[2]));
+      w.appendChild(cell);
+    });
     return w;
   }
   function themePanel(onDone) {
@@ -2756,7 +3184,7 @@
       var cur = currentTheme();
       allThemes().forEach(function (th) {
         var b = el("button", "th-item" + (th.id === cur.id ? " on" : ""));
-        b.appendChild(themeSwatch(th));
+        b.appendChild(themeBigSwatch(th));
         var tx = el("span", "th-text");
         tx.appendChild(el("b", null, th.name));
         tx.appendChild(el("small", null, (th.note ? th.note + "・" : "") + th.a + " / " + th.b + " / " + th.t + (th.u ? " / 最優先 " + th.u : "")));
@@ -2811,7 +3239,7 @@
     uw.appendChild(upick); uw.appendChild(uhex);
     row.appendChild(uw);
     add.appendChild(row);
-    add.appendChild(el("div", "muted", "最優先の色を指定しない場合は黄色になります（アクセントが黄色系のときは青）。"));
+    add.appendChild(el("div", "muted", "最優先の色を指定しない場合は黄色になります。"));
     var pv = el("div", "th-preview");
     add.appendChild(pv);
     function vals() { return { a: inputs.a.value, b: inputs.b.value, t: inputs.t.value, u: uon && uon.checked ? uhex.value : "" }; }
@@ -2841,6 +3269,471 @@
     return box;
   }
 
+  /* ================= 畑：タスク＝苗、完了＝収穫（季節で野菜が変わる） ================= */
+  function seasonOf(ds) {
+    var m = parseDate(ds || todayStr()).getMonth() + 1;
+    return m >= 3 && m <= 5 ? "spring" : m >= 6 && m <= 8 ? "summer" : m >= 9 && m <= 11 ? "autumn" : "winter";
+  }
+  var SEASON_JA = { spring: "春", summer: "夏", autumn: "秋", winter: "冬" };
+  // 野菜のイラスト（シンプルな平面のSVG）
+  var VEG = {
+    strawberry: { ja: "いちご", svg: '<path d="M7 12c0 8 5.5 15 9 15s9-7 9-15c-3.5-2-14.5-2-18 0z" fill="#E5485C"/><path d="M8 11.5c2.2-3 4.5-3 8-1.2 3.5-1.8 5.8-1.8 8 1.2-2.3 1.2-5.5 1.2-8 0-2.5 1.2-5.7 1.2-8 0z" fill="#4C9A3F"/><g fill="#FFE29A"><circle cx="12" cy="16" r=".9"/><circle cx="16" cy="15" r=".9"/><circle cx="20" cy="16" r=".9"/><circle cx="14" cy="20" r=".9"/><circle cx="18" cy="20" r=".9"/><circle cx="16" cy="24" r=".9"/></g>' },
+    cabbage: { ja: "キャベツ", svg: '<circle cx="16" cy="17" r="11" fill="#A6D17A"/><circle cx="16" cy="18" r="6.5" fill="#CDE9A8"/><path d="M16 7c-4 3-5 8-3 14M16 7c4 3 5 8 3 14" stroke="#7DB352" stroke-width="1.4" fill="none"/>' },
+    peas: { ja: "そらまめ", svg: '<path d="M5 20c3-9 13-13 22-10-1 9-10 15-22 10z" fill="#7CB65A"/><g fill="#B9E08F"><circle cx="11" cy="17.5" r="2.6"/><circle cx="16.5" cy="15" r="2.6"/><circle cx="21.5" cy="12.8" r="2.4"/></g>' },
+    tomato: { ja: "トマト", svg: '<circle cx="16" cy="18" r="11" fill="#E5483B"/><path d="M16 8c-2.5 0-4.5 1-5.5 3 2 .3 3.3 1.2 5.5 1.2s3.5-.9 5.5-1.2C20.5 9 18.5 8 16 8z" fill="#3F8F3A"/><rect x="15" y="4" width="2" height="5" rx="1" fill="#3F8F3A"/><ellipse cx="11.5" cy="15" rx="2" ry="3" fill="#F27A6E" opacity=".6"/>' },
+    eggplant: { ja: "なす", svg: '<path d="M13 10c-6 4-7 14-1 18 6 3.5 14-1 12.5-8.5C23.5 14 18 13 17 10z" fill="#5B3A8E"/><path d="M11 7.5l7 2-1.5 3.5-6-2.2z" fill="#3F8F3A"/><ellipse cx="13.5" cy="19" rx="1.6" ry="4" fill="#7D5BB0" opacity=".6"/>' },
+    corn: { ja: "とうもろこし", svg: '<ellipse cx="16" cy="15" rx="6" ry="10.5" fill="#F2C230"/><g stroke="#D9A514" stroke-width=".8"><path d="M10.5 11h11M10.2 15h11.6M10.5 19h11M12 23h8"/><path d="M14 5.5v19M18 5.5v19"/></g><path d="M9.5 17c-3.5 4-2.5 10 6.5 11-3-3-4.5-6.5-6.5-11zM22.5 17c3.5 4 2.5 10-6.5 11 3-3 4.5-6.5 6.5-11z" fill="#6BAA45"/>' },
+    pumpkin: { ja: "かぼちゃ", svg: '<ellipse cx="16" cy="19" rx="12.5" ry="9" fill="#E8892B"/><path d="M16 10.5v17M10 11.5c-2.5 5-2.5 11 0 15.5M22 11.5c2.5 5 2.5 11 0 15.5" stroke="#C96E18" stroke-width="1.4" fill="none"/><path d="M14.8 5h3l-.8 6h-2z" fill="#6B8E3A"/>' },
+    sweetpotato: { ja: "さつまいも", svg: '<path d="M4.5 19c2-6.5 10-10 17.5-8 5 1.4 6.5 6 3.3 9.3-4.3 4.2-13.3 5-18.6 3.2-2.2-.8-3-2.6-2.2-4.5z" fill="#A4436E"/><path d="M26 13l3-2M6 23l-3 2" stroke="#7F3053" stroke-width="1.3" stroke-linecap="round"/><path d="M10 17c3-2 8-3 12-2" stroke="#C45E8B" stroke-width="1.2" fill="none" stroke-linecap="round"/>' },
+    mushroom: { ja: "きのこ", svg: '<path d="M4.5 17c0-6.5 5.2-11 11.5-11s11.5 4.5 11.5 11z" fill="#B5652B"/><rect x="11.5" y="16" width="9" height="11" rx="3.5" fill="#F2E6D0"/><g fill="#E0A877"><circle cx="11" cy="12" r="1.5"/><circle cx="18" cy="10" r="1.3"/><circle cx="22" cy="14" r="1.2"/></g>' },
+    daikon: { ja: "だいこん", svg: '<path d="M11.5 12.5h9c1 8.5-1 14-4.5 18-3.5-4-5.5-9.5-4.5-18z" fill="#F6F3EC" stroke="#D9D2C2" stroke-width="1"/><path d="M12 12.5c-2.5-4-1.5-8 2-9 0 3.5 1 6 2 9M20 12.5c2.5-4 1.5-8-2-9 0 3.5-1 6-2 9" fill="#5FA04A"/>' },
+    carrot: { ja: "にんじん", svg: '<path d="M10.5 11.5h11L16 30z" fill="#EF7D23"/><path d="M12.5 16h3M14 21h3M15 25.5h2" stroke="#D4651A" stroke-width="1" stroke-linecap="round"/><path d="M12.5 11.5c-2.5-4.5 0-8 3.5-8s6 3.5 3.5 8" fill="#4F9A3E"/>' },
+    broccoli: { ja: "ブロッコリー", svg: '<rect x="13" y="17" width="6" height="11" rx="2.5" fill="#9CC46E"/><g fill="#3F8F3A"><circle cx="10" cy="14" r="5"/><circle cx="16" cy="10" r="5.5"/><circle cx="22" cy="14" r="5"/><circle cx="16" cy="16" r="5"/></g>' }
+  };
+  var SEASON_VEG = {
+    spring: ["strawberry", "cabbage", "peas"],
+    summer: ["tomato", "eggplant", "corn"],
+    autumn: ["pumpkin", "sweetpotato", "mushroom"],
+    winter: ["daikon", "carrot", "broccoli"]
+  };
+  function hashStr(s) { var h = 0; s = String(s); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
+  // そのタスクを収穫した日の季節の野菜（タスクごとに決まった種類）
+  function vegFor(t, ds) { var list = SEASON_VEG[seasonOf(ds)]; return list[hashStr(t.id) % list.length]; }
+  function vegSVG(key, size) {
+    var v = VEG[key] || VEG.tomato;
+    return '<svg class="veg" width="' + (size || 22) + '" height="' + (size || 22) + '" viewBox="0 0 32 32" aria-hidden="true">' + v.svg + "</svg>";
+  }
+  // 苗の育ち具合（登録からの日数）
+  var SPROUT = [
+    { ja: "芽", svg: '<path d="M4 20h16" stroke="#9C7B55" stroke-width="2" stroke-linecap="round"/><path d="M12 20v-5" stroke="#5D9B43" stroke-width="2" stroke-linecap="round"/><path d="M12 15c-3.5 0-5-2-5-4 3 0 5 1.5 5 4zM12 15c3.5 0 5-2 5-4-3 0-5 1.5-5 4z" fill="#7DBB55"/>' },
+    { ja: "苗", svg: '<path d="M4 21h16" stroke="#9C7B55" stroke-width="2" stroke-linecap="round"/><path d="M12 21V9" stroke="#5D9B43" stroke-width="2" stroke-linecap="round"/><path d="M12 13c-4 0-6-2.5-6-5 3.5 0 6 2 6 5zM12 10c4 0 6-2.5 6-5-3.5 0-6 2-6 5z" fill="#6CB24A"/>' },
+    { ja: "育ち中", svg: '<path d="M4 22h16" stroke="#9C7B55" stroke-width="2" stroke-linecap="round"/><path d="M12 22V5" stroke="#4E8F38" stroke-width="2" stroke-linecap="round"/><path d="M12 17c-4.5 0-6.5-2.5-6.5-5 4 0 6.5 2 6.5 5zM12 14c4.5 0 6.5-2.5 6.5-5-4 0-6.5 2-6.5 5zM12 9.5c-3.5 0-5-2-5-4 3 0 5 1.5 5 4z" fill="#5AA63C"/>' },
+    { ja: "収穫どき", svg: null }
+  ];
+  // 苗の育ち具合は「締切までの日数」で決まる（締切が近いほど収穫どき）
+  //   締切まで15日以上：芽 ／ 8〜14日：苗 ／ 3〜7日：育ち中 ／ 2日以内・当日・超過：収穫どき
+  //   締切なし：登録からの日数で 芽→苗→育ち中（収穫どきにはならない）
+  function daysToDue(t) { return t.deadline ? daysBetween(todayStr(), t.deadline) : null; }
+  function sproutStage(t) {
+    var dd = daysToDue(t);
+    if (dd !== null) return dd <= 2 ? 3 : dd <= 7 ? 2 : dd <= 14 ? 1 : 0;
+    var age = Math.max(0, daysBetween(anDateOfTs(createdOf(t)) || state.currentDate, todayStr()));
+    return age <= 2 ? 0 : age <= 9 ? 1 : 2;
+  }
+  function stageNote(t) {
+    var dd = daysToDue(t);
+    if (dd === null) {
+      var age = Math.max(0, daysBetween(anDateOfTs(createdOf(t)) || state.currentDate, todayStr()));
+      return "締切なし・植えて " + age + " 日";
+    }
+    return dd < 0 ? "締切を " + (-dd) + " 日過ぎています・早めに収穫を" : dd === 0 ? "今日が締切" : "締切まであと " + dd + " 日";
+  }
+  function sproutEl(t) {
+    var st = sproutStage(t), sp = document.createElement("span");
+    sp.className = "sprout s" + st;
+    var age = Math.max(0, daysBetween(anDateOfTs(createdOf(t)) || state.currentDate, todayStr()));
+    if (st === 3) {
+      // 収穫どき：その季節の野菜が実っている
+      sp.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 22h16" stroke="#9C7B55" stroke-width="2" stroke-linecap="round"/><path d="M12 22v-9" stroke="#4E8F38" stroke-width="2" stroke-linecap="round"/><path d="M12 17c-4 0-6-2-6-4.5 3.5 0 6 1.8 6 4.5z" fill="#5AA63C"/></svg>'
+        + vegSVG(vegFor(t, todayStr()), 13);
+    } else {
+      sp.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">' + SPROUT[st].svg + "</svg>";
+    }
+    sp.title = SPROUT[st].ja + "（" + stageNote(t) + "）";
+    return sp;
+  }
+  // 収穫したときの小さなお知らせ
+  var toastTimer = null;
+  function harvestToast(t, ds) {
+    var key = vegFor(t, ds || state.currentDate);
+    var el0 = document.getElementById("harvestToast");
+    if (!el0) { el0 = document.createElement("div"); el0.id = "harvestToast"; el0.className = "harvest-toast"; document.body.appendChild(el0); }
+    el0.innerHTML = vegSVG(key, 30) + '<div><b>' + VEG[key].ja + "を収穫しました</b><small></small></div>";
+    el0.querySelector("small").textContent = t.text;
+    el0.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el0.classList.remove("show"); }, 2200);
+  }
+
+  // 収穫の記録（月ごと）
+  // 背景：その季節の野菜をうっすら並べた模様
+  var vegPatternSeason = "";
+  function setVegPattern() {
+    var se = seasonOf(todayStr());
+    if (se === vegPatternSeason) return;
+    vegPatternSeason = se;
+    var list = SEASON_VEG[se], cells = "", pos = [[20, 24, -12], [130, 70, 10], [60, 150, 6], [175, 175, -8], [100, 230, 14], [10, 250, -4]];
+    pos.forEach(function (p, i) {
+      cells += '<g transform="translate(' + p[0] + "," + p[1] + ") rotate(" + p[2] + ' 16 16)">' + VEG[list[i % list.length]].svg + "</g>";
+    });
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="290" viewBox="0 0 240 290"><g opacity="0.13">' + cells + "</g></svg>";
+    document.documentElement.style.setProperty("--veg-pattern", 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")');
+  }
+
+  // デザインの切り替え：畑（苗と収穫）／シンプル
+  function farmMode() { return (state.design || "farm") === "farm"; }
+
+  // 背景：今月収穫した野菜が、収穫した数だけ画面の下からたまっていく
+  var pileKey = "";
+  function harvestedThisMonth() {
+    var mk = todayStr().slice(0, 7), out = [];
+    Object.keys(state.days || {}).sort().forEach(function (d) {
+      if (d.slice(0, 7) !== mk) return;
+      (state.days[d] || []).forEach(function (t) { if (t.done) out.push({ t: t, d: d }); });
+    });
+    return out;
+  }
+  function drawVegPile(force) {
+    var layer0 = document.getElementById("vegPile");
+    if (!farmMode()) { if (layer0) layer0.style.display = "none"; pileKey = ""; return; }
+    if (layer0) layer0.style.display = "";
+    var items = harvestedThisMonth();
+    var key = items.length + ":" + window.innerWidth + ":" + window.innerHeight + ":" + seasonOf(todayStr());
+    if (!force && key === pileKey) return;
+    pileKey = key;
+    var layer = document.getElementById("vegPile");
+    if (!layer) {
+      layer = document.createElement("div");
+      layer.id = "vegPile"; layer.className = "veg-pile"; layer.setAttribute("aria-hidden", "true");
+      (document.querySelector(".app") || document.body).appendChild(layer);
+    }
+    var W = ((document.querySelector(".app") || document.body).clientWidth) || document.documentElement.clientWidth, H = window.innerHeight, size = W < 600 ? 30 : 40;
+    var soilH = W < 600 ? 46 : 60, base = Math.round(soilH * 0.5);
+    var step = size * 0.82, cols = Math.max(4, Math.floor(W / step));
+    var n = Math.min(items.length, 600), html = "";
+    for (var i = 0; i < n; i++) {
+      var it = items[i], h = hashStr(it.t.id + "p");
+      var row = Math.floor(i / cols), col = (i * 7 + row * 3) % cols; // 列をばらしながら下から積む
+      var x = col * step + (h % 11) - 5 + (row % 2 ? step / 2 : 0);
+      var y = base + row * (size * 0.62) + (h % 7);
+      var rot = (h % 50) - 25;
+      html += '<span class="pv" style="left:' + Math.round(x) + "px;bottom:" + Math.round(y) + "px;transform:rotate(" + rot + 'deg)">' + vegSVG(vegFor(it.t, it.d), size) + "</span>";
+    }
+    var rowsUsed = n ? Math.floor((n - 1) / cols) + 1 : 0;
+    layer.style.height = Math.round(base + rowsUsed * size * 0.62 + size + 34) + "px";
+    var mo = +todayStr().slice(5, 7);
+    layer.innerHTML = '<div class="soil" style="height:' + soilH + 'px"><span class="soil-label">' + mo + "月の収穫 " + items.length + "個" + (items.length ? "" : "（タスクを完了すると、ここに野菜がたまります）") + "</span></div>" + html;
+  }
+  var pileResizeTimer = null;
+  window.addEventListener("resize", function () { clearTimeout(pileResizeTimer); pileResizeTimer = setTimeout(function () { drawVegPile(true); }, 200); });
+
+  function openHarvest() {
+    var byMonth = {};
+    Object.keys(state.days || {}).forEach(function (d) {
+      (state.days[d] || []).forEach(function (t) {
+        if (!t.done) return;
+        var k = d.slice(0, 7);
+        (byMonth[k] = byMonth[k] || []).push({ t: t, d: d });
+      });
+    });
+    var growing = tasksOf(state.currentDate).filter(function (t) { return !t.done; });
+    openModal("収穫の記録", function (c) {
+      c.parentNode.classList.add("modal-wide");
+      var nowKey = todayStr().slice(0, 7);
+      var cur = (byMonth[nowKey] || []).sort(function (a, b) { return a.d < b.d ? -1 : 1; });
+      var top = el("div", "hv-top");
+      var big = el("div", "hv-big");
+      big.appendChild(el("div", "hv-label", (+nowKey.slice(5)) + "月の収穫（" + SEASON_JA[seasonOf(todayStr())] + "）"));
+      var n = el("div", "hv-num", String(cur.length)); n.appendChild(el("small", null, "個"));
+      big.appendChild(n);
+      big.appendChild(el("div", "hv-sub", "育てている苗 " + growing.length + " 本"));
+      top.appendChild(big);
+      var basket = el("div", "hv-basket");
+      if (!cur.length) basket.appendChild(el("div", "muted", "今月はまだ収穫がありません。タスクを完了すると、ここに野菜が並びます。"));
+      cur.forEach(function (x) {
+        var v = el("span", "hv-veg");
+        v.innerHTML = vegSVG(vegFor(x.t, x.d), 30);
+        v.title = formatDue(x.d) + "　" + x.t.text;
+        basket.appendChild(v);
+      });
+      top.appendChild(basket);
+      c.appendChild(top);
+
+      // この季節の野菜
+      var sv = el("div", "hv-season");
+      sv.appendChild(el("span", "hv-sl", "この季節にとれる野菜："));
+      SEASON_VEG[seasonOf(todayStr())].forEach(function (k) {
+        var s1 = el("span", "hv-chip"); s1.innerHTML = vegSVG(k, 18); s1.appendChild(document.createTextNode(VEG[k].ja)); sv.appendChild(s1);
+      });
+      c.appendChild(sv);
+
+      // 月ごとの一覧（直近12か月）
+      c.appendChild(el("div", "dl-label", "月ごとの収穫量"));
+      var list = el("div", "hv-months");
+      var max = 0, rows = [];
+      var d0 = parseDate(todayStr());
+      for (var i = 0; i < 12; i++) {
+        var dt = new Date(d0.getFullYear(), d0.getMonth() - i, 1);
+        var key = dt.getFullYear() + "-" + pad(dt.getMonth() + 1);
+        var items = byMonth[key] || [];
+        if (items.length > max) max = items.length;
+        rows.push({ key: key, y: dt.getFullYear(), m: dt.getMonth() + 1, items: items });
+      }
+      rows.forEach(function (r) {
+        var row = el("div", "hv-row" + (r.key === nowKey ? " now" : ""));
+        row.appendChild(el("span", "hv-m", r.y + "年" + r.m + "月"));
+        var bar = el("span", "hv-bar");
+        var fill = el("span", "hv-fill"); fill.style.width = (max ? r.items.length / max * 100 : 0) + "%";
+        bar.appendChild(fill);
+        row.appendChild(bar);
+        row.appendChild(el("span", "hv-n", r.items.length + "個"));
+        var vs = el("span", "hv-vs");
+        var counts = {};
+        r.items.forEach(function (x) { var k = vegFor(x.t, x.d); counts[k] = (counts[k] || 0) + 1; });
+        Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; }).slice(0, 4).forEach(function (k) {
+          var s2 = el("span", "hv-mini"); s2.innerHTML = vegSVG(k, 16); s2.appendChild(document.createTextNode(counts[k])); s2.title = VEG[k].ja + " " + counts[k] + "個"; vs.appendChild(s2);
+        });
+        row.appendChild(vs);
+        list.appendChild(row);
+      });
+      c.appendChild(list);
+    });
+  }
+
+  /* ---- 収穫カゴ：収穫した野菜のイラストがカゴに入っていく ---- */
+  // 編みカゴ（SVG）：奥のふち→野菜→手前の本体の順に重ね、野菜がカゴの中に入って見えるように
+  function basketHTML(items, size, max) {
+    var shown = items.slice(-max), n = shown.length, veg = "";
+    // 野菜を山盛りに配置（下の段から、中央ほど高く）
+    var perRow = max > 10 ? 7 : 5, vs = max > 10 ? 17 : 19;
+    for (var i = 0; i < n; i++) {
+      var row = Math.floor(i / perRow), k = i % perRow, cnt = Math.min(perRow, n - row * perRow);
+      var span = 70 - row * 12, x0 = 60 - span / 2;
+      var x = cnt === 1 ? 60 : x0 + span * k / (cnt - 1);
+      var lift = Math.cos(((x - 60) / 45) * Math.PI / 2) * 5;
+      var y = 34 - row * 9 - lift + (hashStr(shown[i].t.id) % 3);
+      var rot = (hashStr(shown[i].t.id + "r") % 36) - 18;
+      veg += '<svg x="' + (x - vs / 2).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + vs + '" height="' + vs + '" viewBox="0 0 32 32" overflow="visible"><g transform="rotate(' + rot + ' 16 16)">' + VEG[vegFor(shown[i].t, shown[i].d)].svg + "</g></svg>";
+    }
+    var ribs = "";
+    for (var r = 0; r <= 10; r++) {
+      var xt = 17 + r * 8.6, xb = 27 + r * 6.6;
+      ribs += '<path d="M' + xt.toFixed(1) + " 49 L" + xb.toFixed(1) + ' 79" stroke="#9A6534" stroke-width="1.3" opacity=".55"/>';
+    }
+    var bands = "";
+    [55, 62, 69, 75].forEach(function (yy, j) {
+      bands += '<path d="M10 ' + yy + " Q60 " + (yy + 9) + " 110 " + yy + '" stroke="' + (j % 2 ? "#B57A40" : "#D49A5E") + '" stroke-width="3.2" fill="none"/>';
+    });
+    return '<svg class="bk-svg" viewBox="0 0 120 86" aria-hidden="true">'
+      + '<ellipse cx="60" cy="82" rx="42" ry="3.5" fill="rgba(60,35,10,.14)"/>'
+      + '<path d="M24 47 C22 3, 98 3, 96 47" stroke="#8A5A2B" stroke-width="5.5" fill="none" stroke-linecap="round"/>'
+      + '<path d="M25 45 C24 7, 96 7, 95 45" stroke="#C58E52" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".9"/>'
+      + '<ellipse cx="60" cy="47" rx="47" ry="9" fill="#6B421F"/>'
+      + veg
+      + '<defs><clipPath id="bkclip' + max + '"><path d="M12 47 Q60 58 108 47 L98 78 Q60 86 22 78 Z"/></clipPath></defs>'
+      + '<path d="M12 47 Q60 58 108 47 L98 78 Q60 86 22 78 Z" fill="#C4884A"/>'
+      + '<g clip-path="url(#bkclip' + max + ')">' + bands + ribs + '<path d="M12 47 Q60 58 108 47 L98 78 Q60 86 22 78 Z" fill="url(#bkshade' + max + ')"/></g>'
+      + '<defs><linearGradient id="bkshade' + max + '" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".14"/><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient></defs>'
+      + '<path d="M11 47 Q60 58.5 109 47" stroke="#8A5A2B" stroke-width="6" fill="none" stroke-linecap="round"/>'
+      + '<path d="M12 45.6 Q60 56.6 108 45.6" stroke="#E0AE74" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-dasharray="5 3"/>'
+      + "</svg>";
+  }
+  function todayHarvest() {
+    return tasksOf(state.currentDate).filter(function (t) { return t.done; })
+      .sort(function (a, b) { return (a.doneAt || 0) - (b.doneAt || 0); })
+      .map(function (t) { return { t: t, d: state.currentDate }; });
+  }
+  function renderFieldBasket() {
+    var bx = document.getElementById("fieldBasket");
+    if (!bx) return;
+    var items = todayHarvest();
+    bx.innerHTML = '<span class="basket">' + basketHTML(items, 20, 10) + '</span><span class="bk-count">今日の収穫 <b>' + items.length + "</b></span>";
+  }
+  // ✔した行の位置から、カゴへ野菜が飛んでいく
+  function flyToBasket(t, fromRect) {
+    var target = document.getElementById("fieldBasket");
+    var tr = target && target.getBoundingClientRect();
+    var visible = tr && tr.bottom > 0 && tr.top < window.innerHeight && tr.width > 0;
+    if (!visible) {
+      var db = document.querySelector(".done-basket");
+      if (db) { var r2 = db.getBoundingClientRect(); if (r2.bottom > 0 && r2.top < window.innerHeight) { tr = r2; visible = true; target = db; } }
+    }
+    if (!visible || !fromRect) return false;
+    var fly = document.createElement("div");
+    fly.className = "veg-fly";
+    fly.innerHTML = vegSVG(vegFor(t, state.currentDate), 34);
+    var sx = fromRect.left + 30, sy = fromRect.top + fromRect.height / 2 - 17;
+    var ex = tr.left + tr.width / 2 - 17, ey = tr.top + 10;
+    fly.style.left = sx + "px"; fly.style.top = sy + "px";
+    document.body.appendChild(fly);
+    var dx = ex - sx, dy = ey - sy;
+    if (fly.animate) {
+      var anim = fly.animate([
+        { transform: "translate(0,0) scale(1) rotate(0deg)", opacity: 1 },
+        { transform: "translate(" + dx * 0.5 + "px," + (dy * 0.5 - 70) + "px) scale(1.25) rotate(-25deg)", opacity: 1, offset: 0.5 },
+        { transform: "translate(" + dx + "px," + dy + "px) scale(0.6) rotate(15deg)", opacity: 0.9 }
+      ], { duration: 700, easing: "cubic-bezier(.4,.1,.3,1)" });
+      anim.onfinish = function () { fly.remove(); target.classList.add("bump"); setTimeout(function () { target.classList.remove("bump"); }, 400); };
+    } else { setTimeout(function () { fly.remove(); }, 50); }
+    return true;
+  }
+
+  /* ---- 畑の様子：いま育てている苗（未完了のタスク）を土に植えた状態で一覧 ---- */
+  // 野菜ごとの育ち方（土の中／地面／つる・茎になる）
+  var VEG_GROW = {
+    sweetpotato: "under", daikon: "under", carrot: "under",
+    cabbage: "ground", broccoli: "ground", pumpkin: "ground", strawberry: "ground", mushroom: "mush",
+    tomato: "tall", eggplant: "tall", corn: "tall", peas: "tall"
+  };
+  function nest(key, x, y, w, extra) {
+    return '<svg x="' + x + '" y="' + y + '" width="' + w + '" height="' + w + '" viewBox="0 0 32 32"' + (extra || "") + ">" + VEG[key].svg + "</svg>";
+  }
+  var LEAF = "#5AA63C", STEM = "#4E8F38";
+  // 収穫どきの苗（幅40×高さ52、土の上端は y=40）
+  function ripePlantSVG(key) {
+    var g = VEG_GROW[key] || "tall", body = "";
+    if (g === "under") {
+      // 葉は地上、野菜は土の中
+      var leaves = key === "carrot"
+        ? '<path d="M20 40c-1-8-5-14-9-17M20 40c0-9 1-16 2-21M20 40c1-8 5-13 9-15" stroke="' + LEAF + '" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+        : '<path d="M20 40c-6 0-10-6-10-13 6 1 10 6 10 13zM20 40c6 0 10-6 10-13-6 1-10 6-10 13zM20 38c0-7 1-13 0-19-2 6-2 12 0 19z" fill="' + LEAF + '"/>';
+      if (key === "daikon") body = leaves + '<path d="M15 35h10c1 8-1 13-5 17-4-4-6-9-5-17z" fill="#F6F3EC" stroke="#D9D2C2" stroke-width=".8"/>';
+      else if (key === "carrot") body = leaves + '<path d="M15.5 39h9L20 53z" fill="#EF7D23" opacity=".9"/>';
+      else body = leaves + '<g opacity=".88"><ellipse cx="13" cy="47" rx="7" ry="3.6" fill="#A4436E" transform="rotate(-12 13 47)"/><ellipse cx="27" cy="46.5" rx="6.5" ry="3.4" fill="#A4436E" transform="rotate(10 27 46.5)"/><path d="M20 40l-6 6M20 40l6 5" stroke="#7F3053" stroke-width="1"/></g>';
+    } else if (g === "ground") {
+      if (key === "strawberry") body = '<path d="M20 40c-7 0-11-5-11-11 6 0 11 4 11 11zM20 40c7 0 11-5 11-11-6 0-11 4-11 11z" fill="' + LEAF + '"/>' + nest(key, 4, 28, 14) + nest(key, 22, 29, 13);
+      else if (key === "pumpkin") body = '<path d="M2 39c6-5 12-3 16-1M38 38c-5-4-10-3-14 0" stroke="' + STEM + '" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M6 34c-4 0-5-3-4-5 3 0 4 2 4 5zM34 33c4 0 5-3 4-5-3 0-4 2-4 5z" fill="' + LEAF + '"/>' + nest(key, 7, 17, 26);
+      else body = '<path d="M20 40c-8 0-13-5-13-11 7 0 13 4 13 11zM20 40c8 0 13-5 13-11-7 0-13 4-13 11z" fill="' + LEAF + '"/>' + nest(key, 8, 15, 24);
+    } else if (g === "mush") {
+      body = nest(key, 3, 21, 20) + nest(key, 17, 15, 24);
+    } else {
+      // 茎が伸びて実がなる
+      if (key === "corn") body = '<path d="M20 40V4" stroke="' + STEM + '" stroke-width="2.4" stroke-linecap="round"/><path d="M20 30c-7-2-11-7-12-12 6 2 10 6 12 12zM20 20c7-2 11-7 12-12-6 2-10 6-12 12zM20 36c6 0 10-3 12-7-5 0-9 3-12 7z" fill="' + LEAF + '"/>' + nest(key, 17, 12, 20, ' transform="rotate(18 27 22)"');
+      else if (key === "peas") body = '<path d="M20 40V6M20 6c3 0 5 2 5 5" stroke="' + STEM + '" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M20 32c-6 0-9-4-9-8 5 0 9 3 9 8zM20 22c6 0 9-4 9-8-5 0-9 3-9 8z" fill="' + LEAF + '"/>' + nest(key, 3, 10, 18, ' transform="rotate(-30 12 19)"') + nest(key, 20, 22, 16, ' transform="rotate(25 28 30)"');
+      else body = '<path d="M20 40V6" stroke="' + STEM + '" stroke-width="2.2" stroke-linecap="round"/><path d="M20 32c-6 0-9-4-9-8 5 0 9 3 9 8zM20 20c6 0 9-4 9-8-5 0-9 3-9 8zM20 12c-4 0-6-3-6-5 3 0 6 2 6 5z" fill="' + LEAF + '"/>' + nest(key, 3, 14, 15) + nest(key, 22, 22, 15);
+    }
+    return '<svg class="ripe" width="40" height="52" viewBox="0 0 40 52" aria-hidden="true">' + body + "</svg>";
+  }
+  // 収穫前の苗も、野菜ごとの姿で描く（芽→苗→育ち中。育ち中は花やつぼみ）
+  function lp(x, y, w, h, ang, col) { // 葉1枚（付け根 x,y）
+    return '<path d="M0 0c' + (w * 0.2) + " " + (-h * 0.55) + " " + (w * 0.95) + " " + (-h * 0.8) + " " + w + " " + (-h) + "c" + (-w * 0.05) + " " + (h * 0.45) + " " + (-w * 0.55) + " " + (h * 0.95) + " " + (-w) + " " + h + 'z" fill="' + (col || LEAF) + '" transform="translate(' + x + " " + y + ") rotate(" + ang + ')"/>';
+  }
+  function stem(x, y1, y2, w) { return '<path d="M' + x + " " + y1 + "V" + y2 + '" stroke="' + STEM + '" stroke-width="' + (w || 2) + '" stroke-linecap="round"/>'; }
+  function flower(x, y, c, r) { r = r || 2.2; return '<g fill="' + c + '"><circle cx="' + (x - r) + '" cy="' + y + '" r="' + r + '"/><circle cx="' + (x + r) + '" cy="' + y + '" r="' + r + '"/><circle cx="' + x + '" cy="' + (y - r) + '" r="' + r + '"/><circle cx="' + x + '" cy="' + (y + r) + '" r="' + r + '"/></g><circle cx="' + x + '" cy="' + y + '" r="' + (r * 0.7) + '" fill="#F2C230"/>'; }
+  function youngPlantSVG(key, st) {
+    var g = VEG_GROW[key] || "tall", b = "", Y = 40;
+    if (st === 0) {
+      // 芽：野菜の種類ごとに少しだけ形を変える
+      if (g === "mush") b = '<ellipse cx="20" cy="39" rx="3.5" ry="2.2" fill="#E8D6BA"/>';
+      else if (key === "corn") b = '<path d="M20 40c0-5 1-9 3-11M20 40c0-4-1-7-3-9" stroke="' + LEAF + '" stroke-width="2" fill="none" stroke-linecap="round"/>';
+      else if (key === "carrot") b = '<path d="M20 40v-7M20 34l-3-3M20 34l3-3M20 37l-3-1M20 37l3-1" stroke="' + LEAF + '" stroke-width="1.4" stroke-linecap="round"/>';
+      else b = stem(20, 40, 34, 1.6) + lp(20, 34, 6, 3, -150) + lp(20, 34, 6, 3, -30);
+    } else if (g === "under") {
+      if (key === "carrot") {
+        var n = st === 1 ? 3 : 5, hh = st === 1 ? 12 : 22, out = "";
+        for (var i = 0; i < n; i++) { var dx = (i - (n - 1) / 2) * 3.2; out += '<path d="M20 40c' + (dx * 0.3) + " " + (-hh * 0.5) + " " + dx + " " + (-hh * 0.8) + " " + (dx * 1.4) + " " + (-hh) + '" stroke="' + LEAF + '" stroke-width="1.6" fill="none" stroke-linecap="round"/>'; }
+        b = out + (st === 2 ? '<path d="M17.5 40h5l-.8 3h-3.4z" fill="#EF7D23"/>' : "");
+      } else if (key === "daikon") {
+        b = (st === 1 ? lp(20, 40, 8, 5, -125) + lp(20, 40, 8, 5, -55) + lp(20, 40, 7, 4, -90)
+                      : lp(20, 40, 13, 7, -130) + lp(20, 40, 13, 7, -50) + lp(20, 40, 12, 6, -95) + lp(20, 40, 12, 6, -85))
+          + (st === 2 ? '<path d="M17 39h6v3h-6z" fill="#F6F3EC" stroke="#D9D2C2" stroke-width=".6"/>' : "");
+      } else { // さつまいも：つるが地面をはう
+        b = st === 1 ? stem(20, 40, 33, 1.6) + lp(20, 34, 7, 5, -145, "#5E9E3E") + lp(20, 34, 7, 5, -35, "#5E9E3E")
+          : '<path d="M3 39c6-4 12-5 17-1s11 3 17-1" stroke="' + STEM + '" stroke-width="1.8" fill="none" stroke-linecap="round"/>' + lp(8, 37, 8, 6, -120, "#5E9E3E") + lp(20, 38, 9, 7, -80, "#5E9E3E") + lp(31, 37, 8, 6, -50, "#5E9E3E");
+      }
+    } else if (g === "ground") {
+      if (key === "pumpkin") {
+        b = st === 1 ? stem(20, 40, 32, 1.8) + lp(20, 33, 8, 7, -150) + lp(20, 33, 8, 7, -30)
+          : '<path d="M2 39c6-5 12-3 18-1s12 2 18-2" stroke="' + STEM + '" stroke-width="1.8" fill="none" stroke-linecap="round"/>' + lp(9, 37, 9, 8, -110) + lp(28, 37, 9, 8, -60) + flower(20, 33, "#F2B705", 2.4);
+      } else if (key === "strawberry") {
+        b = lp(20, 40, 7, 5, -140) + lp(20, 40, 7, 5, -40) + lp(20, 40, 6, 4, -90) + (st === 2 ? lp(20, 38, 9, 6, -160) + lp(20, 38, 9, 6, -20) + flower(20, 29, "#FFFFFF", 2.2) : "");
+      } else if (key === "broccoli") {
+        b = lp(20, 40, st === 1 ? 8 : 12, st === 1 ? 6 : 9, -140, "#4F8F57") + lp(20, 40, st === 1 ? 8 : 12, st === 1 ? 6 : 9, -40, "#4F8F57") + lp(20, 40, st === 1 ? 7 : 11, 6, -90, "#4F8F57")
+          + (st === 2 ? '<g fill="#3F8F3A"><circle cx="18" cy="31" r="2.6"/><circle cx="22" cy="31" r="2.6"/><circle cx="20" cy="29" r="2.6"/></g>' : "");
+      } else { // キャベツ
+        b = lp(20, 40, st === 1 ? 8 : 13, st === 1 ? 6 : 9, -150, "#8CC063") + lp(20, 40, st === 1 ? 8 : 13, st === 1 ? 6 : 9, -30, "#8CC063") + lp(20, 40, st === 1 ? 7 : 11, 7, -90, "#8CC063")
+          + (st === 2 ? '<circle cx="20" cy="34" r="5" fill="#CDE9A8"/>' : "");
+      }
+    } else if (g === "mush") {
+      b = st === 1 ? nest("mushroom", 13, 28, 13) : nest("mushroom", 6, 26, 15) + nest("mushroom", 18, 22, 18);
+    } else { // 茎・つる
+      if (key === "corn") {
+        var top = st === 1 ? 24 : 8;
+        b = stem(20, 40, top, 2.2) + '<path d="M20 36c-6-1-10-5-11-9M20 30c6-1 10-5 11-9' + (st === 2 ? "M20 22c-6-1-9-4-10-8M20 16c5-1 8-4 9-7" : "") + '" stroke="' + LEAF + '" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+          + (st === 2 ? '<path d="M20 8l-3-5M20 8l0-6M20 8l3-5" stroke="#C9A24A" stroke-width="1.3" stroke-linecap="round"/>' : "");
+      } else if (key === "peas") {
+        var tp = st === 1 ? 22 : 8;
+        b = stem(20, 40, tp, 1.8) + lp(20, 33, 7, 5, -150) + lp(20, 28, 7, 5, -30) + (st === 2 ? lp(20, 20, 7, 5, -150) + '<path d="M20 8c3 0 5 2 4 5" stroke="' + STEM + '" stroke-width="1.2" fill="none"/>' + flower(26, 17, "#FFFFFF", 1.8) + flower(14, 25, "#F4E1F0", 1.8) : "");
+      } else { // トマト・なす
+        var ht = st === 1 ? 24 : 9, fc = key === "eggplant" ? "#9A72C9" : "#F2C230";
+        b = stem(20, 40, ht, 2.1) + lp(20, 34, 8, 5, -150) + lp(20, 30, 8, 5, -30) + (st === 2 ? lp(20, 22, 8, 5, -150) + lp(20, 16, 7, 4, -30) + flower(13, 19, fc, 1.9) + flower(27, 25, fc, 1.9) : "");
+      }
+    }
+    return '<svg class="ripe" width="40" height="52" viewBox="0 0 40 52" aria-hidden="true">' + b + "</svg>";
+  }
+  function fieldPlantSVG(t, st) {
+    var key = vegFor(t, todayStr());
+    return st === 3 ? ripePlantSVG(key) : youngPlantSVG(key, st);
+  }
+  function renderField() {
+    var wrap = document.getElementById("fieldWrap");
+    if (!wrap) return;
+    renderFieldBasket();
+    var isCur = viewDate === state.currentDate;
+    if (!farmMode() || !isCur) { wrap.style.display = "none"; return; }
+    wrap.style.display = "";
+    var full = prefGet("fieldFull") === "1"; // 既定は1列だけ（少なめ）表示
+    var list = tasksOf(state.currentDate).filter(function (t) { return !t.done; });
+    var active = sortTasks(list.filter(function (t) { return !isWaiting(t); }));
+    var waiting = sortTasks(list.filter(isWaiting));
+    var cnt = [0, 0, 0, 0];
+    list.forEach(function (t) { cnt[sproutStage(t)]++; });
+    var tg = document.getElementById("fieldToggle");
+    tg.innerHTML = "";
+    tg.appendChild(ico("sprout", 14));
+    tg.appendChild(el("b", null, "畑の様子"));
+    tg.appendChild(el("span", "fs", "苗 " + list.length + "本（芽 " + cnt[0] + "・苗 " + cnt[1] + "・育ち中 " + cnt[2] + "・収穫どき " + cnt[3] + "）　相手待ち " + waiting.length));
+    var more = el("span", "fchev", full ? "たたむ" : "苗を見る（畑全体）");
+    tg.appendChild(more);
+    var f = document.getElementById("field");
+    f.className = "field" + (full ? "" : " compact");
+    f.innerHTML = "";
+    if (!list.length) { f.appendChild(el("div", "field-empty", "いま育てている苗はありません。")); return; }
+    function plant(t) {
+      var st = sproutStage(t);
+      var od = t.deadline && t.deadline < state.currentDate;
+      var p0 = el("button", "plant s" + st + (t.urgent ? " urgent" : "") + (isWaiting(t) ? " waiting" : "") + (od ? " over" : ""));
+      p0.type = "button";
+      p0.innerHTML = '<span class="pl">' + fieldPlantSVG(t, st) + "</span>";
+      if (t.urgent) p0.insertAdjacentHTML("afterbegin", '<span class="pm pm-u">' + icoHTML("can", 11) + "</span>");
+      else if (od) p0.insertAdjacentHTML("afterbegin", '<span class="pm pm-o">!</span>');
+      else if (isWaiting(t)) p0.insertAdjacentHTML("afterbegin", '<span class="pm pm-w">' + icoHTML("hourglass", 10) + "</span>");
+      var age = Math.max(0, daysBetween(anDateOfTs(createdOf(t)) || state.currentDate, todayStr()));
+      p0.title = t.text + "\n" + SPROUT[st].ja + "（" + stageNote(t) + "）"
+        + (t.deadline ? "\n締切 " + formatDue(t.deadline) : "") + (isWaiting(t) ? "\n" + t.wait.type + (t.wait.who ? "：" + t.wait.who : "") : "")
+        + (t.urgent ? "\n水やり優先" : "") + "\n（クリックでタスクへ移動）";
+      p0.addEventListener("click", function () {
+        var row = document.querySelector('.task[data-id="' + t.id + '"]');
+        if (row) {
+          row.scrollIntoView({ behavior: "smooth", block: "center" });
+          row.classList.add("flash");
+          setTimeout(function () { row.classList.remove("flash"); }, 1400);
+        }
+      });
+      return p0;
+    }
+    var bed = el("div", "bed");
+    active.forEach(function (t) { bed.appendChild(plant(t)); });
+    f.appendChild(bed);
+    if (!full) {
+      // 1列に入りきらない苗の数を表示
+      requestAnimationFrame(function () {
+        var ps = bed.querySelectorAll(".plant");
+        if (!ps.length) return;
+        var top0 = ps[0].offsetTop, hidden = 0;
+        for (var i = 0; i < ps.length; i++) if (ps[i].offsetTop > top0 + 4) hidden++;
+        hidden += waiting.length;
+        if (hidden) more.textContent = "苗を見る（畑全体・ほか " + hidden + " 本）";
+      });
+    }
+    if (waiting.length) {
+      var bed2 = el("div", "bed bed-wait");
+      bed2.appendChild(el("span", "bed-label", "相手待ち"));
+      waiting.forEach(function (t) { bed2.appendChild(plant(t)); });
+      f.appendChild(bed2);
+    }
+  }
+
   /* ---- 設定 ---- */
   function openSettings() {
     openModal("設定", function (c) {
@@ -2855,9 +3748,30 @@
         b.addEventListener("click", fn);
         list.appendChild(b);
       }
+      item("sprout", "デザイン", "畑（苗と収穫）／シンプル を切り替え（いま：" + (farmMode() ? "畑" : "シンプル") + "）", function () {
+        var ex = list.parentNode.querySelector(".design-panel"); if (ex) { ex.remove(); return; }
+        var box = el("div", "design-panel");
+        box.appendChild(el("h4", null, "デザイン"));
+        var row = el("div", "design-opts");
+        [["farm", "畑", "タスク＝苗、完了＝収穫。季節の野菜・土・白く透ける画面"], ["simple", "シンプル", "苗や野菜の絵なし。上部が色の帯のすっきりした画面"]].forEach(function (o) {
+          var b = el("button", "design-opt p-" + o[0] + ((state.design || "farm") === o[0] ? " on" : ""));
+          b.appendChild(el("span", "do-prev"));
+          b.appendChild(el("b", null, o[1]));
+          b.appendChild(el("small", null, o[2]));
+          b.addEventListener("click", function () {
+            state.design = o[0]; save(); render(); urgentToggleIcon();
+            Array.prototype.forEach.call(row.children, function (x) { x.classList.toggle("on", x === b); });
+          });
+          row.appendChild(b);
+        });
+        box.appendChild(row);
+        box.appendChild(el("div", "muted", "色のテーマ（季節で自動など）はどちらのデザインでも使えます。"));
+        list.parentNode.insertBefore(box, list.nextSibling);
+      });
       item("palette", "色のテーマ", "サイトの配色を選ぶ・自分で3色を指定して追加（いま：" + currentTheme().name + "）", function () {
         if (list.nextSibling && list.nextSibling.className === "theme-panel") return;
         var old = list.parentNode.querySelector(".ext-panel"); if (old) old.remove();
+        list.parentNode.parentNode.classList.add("modal-wide");
         list.parentNode.insertBefore(themePanel(), list.nextSibling);
       });
       item("tag", "タグ管理", "タグの追加・名前変更・色・削除（" + state.tags.length + "件）", function () { openTagManager(); });
@@ -3537,6 +4451,7 @@
 
   function buildRow(t, editable) {
     var li = document.createElement("li");
+    li.setAttribute("data-id", t.id);
     li.className = "task" + (t.done ? " done" : "") + (t.urgent ? " urgent" : "")
       + (isWaiting(t) ? " waiting" : "");
 
@@ -3598,6 +4513,15 @@
     span.textContent = t.text;
     span.title = "クリックで詳細・メモを下に表示（いつでも編集できます）";
     span.addEventListener("click", function () { openTaskDetail(t.id); });
+    if (!farmMode()) {
+      /* シンプル表示では苗・野菜の絵は出さない */
+    } else if (t.done) {
+      var hm = document.createElement("span");
+      hm.className = "harvest-mark";
+      hm.innerHTML = vegSVG(vegFor(t, viewDate), 18);
+      hm.title = VEG[vegFor(t, viewDate)].ja + "を収穫";
+      span.insertBefore(hm, span.firstChild);
+    }
     var body = document.createElement("div");
     body.className = "body";
     body.appendChild(span);
@@ -3654,7 +4578,8 @@
     if (t.urgent) {
       var badge = document.createElement("span");
       badge.className = "badge-urgent";
-      badge.textContent = "最優先";
+      withIco(badge, "can", "水やり優先", 13);
+      badge.title = "最優先のタスク";
       li.appendChild(badge);
     }
 
@@ -3725,8 +4650,8 @@
 
       var markBtn = document.createElement("button");
       markBtn.className = "icon-btn" + (t.urgent ? " mark-on" : "");
-      markBtn.innerHTML = icoHTML("flag", 16);
-      markBtn.title = t.urgent ? "最優先の目印を外す" : "最優先の目印を付ける";
+      markBtn.innerHTML = farmMode() ? icoHTML("can", 17) : icoHTML("flag", 16);
+      markBtn.title = t.urgent ? "最優先（水やり優先）を外す" : "最優先にする（水やり優先・一番上に表示）";
       markBtn.addEventListener("click", function () { toggleUrgent(t.id); });
       act.appendChild(markBtn);
 
@@ -4155,6 +5080,12 @@
   }
 
   document.getElementById("settingsBtn").addEventListener("click", openSettings);
+  document.getElementById("harvestBtn").addEventListener("click", openHarvest);
+  document.getElementById("fieldBasket").addEventListener("click", openHarvest);
+  document.getElementById("fieldToggle").addEventListener("click", function () {
+    prefSet("fieldFull", prefGet("fieldFull") === "1" ? "0" : "1");
+    renderField();
+  });
   Array.prototype.forEach.call(document.querySelectorAll("[data-ico]"), function (b) { b.insertAdjacentHTML("afterbegin", icoHTML(b.getAttribute("data-ico"), 15)); });
   // 使い方（説明文）は普段は隠し、ボタンで開く
   function setHelp(open) {
@@ -4226,6 +5157,7 @@
       box.appendChild(nm);
       box.appendChild(ml);
       elAcctInfo.appendChild(box);
+      elAcctInfo.title = (auth.account.name || "") + (auth.account.email ? "（" + auth.account.email + "）" : "");
       elLoginBtn.style.display = "none";
       elLogoutBtn.style.display = "";
       elOverlay.style.display = "none";
@@ -4480,7 +5412,11 @@
     input.style.height = Math.min(input.scrollHeight, 260) + "px";
   });
   var urgentToggle = document.getElementById("urgentToggle");
-  urgentToggle.insertAdjacentHTML("afterbegin", icoHTML("flag", 15));
+  function urgentToggleIcon() {
+    var old = urgentToggle.querySelector("svg"); if (old) old.remove();
+    urgentToggle.insertAdjacentHTML("afterbegin", farmMode() ? icoHTML("can", 16) : icoHTML("flag", 15));
+  }
+  urgentToggleIcon();
   function setUrgentToggle(on) { urgentToggle.classList.toggle("on", on); urgentToggle.setAttribute("aria-pressed", on ? "true" : "false"); }
   urgentToggle.addEventListener("click", function () { setUrgentToggle(!urgentToggle.classList.contains("on")); input.focus(); });
   document.getElementById("addBtn").addEventListener("click", function () {
