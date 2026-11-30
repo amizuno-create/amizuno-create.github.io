@@ -1598,12 +1598,6 @@
   }
   body.farm .veg-pile .pv { z-index: 1; }
   body.farm .app { padding-bottom: 60px; }
-  /* 「育てている苗」の下に小さな畝（土の筋） */
-  body.farm .section-head.now-head { position: relative; padding-bottom: 12px !important; }
-  body.farm .section-head.now-head::after {
-    content: ""; position: absolute; left: 20px; right: 20px; bottom: 2px; height: 6px; border-radius: 3px;
-    background: repeating-linear-gradient(90deg, #8f6b47 0 18px, #7a5a3c 18px 22px); opacity: 0.55;
-  }
   /* 苗の足元に土 */
   body.farm .sprout { position: relative; }
   /* デザイン切り替え */
@@ -2071,7 +2065,7 @@
       「🔁 繰り返し」で、毎日・平日・毎週○曜・毎月○日（月末も可）に自動で出るタスクを登録できます。前回分が未完了のまま残っている場合は重複して出しません。<br>
       「本日終了」（上部・下部どちらのボタンでも可）を押すと、次のページの日付を「翌日」「次の営業日（土日・祝日を飛ばす）」「日付を指定」から選べます。連休や出張で数日空くときに使ってください。<br>
       「本日終了」を押し間違えたら、「取り消し」ボタン（終了後に黄色く押せるようになります）で前日に戻せます（翌日に追加・変更した分は残ります）。<br>
-      <span class="ver">ver 2026-11-30s（畑の状況＝現状報告）</span><br>
+      <span class="ver">ver 2026-11-30t（見出し下の線を削除）</span><br>
       Googleでログインすると、各自のGoogleドライブに保存され、PC・携帯のどの端末でも同じ内容が表示されます（3人それぞれのアカウントで各自のタスクのみ表示）。
     </p>
   </div>
