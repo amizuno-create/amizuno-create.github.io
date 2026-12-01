@@ -2118,6 +2118,9 @@
   .day-summary .ds-i { font-family: inherit; cursor: pointer; transition: border-color .12s, background .12s; }
   .day-summary .ds-i:hover { border-color: var(--blue-500); }
   .day-summary .ds-i.on { border-color: var(--blue-700); background: var(--blue-050); box-shadow: inset 0 0 0 1px var(--blue-700); }
+
+  .sync-status.reconnect { cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+  .sync-status.reconnect:hover { opacity: .8; }
 </style>
 <script src="https://accounts.google.com/gsi/client" async></script>
 </head>
@@ -2255,7 +2258,7 @@
       「🔁 繰り返し」で、毎日・平日・毎週○曜・毎月○日（月末も可）に自動で出るタスクを登録できます。前回分が未完了のまま残っている場合は重複して出しません。<br>
       「本日終了」（上部・下部どちらのボタンでも可）を押すと、次のページの日付を「翌日」「次の営業日（土日・祝日を飛ばす）」「日付を指定」から選べます。連休や出張で数日空くときに使ってください。<br>
       「本日終了」を押し間違えたら、「取り消し」ボタン（終了後に黄色く押せるようになります）で前日に戻せます（翌日に追加・変更した分は残ります）。<br>
-      <span class="ver">ver 2026-12-01k（設定を1画面に・件数ボタンで絞り込み）</span><br>
+      <span class="ver">ver 2026-12-01l（ログインを省略・再接続は1クリック）</span><br>
       Googleでログインすると、各自のGoogleドライブに保存され、PC・携帯のどの端末でも同じ内容が表示されます（3人それぞれのアカウントで各自のタスクのみ表示）。
     </p>
   </div>
@@ -2266,6 +2269,7 @@
       <p>Googleアカウントでログインすると、あなたのGoogleドライブにタスクが保存され、PC・携帯のどの端末でも同じ内容が表示されます。3人それぞれが自分のアカウントでログインすれば、各自のタスクだけが見えます。</p>
       <button id="loginBtnBig" class="login-cta">Googleでログイン</button>
       <button id="localOnlyBtn" class="login-sub">この端末だけでオフライン利用する</button>
+      <p class="login-note">一度ログインすると、この端末では次回から自動で前回のアカウントで開きます。</p>
       <p class="login-note" id="loginNote"></p>
     </div>
   </div>
@@ -2502,6 +2506,7 @@
     return added;
   }
   function save() {
+    state.savedAt = Date.now();
     inqStamp();
     saveLocalOnly();
     if (typeof teamSchedule === "function") teamSchedule();
@@ -7346,7 +7351,9 @@
   function setSync(text, kind) {
     elSync.textContent = text || "";
     elSync.className = "sync-status" + (kind ? " " + kind : "");
+    elSync.title = /reconnect/.test(kind || "") ? "Googleに再接続して同期します（1回押すだけ）" : "";
   }
+  elSync.addEventListener("click", function () { if (elSync.classList.contains("reconnect")) reconnect(); });
 
   function cloudEnabled() {
     return !!GOOGLE_CLIENT_ID;
@@ -7389,6 +7396,29 @@
     }
   }
 
+  // ログイン状態をこの端末に覚えておく（再読み込みのたびにログインし直さなくてよいように）
+  var SESSION_KEY = "dailyTaskList.session";
+  function saveSession() {
+    try { localStorage.setItem(SESSION_KEY, JSON.stringify({ account: auth.account, token: auth.token, expiry: auth.expiry })); } catch (e) { /* 無視 */ }
+  }
+  function loadSession() { try { return JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); } catch (e) { return null; } }
+  function clearSession() { try { localStorage.removeItem(SESSION_KEY); } catch (e) { /* 無視 */ } }
+  // 最後にドライブと一致していた時点（保存時刻）。手元と相手のどちらが変わったかの判定に使う
+  function syncBaseKey() { return "dailyTaskList.syncBase::" + (auth.account ? auth.account.sub : ""); }
+  function getSyncBase() { try { return +localStorage.getItem(syncBaseKey()) || 0; } catch (e) { return 0; } }
+  function setSyncBase(v) { try { localStorage.setItem(syncBaseKey(), String(v || 0)); } catch (e) { /* 無視 */ } }
+  function tokenValid() { return !!auth.token && Date.now() < auth.expiry; }
+  function needReconnect() {
+    setSync("未同期・ここを押して再接続", "warn reconnect");
+  }
+  function reconnect() {
+    setSync("接続中…");
+    return requestToken("").then(function () {
+      saveSession();
+      return fetchUserInfo().then(function () { saveSession(); updateAccountUI(); return syncOnLogin(); });
+    }).catch(function () { needReconnect(); });
+  }
+
   function ensureTokenClient() {
     if (tokenClient) return true;
     if (!window.google || !google.accounts || !google.accounts.oauth2) return false;
@@ -7410,13 +7440,16 @@
         if (resp && resp.access_token) {
           auth.token = resp.access_token;
           auth.expiry = Date.now() + ((resp.expires_in || 3600) * 1000) - 60000;
+          if (auth.account) saveSession();
           resolve(resp);
         } else {
           reject(resp || new Error("認証に失敗しました"));
         }
       };
       try {
-        tokenClient.requestAccessToken({ prompt: prompt });
+        var opt = { prompt: prompt };
+        if (auth.account && auth.account.email) opt.hint = auth.account.email;
+        tokenClient.requestAccessToken(opt);
       } catch (e) {
         reject(e);
       }
@@ -7433,6 +7466,7 @@
     options.headers.Authorization = "Bearer " + auth.token;
     return fetch(url, options).then(function (res) {
       if (res.status === 401 && !retried) {
+        auth.token = null; saveSession();
         return refreshToken().then(function () {
           return driveFetch(url, options, true);
         });
@@ -7524,9 +7558,10 @@
     }) : Promise.resolve();
     var p = pre.then(function () { return driveFileId ? driveUpdate(state) : driveCreate(state); });
     return p.then(function () {
+      setSyncBase(state.savedAt || 0);
       setSync("同期済み", "ok");
     }).catch(function () {
-      setSync("未同期（後で再試行）", "warn");
+      if (!tokenValid()) needReconnect(); else setSync("未同期（後で再試行）", "warn");
     });
   }
 
@@ -7554,8 +7589,18 @@
       if (file) {
         driveFileId = file.id;
         return driveDownload(file.id).then(function (remote) {
-          if (remote && remote.currentDate && remote.days) {
+          var localCopy = loadFrom(storageKey());
+          var base = getSyncBase();
+          var localChanged = localCopy && hasData(localCopy) && (localCopy.savedAt || 0) > base;
+          var remoteChanged = remote && (remote.savedAt || 0) > base;
+          if (remote && remote.currentDate && remote.days && localChanged && (!remoteChanged || !base && (localCopy.savedAt || 0) > (remote.savedAt || 0))) {
+            // この端末で、前回の同期より後に変更している → 手元を優先して送り直す
+            state = localCopy;
+            inqMergeInto(state, remote);
+            setTimeout(scheduleCloudSave, 0);
+          } else if (remote && remote.currentDate && remote.days) {
             state = ensureShape(remote);
+            setSyncBase(remote.savedAt || 0);
             // この端末に残っている問い合わせ（同期前に入れた分）も足す
             var moved = inqMergeInto(state, loadFrom(storageKey())) + (storageKey() !== LEGACY_KEY ? inqMergeInto(state, loadFrom(LEGACY_KEY)) : 0);
             if (moved) setTimeout(scheduleCloudSave, 0);
@@ -7583,9 +7628,10 @@
   function doLogin() {
     if (!cloudEnabled()) return;
     setSync("ログイン中…");
-    requestToken("consent")
+    requestToken("")
       .then(fetchUserInfo)
       .then(function () {
+        saveSession();
         updateAccountUI();
         return syncOnLogin();
       })
@@ -7601,6 +7647,7 @@
       }
     } catch (e) { /* 失敗しても続行 */ }
     auth = { token: null, expiry: 0, account: null };
+    clearSession();
     driveFileId = null;
     localOnlySession = false;
     state = load();
@@ -7633,7 +7680,24 @@
       updateAccountUI();
       return;
     }
-    updateAccountUI();
+    var ses = loadSession();
+    if (ses && ses.account && ses.account.sub) {
+      auth.account = ses.account;
+      auth.token = ses.token || null; auth.expiry = ses.expiry || 0;
+      // 手元の控えをすぐ表示（ログイン画面は出さない）
+      var mine = loadFrom(storageKey());
+      if (hasData(mine)) { state = mine; viewDate = state.currentDate; inqSnapReset(); render(); }
+      if (tokenValid()) {
+        updateAccountUI();
+        fetchUserInfo().then(function () { saveSession(); updateAccountUI(); return syncOnLogin(); }).catch(function () { needReconnect(); });
+      } else {
+        auth.token = null;
+        updateAccountUI();
+        needReconnect();
+      }
+    } else {
+      updateAccountUI();
+    }
     // ライブラリ読込を待ってトークンクライアントを準備
     var tries = 0;
     var t = setInterval(function () {
