@@ -2264,6 +2264,15 @@
   .badge-due.clickable:hover { text-decoration: underline; text-underline-offset: 2px; }
   .due-pop-in { width: 100%; box-sizing: border-box; height: 34px; border: 1px solid var(--line); border-radius: 4px; padding: 0 8px; font: inherit; margin-bottom: 8px; }
   .due-pop-q { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  @media (hover: hover) and (min-width: 601px) {
+    .more-btn.prio-btn { margin-left: 8px; }
+    .more-btn.prio-btn + .more-btn { margin-left: 0; }
+    .more-btn.prio-btn.is-urgent { opacity: 1; color: #c99a1e; }
+    .more-btn.prio-btn.is-later { opacity: .9; color: #7a6a58; }
+    .more-btn.prio-btn:not(.is-urgent):not(.is-later) { opacity: .28; }
+    .task:hover .more-btn.prio-btn:not(.is-urgent):not(.is-later) { opacity: .75; }
+  }
 </style>
 <script src="https://accounts.google.com/gsi/client" async></script>
 </head>
@@ -2401,7 +2410,7 @@
       「🔁 繰り返し」で、毎日・平日・毎週○曜・毎月○日（月末も可）に自動で出るタスクを登録できます。前回分が未完了のまま残っている場合は重複して出しません。<br>
       「本日終了」（上部・下部どちらのボタンでも可）を押すと、次のページの日付を「翌日」「次の営業日（土日・祝日を飛ばす）」「日付を指定」から選べます。連休や出張で数日空くときに使ってください。<br>
       「本日終了」を押し間違えたら、「取り消し」ボタン（終了後に黄色く押せるようになります）で前日に戻せます（翌日に追加・変更した分は残ります）。<br>
-      <span class="ver">ver 2026-12-01v（操作は「…」メニューに・締切を押して変更）</span><br>
+      <span class="ver">ver 2026-12-01x（子タスクも完了数・分析・記録に）</span><br>
       Googleでログインすると、各自のGoogleドライブに保存され、PC・携帯のどの端末でも同じ内容が表示されます（3人それぞれのアカウントで各自のタスクのみ表示）。
     </p>
   </div>
@@ -3487,6 +3496,25 @@
   }
 
   /* ---- 子タスク（付随する作業のチェックリスト） ---- */
+  // 完了した子タスクの一覧（完了数・分析・カレンダーに数える）。持ち越しの写しで重ならないよう子タスクのIDでまとめる
+  function subDoneList() {
+    var seen = {}, out = [];
+    Object.keys(state.days || {}).forEach(function (d) {
+      (state.days[d] || []).forEach(function (t) {
+        (t.subs || []).forEach(function (x) {
+          if (!x.done || seen[x.id]) return;
+          seen[x.id] = 1;
+          var dd = x.doneDate || (x.doneAt ? anDateOfTs(x.doneAt) : "");
+          if (!dd) return;
+          out.push({ sub: x, parent: t, date: dd });
+        });
+      });
+    });
+    return out;
+  }
+  function subAsTask(z) {
+    return { id: z.sub.id, text: z.parent.text.split("\n")[0] + " ＞ " + z.sub.text, tags: z.parent.tags || [], urgent: false, done: true, doneAt: z.sub.doneAt, isSub: true, createdAt: z.sub.createdAt };
+  }
   var subFocus = null;
   function subNewId() { return "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
   function buildSubList(t, editable, editMode) {
@@ -3503,7 +3531,11 @@
       var row = el("div", "sub" + (x.done ? " done" : ""));
       var cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!x.done; cb.disabled = !editable;
       cb.addEventListener("click", function (e) { e.stopPropagation(); });
-      cb.addEventListener("change", function () { x.done = cb.checked; save(); render(); });
+      cb.addEventListener("change", function () {
+        x.done = cb.checked;
+        if (x.done) { x.doneAt = Date.now(); x.doneDate = state.currentDate; } else { delete x.doneAt; delete x.doneDate; }
+        save(); render();
+      });
       row.appendChild(cb);
       if (editMode) {
         var inp = document.createElement("input"); inp.type = "text"; inp.className = "sub-in"; inp.value = x.text;
@@ -3527,7 +3559,7 @@
         if (e.key === "Enter" && !e.isComposing && ai.value.trim()) {
           e.preventDefault();
           if (!t.subs) t.subs = [];
-          t.subs.push({ id: subNewId(), text: ai.value.trim(), done: false });
+          t.subs.push({ id: subNewId(), text: ai.value.trim(), done: false, createdAt: Date.now() });
           subFocus = t.id; save(); render();
         }
       });
@@ -4523,6 +4555,7 @@
       var k = d.slice(0, 7); if (k < from) return;
       (state.days[d] || []).forEach(function (t) { if (t.done) m[k] = (m[k] || 0) + 1; });
     });
+    subDoneList().forEach(function (z) { var k = z.date.slice(0, 7); if (k >= from) m[k] = (m[k] || 0) + 1; });
     return m;
   }
   function teamCall(put) {
@@ -5535,7 +5568,7 @@
     var late = open.filter(function (t) { return t.deadline && t.deadline < state.currentDate; }).length;
     var due = open.filter(function (t) { return t.deadline === state.currentDate; }).length;
     var wait = open.filter(isWaiting).length;
-    var done = tasksOf(state.currentDate).length - open.length;
+    var done = tasksOf(state.currentDate).length - open.length + subDoneList().filter(function (z) { return z.date === state.currentDate; }).length;
     box.style.display = "";
     box.innerHTML = "";
     function item(label, n, cls, key) {
@@ -6072,6 +6105,7 @@
     Object.keys(state.days || {}).forEach(function (d) {
       (state.days[d] || []).forEach(function (t) { if (t.done) push(idx.done, d, t); });
     });
+    subDoneList().forEach(function (z) { push(idx.done, z.date, subAsTask(z)); });
     Object.keys(idx.due).forEach(function (d) {
       idx.due[d].sort(function (a, b) { return (b.urgent ? 1 : 0) - (a.urgent ? 1 : 0); });
     });
@@ -6351,6 +6385,12 @@
         }
       });
     });
+    subDoneList().forEach(function (z) {
+      var tt = subAsTask(z);
+      var created = anDateOfTs(z.sub.createdAt) || z.date;
+      if (created > z.date) created = z.date;
+      done.push({ t: tt, date: z.date, created: created, lead: Math.max(0, daysBetween(created, z.date)), onTime: null });
+    });
     return { done: done, open: open };
   }
   function anCreatedAll(data) {
@@ -6529,7 +6569,8 @@
       ["完了までの日数（中央値）", med], ["完了までの日数（平均）", avg],
       ["締切内に完了（%）", a.withDl.length ? Math.round(a.onTime / a.withDl.length * 100) : ""], ["締切ありの完了", a.withDl.length],
       ["新しく登録", a.created.length], ["最優先の完了", a.done.filter(function (x) { return x.t.urgent; }).length],
-      ["相手待ちを経た完了", a.done.filter(function (x) { return !!x.t.wait; }).length], ["いま残っているタスク", a.open.length]];
+      ["相手待ちを経た完了", a.done.filter(function (x) { return !!x.t.wait; }).length],
+      ["うち子タスクの完了", a.done.filter(function (x) { return !!x.t.isSub; }).length], ["いま残っているタスク", a.open.length]];
     var trend = [["期間", "登録", "完了"]].concat(a.bk.map(function (b, i) { return [b.tip, a.cNew[i], a.cDone[i]]; }));
     var tc = {};
     a.done.forEach(function (x) { var ids = (x.t.tags || []).filter(function (id) { return !!findTag(id); }); if (!ids.length) ids = ["__none"]; ids.forEach(function (id) { tc[id] = (tc[id] || 0) + 1; }); });
@@ -6539,8 +6580,8 @@
     var week = [["曜日", "完了数"]].concat(wdn.map(function (w, i) { return [w, wd[i]]; }));
     var bins = [["当日", 0, 0], ["1〜2日", 1, 2], ["3〜6日", 3, 6], ["1〜2週間", 7, 13], ["2週間〜1か月", 14, 29], ["1か月以上", 30, 1e9]];
     var lead = [["完了までの日数", "件数"]].concat(bins.map(function (b) { return [b[0], a.leads.filter(function (l) { return l >= b[1] && l <= b[2]; }).length]; }));
-    var list = [["完了日", "タスク", "メモ", "タグ", "登録日", "締切", "所要日数", "締切内", "最優先"]].concat(a.done.slice().sort(function (x, y) { return x.date < y.date ? -1 : 1; }).map(function (x) {
-      return [x.date, x.t.text, x.t.memo || "", (x.t.tags || []).map(function (id) { var g = findTag(id); return g ? g.name : ""; }).filter(Boolean).join(" "), x.created, x.t.deadline || "", x.lead, x.onTime === null ? "" : (x.onTime ? "○" : "×"), x.t.urgent ? "最優先" : ""];
+    var list = [["完了日", "タスク", "メモ", "タグ", "登録日", "締切", "所要日数", "締切内", "最優先", "種類"]].concat(a.done.slice().sort(function (x, y) { return x.date < y.date ? -1 : 1; }).map(function (x) {
+      return [x.date, x.t.text, x.t.memo || "", (x.t.tags || []).map(function (id) { var g = findTag(id); return g ? g.name : ""; }).filter(Boolean).join(" "), x.created, x.t.deadline || "", x.lead, x.onTime === null ? "" : (x.onTime ? "○" : "×"), x.t.urgent ? "最優先" : "", x.t.isSub ? "子タスク" : "タスク"];
     }));
     var open = [["残っているタスク", "登録からの日数", "状態", "締切"]].concat(a.open.slice().sort(function (x, y) { return y.age - x.age; }).map(function (x) { return [x.t.text, x.age, x.t.wait ? x.t.wait.type : "", x.t.deadline || ""]; }));
     var ts = {};
@@ -6559,7 +6600,7 @@
       add("分野別", R.tags, [18, 10, 10]);
       add("曜日別", R.week, [8, 10]);
       add("所要日数", R.lead, [16, 8]);
-      add("完了一覧", R.list, [11, 40, 40, 14, 11, 11, 8, 7, 8]);
+      add("完了一覧", R.list, [11, 40, 40, 14, 11, 11, 8, 7, 8, 9]);
       add("残っているタスク", R.open, [40, 12, 10, 11]);
       if (R.tagDetail) add("分野別の詳細", R.tagDetail, [18, 8, 12, 12, 10, 8]);
       if (R.inq) add("問い合わせ", R.inq, [11, 12, 10, 16, 40, 8, 10]);
@@ -6635,6 +6676,8 @@
         ds.appendChild(document.createTextNode("前の期間 " + prevDone + "件 "));
         var dd = el("span", diff > 0 ? "up" : diff < 0 ? "down" : "", diff > 0 ? "▲" + diff : diff < 0 ? "▼" + (-diff) : "±0");
         ds.appendChild(dd);
+        var subN = done.filter(function (x) { return x.t.isSub; }).length;
+        if (subN) ds.appendChild(document.createTextNode("・うち子タスク " + subN + "件"));
         kp.appendChild(anKpi("完了したタスク", done.length, "件", ds));
         kp.appendChild(anKpi("営業日あたりの完了", biz ? anFmt(done.length / biz) : "—", biz ? "件" : "", "営業日 " + biz + "日で計算"));
         kp.appendChild(anKpi("完了までの日数（中央値）", done.length ? anFmt(anMedian(leads)) : "—", done.length ? "日" : "",
@@ -7178,6 +7221,12 @@
       li.appendChild(act);
 
       // PC：操作は「…」ボタンのメニューにまとめる（締切などの表示を隠さない）
+      var prioBtn = el("button", "more-btn prio-btn" + (t.urgent ? " is-urgent" : t.later ? " is-later" : ""));
+      prioBtn.type = "button";
+      prioBtn.innerHTML = t.later ? icoHTML("coffee", 17) : (farmMode() && t.urgent ? icoHTML("can", 17) : icoHTML("flag", 16));
+      prioBtn.title = "優先度：" + (t.urgent ? "最優先" : t.later ? "時間があるとき" : "ふつう") + "（押して変更）";
+      prioBtn.addEventListener("click", function (e) { e.stopPropagation(); openPopover(prioBtn, function (q) { fillPrioPop(q, prioOf(t), function (k) { var x = findTask(t.id); if (x) { setPrio(x, k); save(); render(); if (k !== "normal") motionPop(x.id); } }); }); });
+      li.appendChild(prioBtn);
       var moreBtn = el("button", "more-btn");
       moreBtn.type = "button";
       moreBtn.innerHTML = icoHTML("more", 18);
