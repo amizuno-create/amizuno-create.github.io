@@ -802,7 +802,7 @@
   .iq-summary { margin: 0 20px 10px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 6px; background: #fff; display: flex; gap: 12px; align-items: flex-start; }
   .iq-summary pre { margin: 0; flex: 1; white-space: pre-wrap; font-family: inherit; font-size: 12.5px; line-height: 1.7; color: var(--text); }
   .iq-list { padding: 0 20px 20px; }
-  .iq-row { display: grid; grid-template-columns: 24px 78px 74px 108px minmax(0, 1.4fr) minmax(0, 1fr) 112px; gap: 8px; align-items: start; padding: 8px 6px; border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); font-size: 13px; }
+  .iq-row { display: grid; grid-template-columns: 24px 78px 74px 108px minmax(0, 1.4fr) 128px minmax(0, 1fr) 112px; gap: 8px; align-items: start; padding: 8px 6px; border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); font-size: 13px; }
   .iq-head { font-size: 11.5px; color: var(--gray-text); font-weight: 700; border-bottom: 1px solid var(--line); padding-top: 4px; }
   .iq-day { font-size: 12px; font-weight: 700; color: var(--blue-900); background: color-mix(in srgb, var(--canvas) 70%, transparent); padding: 4px 8px; margin-top: 8px; border-radius: 3px; }
   .iq-row .cb { width: 17px; height: 17px; margin-top: 2px; }
@@ -831,7 +831,7 @@
     .iq-row { grid-template-columns: 24px 1fr 1fr 70px; }
     .iq-head { display: none; }
     .iq-row .iq-kinds { grid-column: 2 / 4; }
-    .iq-row .iq-textc, .iq-row .iq-note { grid-column: 2 / 5; }
+    .iq-row .iq-textc, .iq-row .iq-note, .iq-row .iq-stc { grid-column: 2 / 5; }
     .iq-row .iq-acts { grid-column: 4; grid-row: 1; }
     .iq-top, .iq-form, .iq-filter, .iq-list { padding-left: 12px; padding-right: 12px; }
     .iq-search { width: 100%; margin-left: 0; }
@@ -1805,7 +1805,7 @@
   .iq-seedline { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 0 20px 8px; font-size: 12px; }
   .iq-sl { color: var(--gray-text); margin-right: 4px; }
   .iq-sc { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px 2px 6px; border-radius: 4px; font-weight: 700; }
-  body.farm .iq-row { grid-template-columns: 30px 78px 74px 108px minmax(0, 1.4fr) minmax(0, 1fr) 112px; }
+  body.farm .iq-row { grid-template-columns: 30px 78px 74px 108px minmax(0, 1.4fr) 128px minmax(0, 1fr) 112px; }
   /* ---- 収穫カレンダー・月の一言 ---- */
   .hv-verdict { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 5px; margin: 0 0 12px; font-size: 13px; }
   .hv-verdict b { font-size: 15px; padding: 1px 10px; border-radius: 4px; background: #fff; }
@@ -1931,6 +1931,34 @@
     .due-quick input[type="date"] { flex: 0 0 auto !important; height: 38px !important; width: 100%; }
     .add-row .urgent-toggle, .add-row #addBtn { height: 67px !important; }
   }
+
+  body:not(.farm) #harvestBtn { display: none !important; }
+  body.view-inq .day-summary { display: none !important; }
+  .add-opts { display: flex; flex-direction: column; gap: 4px; flex: 0 0 auto; }
+  .add-row .add-opts .urgent-toggle { flex: 1 1 0; height: auto !important; min-height: 0 !important; padding: 0 12px !important; justify-content: flex-start; max-width: 150px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .add-row .add-tag-btn.on { color: var(--blue-700); border-color: var(--blue-500); background: var(--blue-050); font-weight: 700; }
+  .add-tag-list { display: flex; flex-direction: column; gap: 6px; margin: 6px 0 10px; max-height: 260px; overflow: auto; }
+  .add-tag-item { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .iq-statbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 4px 20px 10px; font-size: 12.5px; }
+  .iq-st-all { font-weight: 700; margin-right: 4px; }
+  .iq-st { display: inline-flex; align-items: baseline; gap: 5px; padding: 3px 10px; border: 1px solid var(--line); border-radius: 4px; background: #fff; color: var(--gray-text); }
+  .iq-st b { font-size: 15px; color: var(--text); }
+  .iq-st.s-task b { color: var(--blue-700); }
+  .iq-st.s-done b { color: #2f7a3a; }
+  .iq-stc { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .iq-stc small { font-size: 11px; color: var(--gray-text); line-height: 1.3; }
+  .iq-stb { align-self: flex-start; font-size: 11.5px; font-weight: 700; padding: 1px 7px; border-radius: 3px; border: 1px solid var(--line); white-space: nowrap; }
+  .iq-stb.s-open { color: var(--gray-text); background: #fff; }
+  .iq-stb.s-task { color: var(--blue-700); background: var(--blue-050); border-color: var(--blue-100); }
+  .iq-stb.s-done { color: #2f7a3a; background: #eef7ec; border-color: #cfe6c9; }
+  .iq-stb.link { cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+  @media (max-width: 760px) { .iq-statbar { margin: 4px 12px 10px; } .add-opts { flex-direction: row; } .add-row .add-opts .urgent-toggle { height: 40px !important; flex: 0 0 auto; } }
+
+  .imp-sec { border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; margin-bottom: 12px; background: #fff; }
+  .imp-sec h4 { margin: 0 0 6px; font-size: 14px; }
+  .imp-sec .muted { font-size: 12px; line-height: 1.6; margin: 0 0 8px; }
+  .imp-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .imp-paste { width: 100%; box-sizing: border-box; font: inherit; font-size: 12.5px; border: 1px solid var(--line); border-radius: 4px; padding: 8px; margin-bottom: 6px; resize: vertical; }
 </style>
 <script src="https://accounts.google.com/gsi/client" async></script>
 </head>
@@ -2000,7 +2028,10 @@
           <input type="date" id="dueInput" title="締切日（任意・空欄でOK）">
           <div class="dq-btns"><button type="button" data-q="0">今日</button><button type="button" data-q="1">明日</button><button type="button" data-q="fri">今週中</button></div>
         </div>
-        <button type="button" id="urgentToggle" class="urgent-toggle" aria-pressed="false" title="最優先として追加する（もう一度押すと解除）"><span>最優先</span></button>
+        <div class="add-opts">
+          <button type="button" id="urgentToggle" class="urgent-toggle" aria-pressed="false" title="最優先として追加する（もう一度押すと解除）"><span>最優先</span></button>
+          <button type="button" id="addTagBtn" class="urgent-toggle add-tag-btn" title="タグを付けて追加する"><span>タグ</span></button>
+        </div>
         <button id="addBtn">追加</button>
       </div>
 
@@ -2065,7 +2096,7 @@
       「🔁 繰り返し」で、毎日・平日・毎週○曜・毎月○日（月末も可）に自動で出るタスクを登録できます。前回分が未完了のまま残っている場合は重複して出しません。<br>
       「本日終了」（上部・下部どちらのボタンでも可）を押すと、次のページの日付を「翌日」「次の営業日（土日・祝日を飛ばす）」「日付を指定」から選べます。連休や出張で数日空くときに使ってください。<br>
       「本日終了」を押し間違えたら、「取り消し」ボタン（終了後に黄色く押せるようになります）で前日に戻せます（翌日に追加・変更した分は残ります）。<br>
-      <span class="ver">ver 2026-11-30t（見出し下の線を削除）</span><br>
+      <span class="ver">ver 2026-12-01a（タグ付き追加・問い合わせの状況・過去データ取り込み・同期の改善）</span><br>
       Googleでログインすると、各自のGoogleドライブに保存され、PC・携帯のどの端末でも同じ内容が表示されます（3人それぞれのアカウントで各自のタスクのみ表示）。
     </p>
   </div>
@@ -2278,7 +2309,41 @@
     }
   }
 
+  /* 問い合わせの変更時刻・削除の記録（複数の端末・タブで消えないように） */
+  var inqSnap = null;
+  function inqSnapReset() {
+    inqSnap = {};
+    (state.inquiries || []).forEach(function (x) { var c = Object.assign({}, x); delete c.u; inqSnap[x.id] = JSON.stringify(c); });
+  }
+  function inqStamp() {
+    if (!inqSnap) { inqSnapReset(); return; }
+    var now = Date.now(), cur = {};
+    (state.inquiries || []).forEach(function (x) {
+      var c = Object.assign({}, x); delete c.u; var j = JSON.stringify(c);
+      cur[x.id] = 1;
+      if (inqSnap[x.id] !== j) { x.u = now; inqSnap[x.id] = j; }
+    });
+    Object.keys(inqSnap).forEach(function (id) {
+      if (!cur[id]) { if (!state.inqDel) state.inqDel = {}; state.inqDel[id] = now; delete inqSnap[id]; }
+    });
+  }
+  function inqMergeInto(target, other) {
+    if (!other) return 0;
+    var del = Object.assign({}, other.inqDel || {}, target.inqDel || {});
+    var map = {}, order = [], added = 0;
+    (target.inquiries || []).forEach(function (x) { map[x.id] = x; order.push(x.id); });
+    (other.inquiries || []).forEach(function (x) {
+      if (!x || !x.id) return;
+      var a = map[x.id];
+      if (!a) { map[x.id] = x; order.push(x.id); added++; }
+      else if ((x.u || x.createdAt || 0) > (a.u || a.createdAt || 0)) map[x.id] = x;
+    });
+    target.inquiries = order.filter(function (id) { var x = map[id]; return !(del[id] && del[id] >= (x.u || x.createdAt || 0)); }).map(function (id) { return map[id]; });
+    target.inqDel = del;
+    return added;
+  }
   function save() {
+    inqStamp();
     saveLocalOnly();
     scheduleCloudSave();
   }
@@ -2509,6 +2574,7 @@
     return i;
   }
 
+  var addTags = [];
   function addTask(text, deadline, urgent) {
     text = text.trim();
     if (!text) return;
@@ -2525,6 +2591,7 @@
     };
     // タグで絞り込み中なら、そのタグを自動で付ける
     if (filter.indexOf("tag:") === 0 && findTag(filter.slice(4))) t.tags.push(filter.slice(4));
+    addTags.forEach(function (id) { if (findTag(id) && t.tags.indexOf(id) < 0) t.tags.push(id); });
     var list = tasksOf(state.currentDate);
     list.splice(placementIndex(list, t), 0, t);
     save();
@@ -4176,6 +4243,22 @@
     save();
     return t;
   }
+  // 問い合わせの状況（タスクの進み具合も反映）
+  function inqStatus(x) {
+    var hit = x.taskId ? findTaskAnywhere(x.taskId) : null;
+    if (x.done) {
+      var when = x.doneAt ? formatDue(x.doneAt) : "";
+      return { k: "done", label: "完了", sub: (hit ? "タスクで完了" : "") + (when ? (hit ? "・" : "") + when : ""), task: false };
+    }
+    if (hit) {
+      var t = hit.t, sub = [];
+      if (t.wait) sub.push(t.wait.type + (t.wait.who ? "（" + t.wait.who + "）" : ""));
+      if (t.deadline) sub.push("締切 " + formatDue(t.deadline));
+      if (!sub.length) sub.push("登録 " + formatDue(hit.date));
+      return { k: "task", label: t.wait ? "タスク：相手待ち" : "タスクで対応中", sub: sub.join("・"), task: true };
+    }
+    return { k: "open", label: "未対応", sub: "", task: false };
+  }
   function flashTask(id) {
     setView("tasks");
     setTimeout(function () {
@@ -4650,7 +4733,17 @@
     }
 
     // 一覧
-    if (farmMode() && inRange.length) {
+    if (inRange.length) {
+      var st = { open: 0, task: 0, done: 0 };
+      inRange.forEach(function (x) { st[inqStatus(x).k]++; });
+      var sb = el("div", "iq-statbar");
+      sb.appendChild(el("span", "iq-st-all", "全 " + inRange.length + "件"));
+      [["open", "未対応"], ["task", "タスクで対応中"], ["done", "完了"]].forEach(function (z) {
+        var c = el("span", "iq-st s-" + z[0]); c.appendChild(el("b", null, String(st[z[0]]))); c.appendChild(document.createTextNode(z[1])); sb.appendChild(c);
+      });
+      root.appendChild(sb);
+    }
+    if (false) {
       var nSeed = 0, nSp = 0, nHv = 0;
       inRange.forEach(function (x) { if (x.done) nHv++; else if (x.taskId && findTaskAnywhere(x.taskId)) nSp++; else nSeed++; });
       var sl = el("div", "iq-seedline");
@@ -4662,7 +4755,7 @@
     }
     var list = el("div", "iq-list");
     var head = el("div", "iq-row iq-head");
-    ["", "何で", "誰", "種別", "内容", "対応メモ", ""].forEach(function (h) { head.appendChild(el("span", null, h)); });
+    ["", "何で", "誰", "種別", "内容", "状況", "対応メモ", ""].forEach(function (h) { head.appendChild(el("span", null, h)); });
     list.appendChild(head);
     if (!items.length) list.appendChild(el("div", "iq-empty", inRange.length ? "条件に合う問い合わせはありません。" : "この期間の問い合わせはまだありません。上の欄から記録できます。"));
     var cur = "";
@@ -4705,6 +4798,13 @@
       tx.title = "クリックで編集（何で・誰・種別・日付・内容・早め・対応メモ）";
       tx.addEventListener("click", function () { inqState.editId = x.id; renderInquiries(); });
       row.appendChild(tx);
+      var ist = inqStatus(x);
+      var stc = el("span", "iq-stc");
+      var stb = el("span", "iq-stb s-" + ist.k, ist.label);
+      stc.appendChild(stb);
+      if (ist.sub) stc.appendChild(el("small", null, ist.sub));
+      if (ist.task) { stb.classList.add("link"); stb.title = "クリックでタスクへ"; stb.addEventListener("click", function () { flashTask(x.taskId); }); }
+      row.appendChild(stc);
       var nt = document.createElement("textarea");
       nt.rows = 1; nt.value = x.note || ""; nt.placeholder = "対応メモ"; nt.className = "iq-note"; nt.setAttribute("data-iq", "note-" + x.id);
       var nTimer = null;
@@ -4805,6 +4905,194 @@
   function hideUndo() { var bar = document.getElementById("undoBar"); if (bar) bar.classList.remove("show"); undoInfo = null; }
 
   /* ---- 設定 ---- */
+
+  /* ================= 過去のデータの取り込み・バックアップ ================= */
+  var TK_COLS = {
+    title: /^(タスク|タスク名|件名|内容|やること|タイトル|todo|task)$/i,
+    memo: /^(メモ|備考|詳細|メモ・備考)$/,
+    created: /^(登録日|作成日|起票日|依頼日|開始日|日付)$/,
+    done: /^(完了日|対応日|終了日|完了)$/,
+    deadline: /^(締切|締切日|期限|期日|納期)$/,
+    tags: /^(タグ|分野|カテゴリ|カテゴリー|種別|分類)$/,
+    urgent: /^(最優先|優先|重要|急ぎ)$/,
+    status: /^(状態|ステータス|進捗)$/
+  };
+  function tkCell(v) {
+    if (v instanceof Date) return v.getFullYear() + "-" + pad(v.getMonth() + 1) + "-" + pad(v.getDate());
+    return v == null ? "" : String(v).trim();
+  }
+  function tkDate(v) {
+    v = tkCell(v); if (!v) return "";
+    if (/^\d{5}(\.\d+)?$/.test(v)) { var d = new Date(Math.round((+v - 25569) * 864e5)); return d.getUTCFullYear() + "-" + pad(d.getUTCMonth() + 1) + "-" + pad(d.getUTCDate()); }
+    return inqParseDate(v, parseDate(todayStr()).getFullYear());
+  }
+  // 表（1行目が見出し）→ タスクの取り込み。戻り値 {added, skipped, open, done, tagsNew}
+  function tkImportRows(rows) {
+    var res = { added: 0, skipped: 0, done: 0, open: 0, tagsNew: 0, error: "" };
+    var hi = -1, col = {};
+    for (var i = 0; i < Math.min(rows.length, 10) && hi < 0; i++) {
+      var c = {};
+      rows[i].forEach(function (h, j) { h = tkCell(h).replace(/\s|（.*?）|\(.*?\)/g, ""); Object.keys(TK_COLS).forEach(function (k) { if (c[k] === undefined && TK_COLS[k].test(h)) c[k] = j; }); });
+      if (c.title !== undefined) { hi = i; col = c; }
+    }
+    if (hi < 0) { res.error = "見出しの行に「タスク」（または 件名・内容）の列が見つかりません。"; return res; }
+    var seen = {};
+    Object.keys(state.days).forEach(function (d) { (state.days[d] || []).forEach(function (t) { seen[(t.text || "") + "|" + (t.done ? d : "")] = 1; }); });
+    var tagByName = {}; state.tags.forEach(function (g) { tagByName[g.name.replace(/^#/, "")] = g.id; });
+    var today = state.currentDate;
+    rows.slice(hi + 1).forEach(function (r) {
+      var g = function (k) { return col[k] === undefined ? "" : r[col[k]]; };
+      var title = tkCell(g("title")); if (!title) return;
+      var lines = title.split(/\n/); title = lines[0].trim();
+      var memo = [lines.slice(1).join("\n").trim(), tkCell(g("memo"))].filter(Boolean).join("\n");
+      var created = tkDate(g("created"));
+      var doneRaw = tkCell(g("done")), doneDate = tkDate(doneRaw);
+      var stx = tkCell(g("status"));
+      var isDone = !!doneDate || /^(済|完了|done|true|○|◯|✓|✔|1)$/i.test(doneRaw) || /済|完了|done/i.test(stx);
+      if (isDone && !doneDate) doneDate = created || today;
+      if (isDone && doneDate > today) doneDate = today;
+      var day = isDone ? doneDate : today;
+      if (created && created > day) created = day;
+      var key = title + "|" + (isDone ? day : "");
+      if (seen[key]) { res.skipped++; return; }
+      seen[key] = 1;
+      var tags = [];
+      tkCell(g("tags")).split(/[\s,、・\/]+/).forEach(function (n) {
+        n = n.replace(/^#/, "").trim(); if (!n) return;
+        if (!tagByName[n]) { var tg = { id: newId(), name: n, color: state.tags.length % TAG_COLORS.length }; state.tags.push(tg); tagByName[n] = tg.id; res.tagsNew++; }
+        if (tags.indexOf(tagByName[n]) < 0) tags.push(tagByName[n]);
+      });
+      var ts = created ? parseDate(created).getTime() + 9 * 3600e3 : Date.now();
+      var t = { id: ts + "-" + Math.random().toString(36).slice(2, 8), createdAt: ts, text: title.slice(0, 200), memo: memo,
+        done: isDone, urgent: /^(○|◯|✓|✔|★|1|true|最優先|高|はい|yes)$/i.test(tkCell(g("urgent"))), deadline: tkDate(g("deadline")), tags: tags, imported: true };
+      if (isDone) t.doneAt = parseDate(day).getTime() + 18 * 3600e3;
+      var list = tasksOf(day);
+      if (isDone) list.push(t); else list.splice(placementIndex(list, t), 0, t);
+      res.added++; if (isDone) res.done++; else res.open++;
+    });
+    if (res.added) save();
+    return res;
+  }
+  function tkReadWorkbook(buf) {
+    return loadXLSX().then(function (X) {
+      var wb = X.read(buf, { type: "array", cellDates: true });
+      var total = { added: 0, skipped: 0, done: 0, open: 0, tagsNew: 0, error: "", sheets: 0 };
+      wb.SheetNames.forEach(function (name) {
+        var rows = X.utils.sheet_to_json(wb.Sheets[name], { header: 1, raw: true, defval: "", blankrows: false });
+        var r = tkImportRows(rows);
+        if (r.error) { if (!total.added) total.error = r.error; return; }
+        total.sheets++; ["added", "skipped", "done", "open", "tagsNew"].forEach(function (k) { total[k] += r[k]; });
+      });
+      if (total.added || total.skipped) total.error = "";
+      return total;
+    });
+  }
+  function tkTemplate() {
+    return loadXLSX().then(function (X) {
+      var wb = X.utils.book_new();
+      var rows = [["タスク", "メモ", "登録日", "締切", "完了日", "タグ", "最優先"],
+        ["見積書を送る", "〇〇様あて", "2026/10/01", "2026/10/05", "2026/10/04", "営業", ""],
+        ["会議資料の準備", "", "2026/10/10", "", "2026/10/12", "総務 会議", "○"],
+        ["まだ終わっていないタスク", "完了日が空欄なら、今日のページに未完了で入ります", "2026/11/20", "2026/12/10", "", "", ""]];
+      var ws = X.utils.aoa_to_sheet(rows); ws["!cols"] = [{ wch: 30 }, { wch: 40 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 16 }, { wch: 8 }];
+      X.utils.book_append_sheet(wb, ws, "タスク");
+      X.writeFile(wb, "タスク取り込み用ひな形.xlsx");
+    });
+  }
+  function backupDownload() {
+    var blob = new Blob([JSON.stringify(state)], { type: "application/json" });
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+    a.download = "タスク管理バックアップ_" + todayStr() + ".json"; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  // バックアップを今のデータに足す（同じIDは今のデータを優先）
+  function backupMerge(obj) {
+    if (!obj || !obj.days) throw new Error("このアプリのバックアップファイルではありません。");
+    var have = {}, n = { t: 0, i: 0 };
+    Object.keys(state.days).forEach(function (d) { (state.days[d] || []).forEach(function (t) { have[t.id] = 1; }); });
+    Object.keys(obj.days).forEach(function (d) {
+      (obj.days[d] || []).forEach(function (t) {
+        if (have[t.id] || !t || !t.text) return;
+        if (!t.done && d !== obj.currentDate) return; // 過去ページの未完了は持ち越し済みの写しなので入れない
+        var day = t.done ? d : state.currentDate;
+        tasksOf(day).push(t); have[t.id] = 1; n.t++;
+      });
+    });
+    var tagIds = {}; state.tags.forEach(function (g) { tagIds[g.id] = 1; });
+    (obj.tags || []).forEach(function (g) { if (!tagIds[g.id]) state.tags.push(g); });
+    var iq = {}; inqList().forEach(function (x) { iq[x.id] = 1; });
+    (obj.inquiries || []).forEach(function (x) { if (!iq[x.id]) { inqList().push(x); n.i++; } });
+    ["memos", "places"].forEach(function (k) { if (obj[k]) { state[k] = state[k] || {}; Object.keys(obj[k]).forEach(function (d) { if (!(d in state[k])) state[k][d] = obj[k][d]; }); } });
+    save();
+    return n;
+  }
+  function openDataImport() {
+    openModal("過去のデータを取り込む", function (c) {
+      var st = el("p", "muted"); 
+      function done(r) {
+        if (r.error) { st.textContent = r.error; st.style.color = "var(--urgent)"; return; }
+        st.style.color = "";
+        st.textContent = r.added ? r.added + "件を取り込みました（完了 " + r.done + "件・未完了 " + r.open + "件" + (r.tagsNew ? "・新しいタグ " + r.tagsNew + "件" : "") + "）" + (r.skipped ? "。重複 " + r.skipped + "件は除外しました" : "") + "。"
+          : (r.skipped ? "すべて取り込み済みでした（重複 " + r.skipped + "件）。" : "取り込める行がありませんでした。");
+        render();
+      }
+      var s1 = el("div", "imp-sec");
+      s1.appendChild(el("h4", null, "① これまでのタスク（Excel・CSV）"));
+      s1.appendChild(el("p", "muted", "1行目を見出しにしてください。使える列：タスク（必須）・メモ・登録日・締切・完了日・タグ・最優先。完了日がある行は、その日の完了（収穫・分析の記録）として入ります。完了日が空の行は、今日のページに未完了で入ります。タグはスペースやカンマで区切れば複数付けられ、ないタグは自動で作ります。"));
+      var r1 = el("div", "imp-btns");
+      var fi = document.createElement("input"); fi.type = "file"; fi.accept = ".xlsx,.xls,.csv,.tsv,.txt"; fi.style.display = "none";
+      var b1 = el("button", "tool-btn", "ファイルを選ぶ（Excel・CSV）");
+      b1.addEventListener("click", function () { fi.click(); });
+      fi.addEventListener("change", function () {
+        var f = fi.files[0]; if (!f) return; st.textContent = "読み込み中…";
+        var rd = new FileReader();
+        if (/\.(csv|tsv|txt)$/i.test(f.name)) { rd.onload = function () { done(tkImportRows(inqParseTable(rd.result))); }; rd.readAsText(f); }
+        else { rd.onload = function () { tkReadWorkbook(rd.result).then(done, function (e) { done({ error: e.message }); }); }; rd.readAsArrayBuffer(f); }
+        fi.value = "";
+      });
+      var b2 = el("button", "tool-btn", "ひな形をダウンロード");
+      b2.addEventListener("click", function () { tkTemplate().catch(function (e) { window.alert(e.message); }); });
+      r1.appendChild(b1); r1.appendChild(b2); r1.appendChild(fi);
+      s1.appendChild(r1);
+      var ta = document.createElement("textarea"); ta.className = "imp-paste"; ta.rows = 4;
+      ta.placeholder = "またはスプレッドシートの範囲（見出しの行から）をコピーして、ここに貼り付け";
+      var b3 = el("button", "tool-btn", "貼り付けた内容を取り込む");
+      b3.addEventListener("click", function () { if (!ta.value.trim()) return; done(tkImportRows(inqParseTable(ta.value))); ta.value = ""; });
+      s1.appendChild(ta); s1.appendChild(b3);
+      c.appendChild(s1);
+
+      var s2 = el("div", "imp-sec");
+      s2.appendChild(el("h4", null, "② 問い合わせ"));
+      s2.appendChild(el("p", "muted", "問い合わせの一覧は「問い合わせ」タブの「取り込み」から入れられます（週ごとのシートが分かれたExcelもまとめて入ります）。"));
+      var b4 = el("button", "tool-btn", "問い合わせの取り込みを開く");
+      b4.addEventListener("click", function () { closeModal(); setView("inq"); openInqImport(); });
+      s2.appendChild(b4);
+      c.appendChild(s2);
+
+      var s3 = el("div", "imp-sec");
+      s3.appendChild(el("h4", null, "③ バックアップ（このアプリの全データ）"));
+      s3.appendChild(el("p", "muted", "タスク・問い合わせ・タグ・メモをまるごと保存／取り込みします。別のアカウントや端末へ移すときにも使えます。取り込みは今のデータに足す形で、上書きはしません。"));
+      var r3 = el("div", "imp-btns");
+      var b5 = el("button", "tool-btn", "バックアップを保存");
+      b5.addEventListener("click", backupDownload);
+      var fj = document.createElement("input"); fj.type = "file"; fj.accept = ".json,application/json"; fj.style.display = "none";
+      var b6 = el("button", "tool-btn", "バックアップを取り込む");
+      b6.addEventListener("click", function () { fj.click(); });
+      fj.addEventListener("change", function () {
+        var f = fj.files[0]; if (!f) return;
+        var rd = new FileReader();
+        rd.onload = function () {
+          try { var n = backupMerge(JSON.parse(rd.result)); st.style.color = ""; st.textContent = "バックアップから タスク " + n.t + "件・問い合わせ " + n.i + "件を足しました。"; render(); }
+          catch (e) { st.style.color = "var(--urgent)"; st.textContent = e.message || "読み込めませんでした。"; }
+        };
+        rd.readAsText(f); fj.value = "";
+      });
+      r3.appendChild(b5); r3.appendChild(b6); r3.appendChild(fj);
+      s3.appendChild(r3);
+      c.appendChild(s3);
+      c.appendChild(st);
+    });
+  }
   function openSettings() {
     openModal("設定", function (c) {
       var list = el("div", "settings-list");
@@ -4845,6 +5133,7 @@
         list.parentNode.insertBefore(themePanel(), list.nextSibling);
       });
       item("tag", "タグ管理", "タグの追加・名前変更・色・削除（" + state.tags.length + "件）", function () { openTagManager(); });
+      item("copy", "過去のデータを取り込む", "これまでのタスク（Excel・CSV・貼り付け）や、バックアップファイルを取り込む", function () { openDataImport(); });
       item("repeat", "繰り返しタスク", "毎日・平日・毎週・毎月に自動で出すタスク（" + state.recurring.length + "件）", function () { openRecurManager(); });
       item("link", "LINE WORKS連携", "LINE WORKSの予定（休日など）をカレンダーに表示", function () {
         if (list.nextSibling && list.nextSibling.className === "ext-panel") return;
@@ -6471,7 +6760,20 @@
   function driveSaveNow() {
     if (!auth.token || !auth.account) return Promise.resolve();
     setSync("同期中…");
-    var p = driveFileId ? driveUpdate(state) : driveCreate(state);
+    // 保存の前に、ほかの端末・タブの保存を確認して合わせる
+    var pre = driveFileId ? driveDownload(driveFileId).then(function (remote) {
+      if (!remote || !remote.days) return;
+      if (remote.currentDate && remote.currentDate > state.currentDate) {
+        // この画面が古い（別の端末で日付が進んでいる）→ 新しいほうに合わせ、問い合わせだけ足す
+        var mine = state; state = ensureShape(remote); inqMergeInto(state, mine);
+        viewDate = state.currentDate; inqSnapReset(); saveLocalOnly(); render();
+      } else {
+        var before = (state.inquiries || []).length;
+        inqMergeInto(state, remote);
+        if ((state.inquiries || []).length !== before) { inqSnapReset(); saveLocalOnly(); render(); }
+      }
+    }) : Promise.resolve();
+    var p = pre.then(function () { return driveFileId ? driveUpdate(state) : driveCreate(state); });
     return p.then(function () {
       setSync("同期済み", "ok");
     }).catch(function () {
@@ -6479,10 +6781,22 @@
     });
   }
 
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState !== "visible" || !auth.token || !auth.account || !driveFileId || cloudTimer) return;
+    driveDownload(driveFileId).then(function (remote) {
+      if (!remote || !remote.days || cloudTimer) return;
+      if (JSON.stringify(remote) === JSON.stringify(state)) return;
+      var mine = state; state = ensureShape(remote);
+      var added = inqMergeInto(state, mine);
+      if (state.currentDate < mine.currentDate) { state = mine; return; }
+      viewDate = state.currentDate; inqSnapReset(); saveLocalOnly(); render();
+      if (added) scheduleCloudSave();
+    });
+  });
   function scheduleCloudSave() {
     if (!auth.token || !auth.account) return;
     if (cloudTimer) clearTimeout(cloudTimer);
-    cloudTimer = setTimeout(driveSaveNow, 1500);
+    cloudTimer = setTimeout(function () { cloudTimer = null; driveSaveNow(); }, 1500);
   }
 
   function syncOnLogin() {
@@ -6493,6 +6807,9 @@
         return driveDownload(file.id).then(function (remote) {
           if (remote && remote.currentDate && remote.days) {
             state = ensureShape(remote);
+            // この端末に残っている問い合わせ（同期前に入れた分）も足す
+            var moved = inqMergeInto(state, loadFrom(storageKey())) + (storageKey() !== LEGACY_KEY ? inqMergeInto(state, loadFrom(LEGACY_KEY)) : 0);
+            if (moved) setTimeout(scheduleCloudSave, 0);
           } else {
             state = loadFrom(storageKey());
           }
@@ -6506,6 +6823,7 @@
     }).then(function () {
       viewDate = state.currentDate;
       filter = "";
+      inqSnapReset();
       saveLocalOnly();
       generateRecurring();
       setSync("同期済み", "ok");
@@ -6595,11 +6913,45 @@
   urgentToggleIcon();
   function setUrgentToggle(on) { urgentToggle.classList.toggle("on", on); urgentToggle.setAttribute("aria-pressed", on ? "true" : "false"); }
   urgentToggle.addEventListener("click", function () { setUrgentToggle(!urgentToggle.classList.contains("on")); input.focus(); });
+  var addTagBtn = document.getElementById("addTagBtn");
+  function renderAddTagBtn() {
+    addTags = addTags.filter(function (id) { return !!findTag(id); });
+    var sp = addTagBtn.querySelector("span");
+    var names = addTags.map(function (id) { return "#" + findTag(id).name; });
+    sp.textContent = names.length ? names[0] + (names.length > 1 ? " +" + (names.length - 1) : "") : "タグ";
+    addTagBtn.classList.toggle("on", names.length > 0);
+    addTagBtn.title = names.length ? "付けるタグ：" + names.join(" ") : "タグを付けて追加する";
+    var old = addTagBtn.querySelector("svg"); if (old) old.remove();
+    addTagBtn.insertAdjacentHTML("afterbegin", icoHTML("tag", 14));
+  }
+  renderAddTagBtn();
+  addTagBtn.addEventListener("click", function () {
+    openPopover(addTagBtn, function (p) {
+      p.appendChild(el("h4", null, "追加するタスクに付けるタグ"));
+      if (!state.tags.length) { p.appendChild(el("p", "muted", "タグはまだありません。タスクのタグボタンから作れます。")); return; }
+      var box = el("div", "add-tag-list");
+      state.tags.forEach(function (tag) {
+        var lab = el("label", "add-tag-item");
+        var cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = addTags.indexOf(tag.id) >= 0;
+        cb.addEventListener("change", function () {
+          var k = addTags.indexOf(tag.id);
+          if (cb.checked && k < 0) addTags.push(tag.id);
+          if (!cb.checked && k >= 0) addTags.splice(k, 1);
+          renderAddTagBtn();
+        });
+        lab.appendChild(cb); lab.appendChild(tagChip(tag)); box.appendChild(lab);
+      });
+      p.appendChild(box);
+      var clr = el("button", "tool-btn", "外す");
+      clr.addEventListener("click", function () { addTags = []; renderAddTagBtn(); closePopover(); input.focus(); });
+      p.appendChild(clr);
+    });
+  });
   document.getElementById("addBtn").addEventListener("click", function () {
     addTask(input.value, dueInputTop.value, urgentToggle.classList.contains("on"));
     resetInput();
     dueInputTop.value = "";
-    setUrgentToggle(false);
+    setUrgentToggle(false); addTags = []; renderAddTagBtn(); closePopover();
     input.focus();
   });
   input.addEventListener("keydown", function (e) {
@@ -6608,7 +6960,7 @@
       addTask(input.value, dueInputTop.value, urgentToggle.classList.contains("on"));
       resetInput();
       dueInputTop.value = "";
-      setUrgentToggle(false);
+      setUrgentToggle(false); addTags = []; renderAddTagBtn(); closePopover();
     }
   });
 
