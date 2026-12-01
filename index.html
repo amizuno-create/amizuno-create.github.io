@@ -2001,8 +2001,12 @@
 
   body:not(.farm) .farm-only { display: none !important; }
 
-  /* 相手待ち・保留の最優先：左の線を通常タスクと同じ「まっすぐな4pxの帯」に */
-  .col-wait .task.urgent:not(.done), #waitList .task.urgent:not(.done) { border-left: 0 !important; border-top-left-radius: 0 !important; border-bottom-left-radius: 0 !important; box-shadow: inset 4px 0 0 var(--urgent) !important; padding-left: 13px; }
+  /* 相手待ち・保留：通常タスクと同じ「区切り線の行」に（カード枠をやめる） */
+  .col-wait .task-list { padding: 0 !important; }
+  .col-wait .task { border: 0 !important; border-bottom: 1px solid var(--line) !important; border-radius: 0 !important; margin: 0 !important; padding: 12px 16px 12px 22px !important; background: #fff; }
+  body.farm .col-wait .task { background: rgba(255,255,255,0.85) !important; }
+  .col-wait .task.urgent:not(.done) { box-shadow: inset 4px 0 0 var(--urgent) !important; }
+  .col-wait .section-head { margin-bottom: 0 !important; border-bottom: 1px solid var(--line); }
 
   .bk-team { display: block; font-size: 10.5px; color: var(--gray-text); margin-top: 1px; }
   .bk-team b { color: var(--text); }
@@ -2062,6 +2066,12 @@
   .task.later { background: color-mix(in srgb, var(--page-bg) 35%, #fff); }
   .icon-btn.later-on { color: #7a6a58; }
   .section-head.later-head .ico-wrap { transform: none !important; }
+
+  .lock-note, .lock-foot { font-size: 12px; color: var(--gray-text); margin-top: 10px; }
+  .common-badge { font-size: 10.5px; color: var(--blue-700); border: 1px solid var(--blue-100); background: var(--blue-050); border-radius: 3px; padding: 0 5px; white-space: nowrap; }
+  .imp-sec .muted { white-space: pre-line; }
+
+  .my-mail { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12.5px; }
 </style>
 <script src="https://accounts.google.com/gsi/client" async></script>
 </head>
@@ -2199,7 +2209,7 @@
       「🔁 繰り返し」で、毎日・平日・毎週○曜・毎月○日（月末も可）に自動で出るタスクを登録できます。前回分が未完了のまま残っている場合は重複して出しません。<br>
       「本日終了」（上部・下部どちらのボタンでも可）を押すと、次のページの日付を「翌日」「次の営業日（土日・祝日を飛ばす）」「日付を指定」から選べます。連休や出張で数日空くときに使ってください。<br>
       「本日終了」を押し間違えたら、「取り消し」ボタン（終了後に黄色く押せるようになります）で前日に戻せます（翌日に追加・変更した分は残ります）。<br>
-      <span class="ver">ver 2026-12-01f（優先度：最優先・ふつう・時間があるとき）</span><br>
+      <span class="ver">ver 2026-12-01i（管理者の追加をかんたんに）</span><br>
       Googleでログインすると、各自のGoogleドライブに保存され、PC・携帯のどの端末でも同じ内容が表示されます（3人それぞれのアカウントで各自のタスクのみ表示）。
     </p>
   </div>
@@ -2330,7 +2340,7 @@
     return { off: off, work: work, total: daysBetween(a, b) - 1 };
   }
 
-  var ICONS = {"coffee": "<path d=\"M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z\"/><path d=\"M17 10h1.5a2.5 2.5 0 0 1 0 5H17\"/><path d=\"M8 3.5c0 1 1 1.5 1 2.5M12 3.5c0 1 1 1.5 1 2.5\"/>", "subtask": "<path d=\"M4 5h16M9 12h11M9 19h11\"/><path d=\"M4 9v8a2 2 0 0 0 2 2h1M4 12h3\"/>", "calendar": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M16 2v4M8 2v4M3 10h18\"/>", "hourglass": "<path d=\"M5 22h14M5 2h14M17 22v-4.17a2 2 0 0 0-.59-1.42L12 12l-4.41 4.41A2 2 0 0 0 7 17.83V22M7 2v4.17a2 2 0 0 0 .59 1.42L12 12l4.41-4.41A2 2 0 0 0 17 6.17V2\"/>", "tag": "<path d=\"M12.59 2.59A2 2 0 0 0 11.17 2H4a2 2 0 0 0-2 2v7.17a2 2 0 0 0 .59 1.42l8.7 8.7a2.43 2.43 0 0 0 3.42 0l6.58-6.58a2.43 2.43 0 0 0 0-3.42z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\"1.2\"/>", "flag": "<path d=\"M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z\"/><path d=\"M4 22v-7\"/>", "x": "<path d=\"M18 6 6 18M6 6l12 12\"/>", "chart": "<path d=\"M3 3v18h18\"/><path d=\"M18 17V9M13 17V5M8 17v-3\"/>", "sliders": "<path d=\"M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6\"/>", "user": "<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/>", "check": "<path d=\"M20 6 9 17l-5-5\"/>", "list": "<path d=\"M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01\"/>", "palette": "<circle cx=\"13.5\" cy=\"6.5\" r=\"1\"/><circle cx=\"17.5\" cy=\"10.5\" r=\"1\"/><circle cx=\"8.5\" cy=\"7.5\" r=\"1\"/><circle cx=\"6.5\" cy=\"12.5\" r=\"1\"/><path d=\"M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.13-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.97 6.01 17.46 2 12 2z\"/>", "repeat": "<path d=\"m17 2 4 4-4 4\"/><path d=\"M3 11v-1a4 4 0 0 1 4-4h14\"/><path d=\"m7 22-4-4 4-4\"/><path d=\"M21 13v1a4 4 0 0 1-4 4H3\"/>", "link": "<path d=\"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71\"/><path d=\"M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71\"/>", "help": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01\"/>", "chevron": "<path d=\"m9 18 6-6-6-6\"/>", "copy": "<rect x=\"9\" y=\"9\" width=\"13\" height=\"13\" rx=\"2\"/><path d=\"M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1\"/>", "bell": "<path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9\"/><path d=\"M10.3 21a1.94 1.94 0 0 0 3.4 0\"/>", "can":"<path d=\"M3.5 10.5h10v8a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2z\"/><path d=\"M13.5 13l6.5-4.5\"/><path d=\"M18.5 6.5l3 3\"/><path d=\"M6 10.5V8.5a2.5 2.5 0 0 1 5 0v2\"/><path d=\"M21 12.5v.01M19.5 15v.01M22 16v.01\"/>", "sprout":"<path d=\"M12 21v-9\"/><path d=\"M12 13c-4.5 0-7-2.5-7-6 4 0 7 2.5 7 6z\"/><path d=\"M12 11c0-3.5 2.5-6 7-6 0 3.5-2.5 6-7 6z\"/><path d=\"M5 21h14\"/>", "chat":"<path d=\"M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z\"/><path d=\"M8.5 11h7M8.5 14h4.5\"/>", "pencil":"<path d=\"M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z\"/><path d=\"M15 5l4 4\"/>", "sun":"<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4\"/>", "cloud":"<path d=\"M17.5 19H7a5 5 0 1 1 1.1-9.9A6 6 0 0 1 19.6 11 4 4 0 0 1 17.5 19z\"/>", "rain":"<path d=\"M17.5 15H7a5 5 0 1 1 1.1-9.9A6 6 0 0 1 19.6 7 4 4 0 0 1 17.5 15z\"/><path d=\"M8 18l-1 3M12 18l-1 3M16 18l-1 3\"/>", "seed":"<path d=\"M7 4h10l1 4v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V8z\"/><path d=\"M6 8h12\"/><path d=\"M12 17v-4\"/><path d=\"M12 13c-2 0-3-1.2-3-2.6 1.8 0 3 1 3 2.6zM12 13c2 0 3-1.2 3-2.6-1.8 0-3 1-3 2.6z\"/>", "basket":"<path d=\"M4.5 10h15l-1.6 9.2a2 2 0 0 1-2 1.8H8.1a2 2 0 0 1-2-1.8z\"/><path d=\"M2.5 10h19M8 10l3.2-6M16 10l-3.2-6M9.5 14v3M14.5 14v3\"/>", "alert": "<path d=\"M12 9v4M12 17h.01\"/><path d=\"M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z\"/>"};
+  var ICONS = {"lock": "<rect x=\"5\" y=\"11\" width=\"14\" height=\"9\" rx=\"1.5\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\"/>", "coffee": "<path d=\"M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z\"/><path d=\"M17 10h1.5a2.5 2.5 0 0 1 0 5H17\"/><path d=\"M8 3.5c0 1 1 1.5 1 2.5M12 3.5c0 1 1 1.5 1 2.5\"/>", "subtask": "<path d=\"M4 5h16M9 12h11M9 19h11\"/><path d=\"M4 9v8a2 2 0 0 0 2 2h1M4 12h3\"/>", "calendar": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M16 2v4M8 2v4M3 10h18\"/>", "hourglass": "<path d=\"M5 22h14M5 2h14M17 22v-4.17a2 2 0 0 0-.59-1.42L12 12l-4.41 4.41A2 2 0 0 0 7 17.83V22M7 2v4.17a2 2 0 0 0 .59 1.42L12 12l4.41-4.41A2 2 0 0 0 17 6.17V2\"/>", "tag": "<path d=\"M12.59 2.59A2 2 0 0 0 11.17 2H4a2 2 0 0 0-2 2v7.17a2 2 0 0 0 .59 1.42l8.7 8.7a2.43 2.43 0 0 0 3.42 0l6.58-6.58a2.43 2.43 0 0 0 0-3.42z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\"1.2\"/>", "flag": "<path d=\"M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z\"/><path d=\"M4 22v-7\"/>", "x": "<path d=\"M18 6 6 18M6 6l12 12\"/>", "chart": "<path d=\"M3 3v18h18\"/><path d=\"M18 17V9M13 17V5M8 17v-3\"/>", "sliders": "<path d=\"M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6\"/>", "user": "<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/>", "check": "<path d=\"M20 6 9 17l-5-5\"/>", "list": "<path d=\"M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01\"/>", "palette": "<circle cx=\"13.5\" cy=\"6.5\" r=\"1\"/><circle cx=\"17.5\" cy=\"10.5\" r=\"1\"/><circle cx=\"8.5\" cy=\"7.5\" r=\"1\"/><circle cx=\"6.5\" cy=\"12.5\" r=\"1\"/><path d=\"M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.13-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.97 6.01 17.46 2 12 2z\"/>", "repeat": "<path d=\"m17 2 4 4-4 4\"/><path d=\"M3 11v-1a4 4 0 0 1 4-4h14\"/><path d=\"m7 22-4-4 4-4\"/><path d=\"M21 13v1a4 4 0 0 1-4 4H3\"/>", "link": "<path d=\"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71\"/><path d=\"M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71\"/>", "help": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01\"/>", "chevron": "<path d=\"m9 18 6-6-6-6\"/>", "copy": "<rect x=\"9\" y=\"9\" width=\"13\" height=\"13\" rx=\"2\"/><path d=\"M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1\"/>", "bell": "<path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9\"/><path d=\"M10.3 21a1.94 1.94 0 0 0 3.4 0\"/>", "can":"<path d=\"M3.5 10.5h10v8a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2z\"/><path d=\"M13.5 13l6.5-4.5\"/><path d=\"M18.5 6.5l3 3\"/><path d=\"M6 10.5V8.5a2.5 2.5 0 0 1 5 0v2\"/><path d=\"M21 12.5v.01M19.5 15v.01M22 16v.01\"/>", "sprout":"<path d=\"M12 21v-9\"/><path d=\"M12 13c-4.5 0-7-2.5-7-6 4 0 7 2.5 7 6z\"/><path d=\"M12 11c0-3.5 2.5-6 7-6 0 3.5-2.5 6-7 6z\"/><path d=\"M5 21h14\"/>", "chat":"<path d=\"M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z\"/><path d=\"M8.5 11h7M8.5 14h4.5\"/>", "pencil":"<path d=\"M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z\"/><path d=\"M15 5l4 4\"/>", "sun":"<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4\"/>", "cloud":"<path d=\"M17.5 19H7a5 5 0 1 1 1.1-9.9A6 6 0 0 1 19.6 11 4 4 0 0 1 17.5 19z\"/>", "rain":"<path d=\"M17.5 15H7a5 5 0 1 1 1.1-9.9A6 6 0 0 1 19.6 7 4 4 0 0 1 17.5 15z\"/><path d=\"M8 18l-1 3M12 18l-1 3M16 18l-1 3\"/>", "seed":"<path d=\"M7 4h10l1 4v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V8z\"/><path d=\"M6 8h12\"/><path d=\"M12 17v-4\"/><path d=\"M12 13c-2 0-3-1.2-3-2.6 1.8 0 3 1 3 2.6zM12 13c2 0 3-1.2 3-2.6-1.8 0-3 1-3 2.6z\"/>", "basket":"<path d=\"M4.5 10h15l-1.6 9.2a2 2 0 0 1-2 1.8H8.1a2 2 0 0 1-2-1.8z\"/><path d=\"M2.5 10h19M8 10l3.2-6M16 10l-3.2-6M9.5 14v3M14.5 14v3\"/>", "alert": "<path d=\"M12 9v4M12 17h.01\"/><path d=\"M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z\"/>"};
   // 線のアイコン（SVG）を返す
   function icoHTML(name, size) {
     return '<svg class="ico" width="' + (size || 16) + '" height="' + (size || 16) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || "") + "</svg>";
@@ -3470,7 +3480,8 @@
     if (!c.icalUrl || extLoading) return Promise.resolve(null);
     if (!force && Date.now() - (c.fetchedAt || 0) < 30 * 60 * 1000) return Promise.resolve(null);
     extLoading = true;
-    var url = c.proxyUrl ? c.proxyUrl + (c.proxyUrl.indexOf("?") >= 0 ? "&" : "?") + "url=" + encodeURIComponent(c.icalUrl) : c.icalUrl;
+    var px = (TEAMCFG && TEAMCFG.lwProxy && (teamLocked() || !c.proxyUrl)) ? TEAMCFG.lwProxy : c.proxyUrl;
+    var url = px ? px + (px.indexOf("?") >= 0 ? "&" : "?") + "url=" + encodeURIComponent(c.icalUrl) : c.icalUrl;
     return fetch(url, { cache: "no-store" }).then(function (res) {
       if (!res.ok) throw new Error("読み込みに失敗しました（" + res.status + "）");
       return res.text();
@@ -3507,6 +3518,7 @@
     }
     var ical = field("iCal URL", "https://…（LINE WORKSで発行したiCal URL）", c.icalUrl);
     var proxy = field("中継URL（必要な場合）", "https://script.google.com/macros/s/…/exec", c.proxyUrl);
+    if (TEAMCFG && TEAMCFG.lwProxy && teamLocked()) { proxy.value = "（管理者が設定済み）"; proxy.disabled = true; }
     var st = el("div", "ext-status");
     function status(msg, err) {
       st.className = "ext-status" + (err ? " err" : "");
@@ -3515,7 +3527,7 @@
     var row = el("div", "ext-actions");
     var load = el("button", "btn", "保存して読み込む");
     load.addEventListener("click", function () {
-      c.icalUrl = ical.value.trim(); c.proxyUrl = proxy.value.trim(); save();
+      c.icalUrl = ical.value.trim(); if (!proxy.disabled) c.proxyUrl = proxy.value.trim(); save();
       if (!c.icalUrl) { status("iCal URLを入力してください。", true); return; }
       status("読み込み中…");
       extFetch(true).then(function () { status(); onChange(); }, function (e) { status(e.message, true); });
@@ -4173,7 +4185,11 @@
 
   /* ================= みんなの収穫（チームで収穫量を共有） ================= */
   var teamMembers = null, teamErr = "", teamLastSent = "", teamTimer = null, teamFetchedAt = 0;
-  function teamCfg() { var t = state.team || {}; return { url: t.url || "", key: t.key || "", name: t.name || "", on: !!t.on, id: t.id || "" }; }
+  function teamCfg() {
+    var t = state.team || {}, tt = TEAMCFG && TEAMCFG.team;
+    if (tt && tt.url && (teamLocked() || !t.url)) return { url: tt.url, key: tt.key || "", name: t.name || "", on: t.on !== false, id: t.id || "" };
+    return { url: t.url || "", key: t.key || "", name: t.name || "", on: !!t.on, id: t.id || "" };
+  }
   function teamReady() { var c = teamCfg(); return c.on && /^https:\/\/script\.google(usercontent)?\.com\//.test(c.url) && c.key; }
   function teamMonths() {
     var m = {}, from = addDays(todayStr(), -400).slice(0, 7);
@@ -4503,10 +4519,10 @@
   }
 
   /* ================= 問い合わせ記録 ================= */
-  var INQ_VIA = ["LINE", "LINE WORKS", "電話", "口頭", "メール", "その他"];
+  var INQ_VIA = ["LINE WORKS", "電話", "口頭", "メール", "その他"];
   var INQ_KIND = ["justDB", "NIKAGO", "Kintone", "その他"];
   var inqState = { mode: "week", anchor: "", onlyOpen: false, kind: "", q: "", openIds: {} };
-  var inqDraft = { via: "LINE", kinds: ["justDB"], urgent: false };
+  var inqDraft = { via: "LINE WORKS", kinds: ["justDB"], urgent: false };
   function inqList() { if (!Array.isArray(state.inquiries)) state.inquiries = []; return state.inquiries; }
   function inqRange() {
     var a = inqState.anchor || todayStr();
@@ -5403,13 +5419,18 @@
   var OPT_DEF = {
     places: { label: "勤務場所", base: ["中野", "三郷"], head: ["休日"], tail: ["その他"], ref: function () { return PLACES; } },
     kinds: { label: "問い合わせの種別", base: ["justDB", "NIKAGO", "Kintone"], head: [], tail: ["その他"], ref: function () { return INQ_KIND; } },
-    vias: { label: "問い合わせの連絡手段（何で）", base: ["LINE", "LINE WORKS", "電話", "口頭", "メール"], head: [], tail: ["その他"], ref: function () { return INQ_VIA; } }
+    vias: { label: "問い合わせの連絡手段（何で）", base: ["LINE WORKS", "電話", "口頭", "メール"], head: [], tail: ["その他"], ref: function () { return INQ_VIA; } }
   };
-  function optList(k) { var o = state.opts && Array.isArray(state.opts[k]) ? state.opts[k] : OPT_DEF[k].base; return o.slice(); }
+  function optList(k) {
+    var tc = TEAMCFG && Array.isArray(TEAMCFG[k]) ? TEAMCFG[k] : null;
+    if (teamLocked() && tc) return tc.slice();
+    var o = state.opts && Array.isArray(state.opts[k]) ? state.opts[k] : (tc || OPT_DEF[k].base);
+    return o.slice();
+  }
   var optKeyApplied = "";
   function applyOpts() {
     if (!OPT_DEF || !INQ_KIND) return;
-    var key = JSON.stringify(state.opts || null);
+    var key = JSON.stringify([state.opts || null, TEAMCFG && [TEAMCFG.places, TEAMCFG.vias, TEAMCFG.kinds], teamLocked()]);
     if (key === optKeyApplied) return;
     optKeyApplied = key;
     Object.keys(OPT_DEF).forEach(function (k) {
@@ -5470,6 +5491,128 @@
     });
   }
   function setOpt(k, list) { if (!state.opts) state.opts = {}; state.opts[k] = list; save(); applyOpts(); render(); }
+
+  /* ================= 管理者設定（チーム共通の設定・team-config.json） ================= */
+  // team-config.json は index.html と同じ場所（GitHub）に置く。管理者が「管理者設定」から作って保存→アップロード。
+  var TEAMCFG = null, teamCfgLoaded = false;
+  function loadTeamConfig() {
+    if (!/^https?:/.test(location.protocol)) { teamCfgLoaded = true; return Promise.resolve(null); }
+    return fetch("team-config.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { TEAMCFG = j && typeof j === "object" ? j : null; teamCfgLoaded = true; applyTeamConfig(); return TEAMCFG; })
+      .catch(function () { teamCfgLoaded = true; return null; });
+  }
+  function myEmail() { return (auth.account && auth.account.email || "").toLowerCase(); }
+  // 設定ファイルがまだ無いあいだは、全員が今までどおり変更できる（はじめの管理者が設定ファイルを作るため）
+  function isAdmin() {
+    if (!TEAMCFG || !Array.isArray(TEAMCFG.admins) || !TEAMCFG.admins.length) return true;
+    var me = myEmail();
+    return !!me && TEAMCFG.admins.map(function (x) { return String(x).toLowerCase().trim(); }).indexOf(me) >= 0;
+  }
+  function teamLocked() { return !!TEAMCFG && !isAdmin(); }
+  function applyTeamConfig() {
+    if (!TEAMCFG) return;
+    // 部署共通タグ：なければ足す（名前でそろえる）
+    (TEAMCFG.commonTags || []).forEach(function (ct) {
+      var nm = String(ct.name || "").replace(/^#/, "").trim(); if (!nm) return;
+      var hit = state.tags.filter(function (g) { return g.name === nm; })[0];
+      if (!hit) { state.tags.push({ id: newId(), name: nm, color: (ct.color | 0) % TAG_COLORS.length, common: true }); }
+      else if (!hit.common) hit.common = true;
+    });
+    optKeyApplied = "";
+    saveLocalOnly(); render();
+  }
+  function lockNote(c, what) {
+    c.appendChild(el("div", "lock-note", what + "は管理者が設定しています。変更したいときは管理者に相談してください。"));
+  }
+  function openAdminSettings() {
+    openModal("管理者設定", function (c) {
+      if (!auth.account) { c.appendChild(el("p", "muted", "管理者設定を使うには、Googleでログインしてください（管理者はメールアドレスで判定します）。")); return; }
+      if (!isAdmin()) { c.appendChild(el("p", "muted", "このアカウントは管理者ではありません。")); return; }
+      var cfg = TEAMCFG || {};
+      c.appendChild(el("p", "muted", "ここで決めた内容は、全員共通の設定になります。一般ユーザーが変えられるのは「デザイン」「色のテーマ」「自分のタグ」だけです。"));
+      c.appendChild(el("p", "muted", "下の内容を確認して「設定ファイルを保存」を押し、できた team-config.json を index.html と同じようにGitHubへアップロードすると、全員の画面に反映されます。"));
+      var sec = function (title) { var d = el("div", "imp-sec"); d.appendChild(el("h4", null, title)); c.appendChild(d); return d; };
+      // 管理者
+      var s1 = sec("管理者（Googleアカウントのメールアドレス）");
+      var admins = (cfg.admins && cfg.admins.length ? cfg.admins : [myEmail()]).map(function (x) { return String(x).toLowerCase().trim(); });
+      if (admins.indexOf(myEmail()) < 0) admins.unshift(myEmail());
+      var admChips = el("div", "opt-chips");
+      var admMsg = el("p", "muted");
+      var drawAdm = function () {
+        admChips.innerHTML = "";
+        admins.forEach(function (m, i) {
+          var ch = el("span", "opt-chip");
+          ch.appendChild(el("span", null, m + (m === myEmail() ? "（自分）" : "")));
+          if (m !== myEmail()) {
+            var x = el("button", "opt-del", "×"); x.title = "管理者から外す";
+            x.addEventListener("click", function () { admins.splice(i, 1); drawAdm(); admMsg.textContent = "「設定ファイルを保存」してアップロードすると反映されます。"; });
+            ch.appendChild(x);
+          }
+          admChips.appendChild(ch);
+        });
+      };
+      drawAdm();
+      s1.appendChild(admChips);
+      var arow = el("div", "opt-add");
+      var ain = document.createElement("input"); ain.type = "email"; ain.placeholder = "追加する人のGoogleアカウント（メールアドレス）";
+      var aadd = el("button", "tool-btn", "管理者に追加");
+      var doA = function () {
+        var vs = ain.value.split(/[\s,、;；]+/).map(function (x) { return x.trim().toLowerCase(); }).filter(Boolean);
+        var bad = vs.filter(function (x) { return !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x); });
+        if (bad.length) { admMsg.textContent = "メールアドレスの形になっていません：" + bad.join("、"); return; }
+        vs.forEach(function (v) { if (admins.indexOf(v) < 0) admins.push(v); });
+        ain.value = ""; drawAdm(); admMsg.textContent = vs.length ? "追加しました。「設定ファイルを保存」してアップロードすると反映されます。" : "";
+      };
+      aadd.addEventListener("click", doA);
+      ain.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); doA(); } });
+      arow.appendChild(ain); arow.appendChild(aadd);
+      s1.appendChild(arow);
+      s1.appendChild(admMsg);
+      s1.appendChild(el("p", "muted", "相手のメールアドレスは、相手の「設定」の一番下にある「自分のメールアドレスをコピー」で送ってもらうと確実です。自分は外せません。"));
+      // 選択肢
+      var s2 = sec("全員共通の選択肢");
+      s2.appendChild(el("p", "muted", "勤務場所：" + PLACES.join("・") + "\n問い合わせの連絡手段：" + INQ_VIA.join("・") + "\n問い合わせの種別：" + INQ_KIND.join("・")));
+      var e2 = el("button", "tool-btn", "選択肢を編集する"); e2.addEventListener("click", function () { closeModal(); openOptsEditor(); }); s2.appendChild(e2);
+      // 共通タグ
+      var s3 = sec("部署共通のタグ（全員に最初から入る）");
+      var tagBox = el("div", "add-tag-list");
+      var commonNames = (cfg.commonTags || []).map(function (t) { return t.name; });
+      state.tags.forEach(function (g) {
+        var lab = el("label", "add-tag-item"); var cb = document.createElement("input"); cb.type = "checkbox"; cb.value = g.id;
+        cb.checked = !!g.common || commonNames.indexOf(g.name) >= 0;
+        lab.appendChild(cb); lab.appendChild(tagChip(g)); tagBox.appendChild(lab);
+      });
+      if (!state.tags.length) tagBox.appendChild(el("p", "muted", "タグがまだありません。タグ管理で作ってから選んでください。"));
+      s3.appendChild(tagBox);
+      // 共有先
+      var s4 = sec("共有の設定");
+      var tc0 = state.team || {}, ec0 = state.ext || {};
+      var tc = { url: tc0.url || (cfg.team && cfg.team.url) || "", key: tc0.url ? (tc0.key || "") : ((cfg.team && cfg.team.key) || "") };
+      var ec = { proxyUrl: ec0.proxyUrl || cfg.lwProxy || "" };
+      s4.appendChild(el("p", "muted", "みんなの収穫：" + (tc.url ? "設定済み（" + tc.url.slice(0, 48) + "…）" : "未設定") + "\nLINE WORKSの中継URL：" + (ec.proxyUrl ? "設定済み" : "未設定")));
+      s4.appendChild(el("p", "muted", "それぞれ「設定」の「みんなの収穫」「LINE WORKS連携」で自分の画面に入れた値が、全員共通の値として保存されます。"));
+      var st = el("p", "muted");
+      var sv = el("button", "btn", "設定ファイルを保存（team-config.json）");
+      sv.addEventListener("click", function () {
+        if (!admins.length) { st.textContent = "管理者のメールアドレスを1つ以上入れてください。"; return; }
+        var picked = Array.prototype.filter.call(tagBox.querySelectorAll("input"), function (x) { return x.checked; }).map(function (x) { return x.value; });
+        state.tags.forEach(function (g) { if (picked.indexOf(g.id) >= 0) g.common = true; else delete g.common; });
+        save();
+        var out = {
+          version: 1, updated: todayStr(), admins: admins,
+          places: optList("places"), vias: optList("vias"), kinds: optList("kinds"),
+          commonTags: state.tags.filter(function (g) { return g.common; }).map(function (g) { return { name: g.name, color: g.color }; }),
+          team: tc.url ? { url: tc.url, key: tc.key || "" } : null,
+          lwProxy: ec.proxyUrl || ""
+        };
+        var blob = new Blob([JSON.stringify(out, null, 2)], { type: "application/json" });
+        var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "team-config.json"; document.body.appendChild(a); a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+        st.textContent = "team-config.json を保存しました。GitHubへアップロードすると全員に反映されます（反映まで数分かかることがあります）。";
+      });
+      c.appendChild(sv); c.appendChild(st);
+    });
+  }
   function openSettings() {
     openModal("設定", function (c) {
       var list = el("div", "settings-list");
@@ -5511,15 +5654,28 @@
       });
       item("tag", "タグ管理", "タグの追加・名前変更・色・削除（" + state.tags.length + "件）", function () { openTagManager(); });
       item("copy", "過去のデータを取り込む", "これまでのタスク（Excel・CSV・貼り付け）や、バックアップファイルを取り込む", function () { openDataImport(); });
-      item("basket", "みんなの収穫", "畑デザインで、チーム全員の収穫量を表示する（" + (teamReady() ? "共有中" : "未設定") + "）", function () { openTeamSettings(); });
-      item("list", "選択肢の編集", "勤務場所・問い合わせの種別・連絡手段を自分用に追加・変更", function () { openOptsEditor(); });
+      if (!teamLocked()) item("basket", "みんなの収穫", "畑デザインで、チーム全員の収穫量を表示する（" + (teamReady() ? "共有中" : "未設定") + "）", function () { openTeamSettings(); });
+      if (!teamLocked()) item("list", "選択肢の編集", "勤務場所・問い合わせの種別・連絡手段を自分用に追加・変更", function () { openOptsEditor(); });
       item("repeat", "繰り返しタスク", "毎日・平日・毎週・毎月に自動で出すタスク（" + state.recurring.length + "件）", function () { openRecurManager(); });
       item("link", "LINE WORKS連携", "LINE WORKSの予定（休日など）をカレンダーに表示", function () {
         if (list.nextSibling && list.nextSibling.className === "ext-panel") return;
         var oldTh = list.parentNode.querySelector(".theme-panel"); if (oldTh) oldTh.remove();
         list.parentNode.insertBefore(extPanel(function () { render(); }), list.nextSibling);
       });
+      if (auth.account && isAdmin()) item("lock", "管理者設定", TEAMCFG ? "全員共通の設定（選択肢・共通タグ・共有先・管理者）" : "まだ全員共通の設定がありません。ここで作ります", function () { openAdminSettings(); });
       c.appendChild(list);
+      if (teamLocked()) c.appendChild(el("p", "muted lock-foot", "勤務場所・問い合わせの選択肢・共有の設定は、管理者が全員共通で設定しています。"));
+      if (auth.account && myEmail() && !(auth.account && isAdmin() && TEAMCFG)) {
+        var me = el("div", "my-mail");
+        me.appendChild(el("span", "muted", "自分のアカウント：" + myEmail()));
+        var cp = el("button", "tool-btn", "自分のメールアドレスをコピー");
+        cp.title = "管理者に追加してもらうときに送る用";
+        cp.addEventListener("click", function () {
+          var done = function () { cp.textContent = "コピーしました"; setTimeout(function () { cp.textContent = "自分のメールアドレスをコピー"; }, 1500); };
+          if (navigator.clipboard) navigator.clipboard.writeText(myEmail()).then(done, function () { window.prompt("コピーしてください", myEmail()); }); else window.prompt("コピーしてください", myEmail());
+        });
+        me.appendChild(cp); c.appendChild(me);
+      }
     });
   }
 
@@ -6808,6 +6964,7 @@
       if (!state.tags.length) ul.appendChild(el("li", "muted", "タグはまだありません。"));
       state.tags.forEach(function (tag) {
         var li = el("li", "m-item");
+        var locked = tag.common && teamLocked();
         var sw = el("button", "swatch");
         var col = TAG_COLORS[tag.color % TAG_COLORS.length];
         sw.style.background = col.fg;
@@ -6820,6 +6977,7 @@
         var name = el("input", "grow");
         name.type = "text";
         name.value = tag.name;
+        if (locked) { name.disabled = true; name.title = "部署共通のタグ（管理者が設定）"; }
         name.addEventListener("change", function () {
           var v = name.value.trim();
           if (v) { tag.name = v; save(); render(); }
@@ -6829,7 +6987,9 @@
         var n = 0;
         eachTask(function (t) { if ((t.tags || []).indexOf(tag.id) >= 0) n++; });
         li.appendChild(el("span", "muted", n + "件"));
+        if (tag.common) li.appendChild(el("span", "common-badge", "共通"));
         var del = el("button", "mini-btn", "削除");
+        if (locked) { del.disabled = true; del.title = "部署共通のタグは削除できません"; }
         del.addEventListener("click", function () {
           if (!window.confirm("タグ「" + tag.name + "」を削除します。\nタスク自体は消えず、タグだけ外れます。よろしいですか？")) return;
           deleteTagEverywhere(tag.id);
@@ -7513,6 +7673,7 @@
   initAuth();
   generateRecurring();
   render();
+  loadTeamConfig();
 })();
 </script>
 </body>
