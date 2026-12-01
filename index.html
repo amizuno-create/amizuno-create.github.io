@@ -2121,6 +2121,50 @@
 
   .sync-status.reconnect { cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
   .sync-status.reconnect:hover { opacity: .8; }
+
+  /* タグ管理：色は並んだ見本から選ぶ */
+  .m-item.tag-row { display: grid; grid-template-columns: 118px minmax(0, 1fr) auto auto auto; align-items: center; gap: 8px 10px; padding: 10px 0; }
+  .m-item.tag-row .tag-prev { justify-self: start; max-width: 118px; overflow: hidden; text-overflow: ellipsis; }
+  .tag-pal { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .tp-lab { font-size: 11.5px; color: var(--gray-text); margin-right: 2px; }
+  .tp-c { width: 30px; height: 26px; border-radius: 4px; border: 2px solid transparent; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; padding: 0; line-height: 1; }
+  .tp-c:hover { transform: translateY(-1px); box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+  .tp-c.on { box-shadow: 0 0 0 2px #fff inset; }
+  .tp-c.on::after { content: "✓"; font-size: 10px; margin-left: 1px; }
+
+  /* カレンダー：表示の切り替えとコンパクト表示 */
+  .cal-toggles { align-items: center; gap: 4px !important; }
+  .cal-toggles .ct-lab { font-size: 11.5px; color: var(--gray-text); margin-right: 2px; }
+  .cal-toggles .ct { font: inherit; font-size: 11.5px; padding: 3px 9px; border-radius: 12px; border: 1px solid var(--line); background: #fff; color: #9aa3ad; cursor: pointer; text-decoration: line-through; }
+  .cal-toggles .ct.on { color: var(--text); text-decoration: none; border-color: color-mix(in srgb, var(--blue-500) 45%, var(--line)); background: var(--blue-050); }
+  .cal-toggles .ct.on.ct-due::before { content: "● "; color: var(--blue-500); }
+  .cal-toggles .ct.on.ct-follow::before { content: "◆ "; color: #b26a00; }
+  .cal-toggles .ct.on.ct-done::before { content: "✓ "; color: #2e7d32; }
+  .cal-toggles .ct.on.ct-recur::before { content: "↻ "; }
+  .cal-toggles .ct.on.ct-memo::before { content: "■ "; color: #9a7400; }
+  .cal-toggles .ct.on.ct-lw::before { content: "▍"; color: #06c755; font-weight: 700; }
+  .cal-toggles .ct.on.ct-place::before { content: "⌂ "; }
+  .modal .cal-col textarea { min-height: 30px !important; height: 30px; margin: 6px 8px !important; padding: 4px 8px !important; font-size: 12px !important; resize: none !important; overflow: hidden; }
+  .modal .cal-col textarea.has, .modal .cal-col textarea:focus { height: auto; min-height: 56px !important; overflow: auto; resize: vertical !important; }
+  .cal-sec { padding: 0 10px 6px !important; }
+  .cal-sec h5 { margin: 4px 0 2px !important; }
+  .cal-sec .cal-item { white-space: nowrap !important; overflow: hidden; text-overflow: ellipsis; font-size: 12px !important; line-height: 1.5 !important; padding: 1px 0 !important; }
+  .cal-sec .cal-item.ext { white-space: normal !important; }
+  .cal-item.cal-hide { display: none !important; }
+  .cal-more-btn { border: 0; background: none; padding: 2px 0; font: inherit; font-size: 11px; color: var(--blue-700); cursor: pointer; }
+  .place-row { padding: 6px 8px 0 !important; gap: 3px !important; }
+  .place-btn { font-size: 11px !important; padding: 2px 0 !important; }
+  .cal-col-head { padding: 6px 10px 4px !important; }
+  .cal-col-head .d { font-size: 19px !important; }
+
+  /* 週表示：画面の下まで広げて固定（列の中だけスクロール）・メモ欄は常に広め */
+  .cal-week-wrap { height: calc(100vh - 230px); min-height: 380px; }
+  .cal-week { height: 100%; align-items: stretch; }
+  .cal-week .cal-col { height: 100%; overflow: hidden; }
+  .cal-week .cal-col > .cal-sec:first-of-type { margin-top: 2px; }
+  .cal-week .cal-col { overflow-y: auto; }
+  .modal .cal-week .cal-col textarea, .modal .cal-week .cal-col textarea.has, .modal .cal-week .cal-col textarea:focus { height: 84px !important; min-height: 84px !important; flex: 0 0 auto; overflow: auto; resize: vertical !important; }
+  .modal:has(.cal-week) { max-height: calc(100vh - 40px); }
 </style>
 <script src="https://accounts.google.com/gsi/client" async></script>
 </head>
@@ -2258,7 +2302,7 @@
       「🔁 繰り返し」で、毎日・平日・毎週○曜・毎月○日（月末も可）に自動で出るタスクを登録できます。前回分が未完了のまま残っている場合は重複して出しません。<br>
       「本日終了」（上部・下部どちらのボタンでも可）を押すと、次のページの日付を「翌日」「次の営業日（土日・祝日を飛ばす）」「日付を指定」から選べます。連休や出張で数日空くときに使ってください。<br>
       「本日終了」を押し間違えたら、「取り消し」ボタン（終了後に黄色く押せるようになります）で前日に戻せます（翌日に追加・変更した分は残ります）。<br>
-      <span class="ver">ver 2026-12-01l（ログインを省略・再接続は1クリック）</span><br>
+      <span class="ver">ver 2026-12-01p（カレンダー週表示を画面いっぱいに固定）</span><br>
       Googleでログインすると、各自のGoogleドライブに保存され、PC・携帯のどの端末でも同じ内容が表示されます（3人それぞれのアカウントで各自のタスクのみ表示）。
     </p>
   </div>
@@ -2541,6 +2585,7 @@
     { bg: "#fff3b0", fg: "#6b4d00" },
     { bg: "#eceff3", fg: "#37474f" }
   ];
+  var TAG_COLOR_NAMES = ["青", "緑", "オレンジ", "紫", "赤", "青緑", "黄", "グレー"];
   var WAIT_TYPES = ["返事待ち", "確認待ち", "承認待ち", "保留"];
 
   function newId() {
@@ -5794,6 +5839,10 @@
     return e;
   }
 
+  var CAL_KINDS = [["due", "締切"], ["follow", "フォロー日"], ["done", "完了"], ["recur", "繰り返し"], ["memo", "メモ"], ["lw", "LINE WORKS"], ["place", "勤務場所"]];
+  function calHidden() { var v = prefGet("calHide"); return v ? v.split(",") : []; }
+  function calOn(k) { return calHidden().indexOf(k) < 0; }
+  function calToggle(k) { var h = calHidden(), i = h.indexOf(k); if (i >= 0) h.splice(i, 1); else h.push(k); prefSet("calHide", h.join(",")); }
   function openCalendar() {
     calState.date = todayStr();
     openModal("カレンダー", function (c) {
@@ -5812,8 +5861,19 @@
       next.addEventListener("click", function () { move(1); });
       tdy.addEventListener("click", function () { calState.date = todayStr(); draw(); });
       nav.appendChild(prev); nav.appendChild(rl); nav.appendChild(next); nav.appendChild(tdy);
-      var lg = el("div", "cal-legend");
-      lg.innerHTML = "<span><b style='color:var(--blue-500)'>●</b> 締切</span><span>◆ フォロー日</span><span>✓ 完了</span><span>↻ 繰り返し予定</span><span><b style='color:#9a7400'>■</b> メモ</span><span><b style='color:#06c755'>▍</b> LINE WORKS</span>";
+      var lg = el("div", "cal-legend cal-toggles");
+      function drawLegend() {
+        lg.innerHTML = "";
+        lg.appendChild(el("span", "ct-lab", "表示："));
+        CAL_KINDS.forEach(function (k) {
+          var on = calOn(k[0]);
+          var b = el("button", "ct ct-" + k[0] + (on ? " on" : ""), k[1]); b.type = "button";
+          b.title = on ? "押すと「" + k[1] + "」を隠す" : "押すと「" + k[1] + "」を表示";
+          b.addEventListener("click", function () { calToggle(k[0]); drawLegend(); draw(); });
+          lg.appendChild(b);
+        });
+      }
+      drawLegend();
       var copyBtn = el("button", "tool-btn", "LINE用にコピー");
       copyBtn.title = "表示中の週（月〜日）の勤務場所とメモを、LINEに貼り付けられる文章でコピー";
       copyBtn.addEventListener("click", function () {
@@ -5882,6 +5942,7 @@
 
           // 勤務場所
           var prow = el("div", "place-row");
+          if (!calOn("place")) prow.style.display = "none";
           var cur = placeOf(d);
           PLACES.forEach(function (p, k) {
             var b = el("button", "place-btn p-" + k + (cur.p === p ? " on" : "") + (cur.p === p && cur.auto ? " auto" : ""), p);
@@ -5898,10 +5959,13 @@
             prow.appendChild(b);
           });
           col.appendChild(prow);
-          if (cur.p === "その他" && cur.note) col.appendChild(el("div", "place-note", cur.note));
-          if (cur.auto) col.appendChild(el("div", "place-note auto", "LINE WORKSより：" + (cur.note || "休日")));
+          if (calOn("place") && cur.p === "その他" && cur.note) col.appendChild(el("div", "place-note", cur.note));
+          if (calOn("place") && calOn("lw") && cur.auto) col.appendChild(el("div", "place-note auto", "LINE WORKSより：" + (cur.note || "休日")));
 
           var ta = document.createElement("textarea");
+          ta.rows = 1;
+          if (!calOn("memo")) ta.style.display = "none";
+          if (calMemo(d)) ta.classList.add("has");
           ta.placeholder = "メモ（予定・メモなど）";
           ta.value = calMemo(d);
           ta.addEventListener("input", function () { calSetMemo(d, ta.value); });
@@ -5909,21 +5973,27 @@
           col.appendChild(ta);
 
           var any = false;
-          function sec(title, items) {
-            if (!items.length) return;
+          var CAL_MAX = 12;
+          function sec(title, items, kind) {
+            if (!items.length || (kind && !calOn(kind))) return;
             any = true;
             var s = el("div", "cal-sec");
-            s.appendChild(el("h5", null, title));
-            items.forEach(function (x) { s.appendChild(x); });
+            s.appendChild(el("h5", null, title + (items.length > 1 ? "（" + items.length + "件）" : "")));
+            items.forEach(function (x, i) { if (i >= CAL_MAX) x.classList.add("cal-hide"); s.appendChild(x); });
+            if (items.length > CAL_MAX) {
+              var mo = el("button", "cal-more-btn", "他 " + (items.length - CAL_MAX) + "件を表示");
+              mo.addEventListener("click", function () { Array.prototype.forEach.call(s.querySelectorAll(".cal-hide"), function (z) { z.classList.remove("cal-hide"); }); mo.remove(); });
+              s.appendChild(mo);
+            }
             col.appendChild(s);
           }
-          sec("LINE WORKSの予定", extEventsOn(d).filter(function (x) { return !EXT_OFF_RE.test(x.title); }).map(function (x) { return calExtItem(x, false); }));
+          sec("LINE WORKS", extEventsOn(d).filter(function (x) { return !EXT_OFF_RE.test(x.title); }).map(function (x) { return calExtItem(x, false); }), "lw");
           sec("締切", (idx.due[d] || []).map(function (t) {
-            return calItem("due" + (d < state.currentDate ? " over" : "") + (t.urgent ? " urgent" : ""), t.text);
-          }));
-          sec("フォロー日", (idx.follow[d] || []).map(function (t) { return calItem("follow", t.text + "（" + t.wait.type + "）"); }));
-          sec("繰り返し予定", calRecur(d).map(function (r) { return calItem("recur", r.text); }));
-          sec("完了 " + ((idx.done[d] || []).length) + "件", (idx.done[d] || []).map(function (t) { return calItem("done", t.text); }));
+            return calItem("due" + (d < state.currentDate ? " over" : "") + (t.urgent ? " urgent" : ""), t.text.split("\n")[0], t.text);
+          }), "due");
+          sec("フォロー日", (idx.follow[d] || []).map(function (t) { return calItem("follow", t.text.split("\n")[0], t.text + "（" + t.wait.type + "）"); }), "follow");
+          sec("繰り返し", calRecur(d).map(function (r) { return calItem("recur", r.text); }), "recur");
+          sec("完了", (idx.done[d] || []).map(function (t) { return calItem("done", t.text.split("\n")[0], t.text); }), "done");
           if (!any) col.appendChild(el("div", "cal-none", "予定・記録なし"));
           grid.appendChild(col);
         })(addDays(mon, i), i);
@@ -5949,15 +6019,15 @@
           if (hn) top.appendChild(el("span", "hol", hn));
           var pc = placeChip(d);
           if (pc) top.appendChild(pc);
-          var dn = (idx.done[d] || []).length;
+          var dn = calOn("done") ? (idx.done[d] || []).length : 0;
           if (dn) top.appendChild(el("span", "cnt", "完了" + dn));
           cell.appendChild(top);
-          var memo = calMemo(d);
+          var memo = calOn("memo") ? calMemo(d) : "";
           if (memo) { var mm = el("div", "cal-memo", memo.split("\n")[0]); mm.title = memo; cell.appendChild(mm); }
-          var items = extEventsOn(d).filter(function (x) { return !EXT_OFF_RE.test(x.title); }).map(function (x) { return calExtItem(x, true); });
-          (idx.due[d] || []).forEach(function (t) { items.push(calItem("due" + (d < state.currentDate ? " over" : "") + (t.urgent ? " urgent" : ""), t.text.split("\n")[0], t.text)); });
-          (idx.follow[d] || []).forEach(function (t) { items.push(calItem("follow", t.text.split("\n")[0], t.text)); });
-          calRecur(d).forEach(function (r) { items.push(calItem("recur", r.text)); });
+          var items = calOn("lw") ? extEventsOn(d).filter(function (x) { return !EXT_OFF_RE.test(x.title); }).map(function (x) { return calExtItem(x, true); }) : [];
+          if (calOn("due")) (idx.due[d] || []).forEach(function (t) { items.push(calItem("due" + (d < state.currentDate ? " over" : "") + (t.urgent ? " urgent" : ""), t.text.split("\n")[0], t.text)); });
+          if (calOn("follow")) (idx.follow[d] || []).forEach(function (t) { items.push(calItem("follow", t.text.split("\n")[0], t.text)); });
+          if (calOn("recur")) calRecur(d).forEach(function (r) { items.push(calItem("recur", r.text)); });
           var max = memo ? 3 : 4;
           items.slice(0, max).forEach(function (x) { cell.appendChild(x); });
           if (items.length > max) cell.appendChild(el("div", "cal-more", "他 " + (items.length - max) + "件"));
@@ -7042,15 +7112,9 @@
       state.tags.forEach(function (tag) {
         var li = el("li", "m-item");
         var locked = tag.common && teamLocked();
-        var sw = el("button", "swatch");
-        var col = TAG_COLORS[tag.color % TAG_COLORS.length];
-        sw.style.background = col.fg;
-        sw.title = "クリックで色を変更";
-        sw.addEventListener("click", function () {
-          tag.color = (tag.color + 1) % TAG_COLORS.length;
-          save(); render(); fill(c);
-        });
-        li.appendChild(sw);
+        li.classList.add("tag-row");
+        var prev = tagChip(tag); prev.classList.add("tag-prev");
+        li.appendChild(prev);
         var name = el("input", "grow");
         name.type = "text";
         name.value = tag.name;
@@ -7073,6 +7137,18 @@
           save(); render(); fill(c);
         });
         li.appendChild(del);
+        var pal = el("div", "tag-pal");
+        pal.appendChild(el("span", "tp-lab", "色"));
+        TAG_COLORS.forEach(function (col, ci) {
+          var on = (tag.color % TAG_COLORS.length) === ci;
+          var cb = el("button", "tp-c" + (on ? " on" : ""), "A");
+          cb.type = "button";
+          cb.style.background = col.bg; cb.style.color = col.fg; cb.style.borderColor = on ? col.fg : "transparent";
+          cb.title = TAG_COLOR_NAMES[ci] + (on ? "（いまの色）" : "にする");
+          cb.addEventListener("click", function () { tag.color = ci; save(); render(); fill(c); });
+          pal.appendChild(cb);
+        });
+        li.appendChild(pal);
         ul.appendChild(li);
       });
       c.appendChild(ul);
