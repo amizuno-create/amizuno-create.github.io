@@ -2072,6 +2072,52 @@
   .imp-sec .muted { white-space: pre-line; }
 
   .my-mail { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12.5px; }
+
+  /* ---- 左（タスク）と右（相手待ち・保留）の間をあけて、別々のパネルに ---- */
+  @media (min-width: 860px) {
+    .task-cols { column-gap: 18px; padding: 14px 16px 18px; background: color-mix(in srgb, var(--page-bg) 70%, var(--line)); }
+    .col-main, .col-wait, .col-done { border: 1px solid var(--line) !important; background: #fff !important; overflow: hidden; }
+    .col-main { border-radius: 6px 6px 0 0; }
+    .col-done { border-top: 0 !important; border-radius: 0 0 6px 6px; }
+    .task-cols:not(:has(.done-list li)) .col-main { border-radius: 6px; }
+    .task-cols:not(:has(.done-list li)) .col-done { display: none; }
+    .col-wait { border-radius: 6px; align-self: start; }
+    .col-wait .section-head { background: color-mix(in srgb, var(--blue-050) 60%, #fff); padding-top: 12px; padding-bottom: 10px; }
+    body.farm .task-cols { background: transparent; }
+    body.farm .col-main, body.farm .col-wait, body.farm .col-done { background: rgba(255,255,255,0.82) !important; }
+  }
+  /* 文字の詰まりをやわらげる */
+  .task .meta { margin-top: 6px; row-gap: 6px; }
+  .col-wait .task .meta { font-size: 12px; color: var(--gray-text); }
+  .col-wait .task { padding-top: 14px !important; padding-bottom: 14px !important; }
+  .col-wait .task .memo-preview { margin-top: 3px; }
+
+  /* ---- 設定：左にメニュー、右に中身（1回で目的の画面へ） ---- */
+  .settings-modal { width: min(980px, calc(100vw - 32px)) !important; max-width: none !important; }
+  .set-wrap { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 0; border-top: 1px solid var(--line); margin: 0 -20px -20px; min-height: 460px; }
+  .set-nav { display: flex; flex-direction: column; gap: 2px; padding: 12px 10px; border-right: 1px solid var(--line); background: color-mix(in srgb, var(--page-bg) 60%, #fff); }
+  .set-tab { display: flex; align-items: center; gap: 9px; text-align: left; border: 0; background: none; padding: 9px 12px; border-radius: 5px; font: inherit; font-size: 13.5px; color: var(--text); cursor: pointer; }
+  .set-tab:hover { background: color-mix(in srgb, var(--blue-050) 70%, #fff); }
+  .set-tab.on { background: var(--blue-050); color: var(--blue-700); font-weight: 700; box-shadow: inset 3px 0 0 var(--blue-700); }
+  .set-tab svg { color: var(--gray-text); flex: 0 0 auto; }
+  .set-tab.on svg { color: var(--blue-700); }
+  .set-foot { margin-top: auto; padding: 12px 6px 4px; border-top: 1px solid var(--line); display: grid; gap: 6px; font-size: 11.5px; word-break: break-all; }
+  .set-foot .muted { font-size: 11.5px; margin: 0; }
+  .set-pane { padding: 16px 22px 22px; max-height: calc(100vh - 170px); overflow: auto; }
+  .set-h { margin: 0 0 12px; font-size: 16px; }
+  .set-pane .theme-panel, .set-pane .ext-panel { margin-top: 0; border: 0; padding: 0; }
+  @media (max-width: 760px) {
+    .set-wrap { grid-template-columns: 1fr; margin: 0 -16px -16px; min-height: 0; }
+    .set-nav { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 8px; gap: 4px; }
+    .set-tab { white-space: nowrap; padding: 7px 10px; font-size: 12.5px; }
+    .set-tab.on { box-shadow: inset 0 -2px 0 var(--blue-700); }
+    .set-foot { display: none; }
+    .set-pane { padding: 14px 14px 18px; max-height: calc(100vh - 200px); }
+  }
+
+  .day-summary .ds-i { font-family: inherit; cursor: pointer; transition: border-color .12s, background .12s; }
+  .day-summary .ds-i:hover { border-color: var(--blue-500); }
+  .day-summary .ds-i.on { border-color: var(--blue-700); background: var(--blue-050); box-shadow: inset 0 0 0 1px var(--blue-700); }
 </style>
 <script src="https://accounts.google.com/gsi/client" async></script>
 </head>
@@ -2209,7 +2255,7 @@
       「🔁 繰り返し」で、毎日・平日・毎週○曜・毎月○日（月末も可）に自動で出るタスクを登録できます。前回分が未完了のまま残っている場合は重複して出しません。<br>
       「本日終了」（上部・下部どちらのボタンでも可）を押すと、次のページの日付を「翌日」「次の営業日（土日・祝日を飛ばす）」「日付を指定」から選べます。連休や出張で数日空くときに使ってください。<br>
       「本日終了」を押し間違えたら、「取り消し」ボタン（終了後に黄色く押せるようになります）で前日に戻せます（翌日に追加・変更した分は残ります）。<br>
-      <span class="ver">ver 2026-12-01i（管理者の追加をかんたんに）</span><br>
+      <span class="ver">ver 2026-12-01k（設定を1画面に・件数ボタンで絞り込み）</span><br>
       Googleでログインすると、各自のGoogleドライブに保存され、PC・携帯のどの端末でも同じ内容が表示されます（3人それぞれのアカウントで各自のタスクのみ表示）。
     </p>
   </div>
@@ -2654,6 +2700,9 @@
     }
     if (!filter) return true;
     if (filter === "wait") return isWaiting(t);
+    if (filter === "s:due") return !t.done && t.deadline === state.currentDate;
+    if (filter === "s:late") return !t.done && !!t.deadline && t.deadline < state.currentDate;
+    if (filter === "s:done") return !!t.done;
     if (filter.indexOf("tag:") === 0) return (t.tags || []).indexOf(filter.slice(4)) >= 0;
     return true;
   }
@@ -3159,7 +3208,7 @@
 
     // 左列の下：その日に完了したもの（チェックした順）
     if (finished.length) {
-      var openDone = prefGet("doneOpen") === "1";
+      var openDone = prefGet("doneOpen") === "1" || filter === "s:done";
       head(dl, "done-head toggle" + (openDone ? " open" : ""), (farmMode() ? (isCurrent ? "今日の収穫（" : "この日の収穫（") : "完了（") + finished.length + "件）",
         openDone ? (isCurrent ? "日付を進めると一覧から消え、この日の記録に残ります" : "") : "クリックで表示", "chevron");
       dl.lastChild.title = openDone ? "クリックで閉じる" : "クリックで完了したタスクを表示";
@@ -4240,7 +4289,7 @@
       var p0 = el("div", "hv-team-note");
       p0.appendChild(document.createTextNode("チームで使っている人の収穫量を、ここに並べて表示できます。"));
       var b0 = el("button", "tool-btn", "みんなの収穫を設定する");
-      b0.addEventListener("click", function () { closeModal(); openTeamSettings(); });
+      b0.addEventListener("click", function () { openSettings("team"); });
       p0.appendChild(b0); box.appendChild(p0); return;
     }
     var nowKey = todayStr().slice(0, 7), pd = new Date(parseDate(todayStr()).getFullYear(), parseDate(todayStr()).getMonth() - 1, 1), prevKey = pd.getFullYear() + "-" + pad(pd.getMonth() + 1);
@@ -5195,12 +5244,19 @@
     var done = tasksOf(state.currentDate).length - open.length;
     box.style.display = "";
     box.innerHTML = "";
-    function item(label, n, cls) { var s0 = el("span", "ds-i" + (cls && n ? " " + cls : "")); s0.appendChild(el("b", null, String(n))); s0.appendChild(document.createTextNode(label)); box.appendChild(s0); }
-    item("未完了", open.length - wait);
-    item("今日締切", due, "warn");
-    item("期限切れ", late, "bad");
-    item("相手待ち", wait);
-    item("今日完了", done, "good");
+    function item(label, n, cls, key) {
+      var on = filter === key && key !== "";
+      var s0 = el("button", "ds-i" + (cls && n ? " " + cls : "") + (on ? " on" : "")); s0.type = "button";
+      s0.appendChild(el("b", null, String(n))); s0.appendChild(document.createTextNode(label));
+      s0.title = on ? "クリックで絞り込みを解除" : (key ? "クリックで「" + label + "」だけを表示" : "クリックで絞り込みを解除してすべて表示");
+      s0.addEventListener("click", function () { filter = on ? "" : key; render(); });
+      box.appendChild(s0);
+    }
+    item("未完了", open.length - wait, "", "");
+    item("今日締切", due, "warn", "s:due");
+    item("期限切れ", late, "bad", "s:late");
+    item("相手待ち", wait, "", "wait");
+    item("今日完了", done, "good", "s:done");
   }
   function quickDue(kind) {
     var t = todayStr();
@@ -5572,7 +5628,7 @@
       // 選択肢
       var s2 = sec("全員共通の選択肢");
       s2.appendChild(el("p", "muted", "勤務場所：" + PLACES.join("・") + "\n問い合わせの連絡手段：" + INQ_VIA.join("・") + "\n問い合わせの種別：" + INQ_KIND.join("・")));
-      var e2 = el("button", "tool-btn", "選択肢を編集する"); e2.addEventListener("click", function () { closeModal(); openOptsEditor(); }); s2.appendChild(e2);
+      var e2 = el("button", "tool-btn", "選択肢を編集する"); e2.addEventListener("click", function () { if (paneTarget) openSettings("opts"); else { closeModal(); openOptsEditor(); } }); s2.appendChild(e2);
       // 共通タグ
       var s3 = sec("部署共通のタグ（全員に最初から入る）");
       var tagBox = el("div", "add-tag-list");
@@ -5613,70 +5669,76 @@
       c.appendChild(sv); c.appendChild(st);
     });
   }
-  function openSettings() {
-    openModal("設定", function (c) {
-      var list = el("div", "settings-list");
-      function item(icon, title, desc, fn) {
-        var b = el("button", "settings-item");
-        b.appendChild(withIco(el("span", "si-icon"), icon, null, 20));
-        var tx = el("span", "si-text");
-        tx.appendChild(el("b", null, title));
-        tx.appendChild(el("small", null, desc));
-        b.appendChild(tx);
-        b.addEventListener("click", fn);
-        list.appendChild(b);
-      }
-      item("sprout", "デザイン", "畑（苗と収穫）／シンプル を切り替え（いま：" + (farmMode() ? "畑" : "シンプル") + "）", function () {
-        var ex = list.parentNode.querySelector(".design-panel"); if (ex) { ex.remove(); return; }
-        var box = el("div", "design-panel");
-        box.appendChild(el("h4", null, "デザイン"));
+  var paneTarget = null; // 設定画面の右側に、ほかの設定画面を表示するための入れ物
+  function openSettings(secId) {
+    closeModal(); closePopover();
+    modalEl = el("div", "modal-overlay");
+    var m = el("div", "modal modal-wide settings-modal");
+    var x = el("button", "modal-close", "×"); x.title = "閉じる"; x.addEventListener("click", closeModal);
+    m.appendChild(x);
+    m.appendChild(el("h3", null, "設定"));
+    var wrap = el("div", "set-wrap");
+    var nav = el("div", "set-nav");
+    var pane = el("div", "set-pane");
+    wrap.appendChild(nav); wrap.appendChild(pane); m.appendChild(wrap);
+    modalEl.appendChild(m);
+    modalEl.addEventListener("pointerdown", function (e) { if (e.target === modalEl) closeModal(); });
+    document.body.appendChild(modalEl);
+
+    var secs = [
+      { id: "design", icon: "sprout", label: "デザイン", build: function (c) {
+        c.appendChild(el("h4", "set-h", "デザイン"));
         var row = el("div", "design-opts");
         [["farm", "畑", "タスク＝苗、完了＝収穫。季節の野菜・土・白く透ける画面"], ["simple", "シンプル", "苗や野菜の絵なし。上部が色の帯のすっきりした画面"]].forEach(function (o) {
           var b = el("button", "design-opt p-" + o[0] + ((state.design || "farm") === o[0] ? " on" : ""));
-          b.appendChild(el("span", "do-prev"));
-          b.appendChild(el("b", null, o[1]));
-          b.appendChild(el("small", null, o[2]));
+          b.appendChild(el("span", "do-prev")); b.appendChild(el("b", null, o[1])); b.appendChild(el("small", null, o[2]));
           b.addEventListener("click", function () {
             state.design = o[0]; save(); render(); urgentToggleIcon();
-            Array.prototype.forEach.call(row.children, function (x) { x.classList.toggle("on", x === b); });
+            Array.prototype.forEach.call(row.children, function (z) { z.classList.toggle("on", z === b); });
           });
           row.appendChild(b);
         });
-        box.appendChild(row);
-        box.appendChild(el("div", "muted", "色のテーマ（季節で自動など）はどちらのデザインでも使えます。"));
-        list.parentNode.insertBefore(box, list.nextSibling);
-      });
-      item("palette", "色のテーマ", "サイトの配色を選ぶ・自分で3色を指定して追加（いま：" + currentTheme().name + "）", function () {
-        if (list.nextSibling && list.nextSibling.className === "theme-panel") return;
-        var old = list.parentNode.querySelector(".ext-panel"); if (old) old.remove();
-        list.parentNode.parentNode.classList.add("modal-wide");
-        list.parentNode.insertBefore(themePanel(), list.nextSibling);
-      });
-      item("tag", "タグ管理", "タグの追加・名前変更・色・削除（" + state.tags.length + "件）", function () { openTagManager(); });
-      item("copy", "過去のデータを取り込む", "これまでのタスク（Excel・CSV・貼り付け）や、バックアップファイルを取り込む", function () { openDataImport(); });
-      if (!teamLocked()) item("basket", "みんなの収穫", "畑デザインで、チーム全員の収穫量を表示する（" + (teamReady() ? "共有中" : "未設定") + "）", function () { openTeamSettings(); });
-      if (!teamLocked()) item("list", "選択肢の編集", "勤務場所・問い合わせの種別・連絡手段を自分用に追加・変更", function () { openOptsEditor(); });
-      item("repeat", "繰り返しタスク", "毎日・平日・毎週・毎月に自動で出すタスク（" + state.recurring.length + "件）", function () { openRecurManager(); });
-      item("link", "LINE WORKS連携", "LINE WORKSの予定（休日など）をカレンダーに表示", function () {
-        if (list.nextSibling && list.nextSibling.className === "ext-panel") return;
-        var oldTh = list.parentNode.querySelector(".theme-panel"); if (oldTh) oldTh.remove();
-        list.parentNode.insertBefore(extPanel(function () { render(); }), list.nextSibling);
-      });
-      if (auth.account && isAdmin()) item("lock", "管理者設定", TEAMCFG ? "全員共通の設定（選択肢・共通タグ・共有先・管理者）" : "まだ全員共通の設定がありません。ここで作ります", function () { openAdminSettings(); });
-      c.appendChild(list);
-      if (teamLocked()) c.appendChild(el("p", "muted lock-foot", "勤務場所・問い合わせの選択肢・共有の設定は、管理者が全員共通で設定しています。"));
-      if (auth.account && myEmail() && !(auth.account && isAdmin() && TEAMCFG)) {
-        var me = el("div", "my-mail");
-        me.appendChild(el("span", "muted", "自分のアカウント：" + myEmail()));
-        var cp = el("button", "tool-btn", "自分のメールアドレスをコピー");
-        cp.title = "管理者に追加してもらうときに送る用";
-        cp.addEventListener("click", function () {
-          var done = function () { cp.textContent = "コピーしました"; setTimeout(function () { cp.textContent = "自分のメールアドレスをコピー"; }, 1500); };
-          if (navigator.clipboard) navigator.clipboard.writeText(myEmail()).then(done, function () { window.prompt("コピーしてください", myEmail()); }); else window.prompt("コピーしてください", myEmail());
-        });
-        me.appendChild(cp); c.appendChild(me);
-      }
+        c.appendChild(row);
+        c.appendChild(el("div", "muted", "色のテーマ（季節で自動など）はどちらのデザインでも使えます。"));
+      } },
+      { id: "theme", icon: "palette", label: "色のテーマ", build: function (c) { c.appendChild(themePanel()); } },
+      { id: "tags", icon: "tag", label: "タグ", build: function () { openTagManager(); } },
+      { id: "recur", icon: "repeat", label: "繰り返しタスク", build: function () { openRecurManager(); } },
+      { id: "import", icon: "copy", label: "データの取り込み", build: function () { openDataImport(); } },
+      { id: "lw", icon: "link", label: "LINE WORKS連携", build: function (c) { c.appendChild(el("h4", "set-h", "LINE WORKS連携")); c.appendChild(extPanel(function () { render(); })); } },
+      { id: "team", icon: "basket", label: "みんなの収穫", show: !teamLocked(), build: function () { openTeamSettings(); } },
+      { id: "opts", icon: "list", label: "選択肢の編集", show: !teamLocked(), build: function () { openOptsEditor(); } },
+      { id: "admin", icon: "lock", label: "管理者設定", show: !!(auth.account && isAdmin()), build: function () { openAdminSettings(); } }
+    ].filter(function (z) { return z.show !== false; });
+
+    function show(id) {
+      var sec = secs.filter(function (z) { return z.id === id; })[0] || secs[0];
+      prefSet("setSec", sec.id);
+      Array.prototype.forEach.call(nav.querySelectorAll(".set-tab"), function (bt) { bt.classList.toggle("on", bt.getAttribute("data-sec") === sec.id); });
+      pane.innerHTML = ""; pane.scrollTop = 0;
+      paneTarget = pane;
+      try { sec.build(pane); } finally { paneTarget = pane; }
+    }
+    secs.forEach(function (z) {
+      var bt = el("button", "set-tab"); bt.type = "button"; bt.setAttribute("data-sec", z.id);
+      withIco(bt, z.icon, z.label, 16);
+      bt.addEventListener("click", function () { show(z.id); });
+      nav.appendChild(bt);
     });
+    var foot = el("div", "set-foot");
+    if (teamLocked()) foot.appendChild(el("p", "muted", "勤務場所・問い合わせの選択肢・共有の設定は、管理者が全員共通で設定しています。"));
+    if (auth.account && myEmail() && !(isAdmin() && TEAMCFG)) {
+      foot.appendChild(el("div", "muted", myEmail()));
+      var cp = el("button", "tool-btn", "自分のメールアドレスをコピー");
+      cp.title = "管理者に追加してもらうときに送る用";
+      cp.addEventListener("click", function () {
+        var done = function () { cp.textContent = "コピーしました"; setTimeout(function () { cp.textContent = "自分のメールアドレスをコピー"; }, 1500); };
+        if (navigator.clipboard) navigator.clipboard.writeText(myEmail()).then(done, function () { window.prompt("コピーしてください", myEmail()); }); else window.prompt("コピーしてください", myEmail());
+      });
+      foot.appendChild(cp);
+    }
+    if (foot.childNodes.length) nav.appendChild(foot);
+    show(typeof secId === "string" ? secId : (prefGet("setSec") || "design"));
   }
 
   /* ================= カレンダー（月・週）とメモ ================= */
@@ -6931,6 +6993,7 @@
 
   var onModalClose = null;
   function closeModal() {
+    paneTarget = null;
     if (typeof anHideTip === "function") anHideTip();
     if (onModalClose) { var f = onModalClose; onModalClose = null; f(); }
     if (modalEl) {
@@ -6940,6 +7003,15 @@
   }
 
   function openModal(title, fill) {
+    if (paneTarget && modalEl && document.body.contains(paneTarget)) {
+      closePopover();
+      paneTarget.innerHTML = "";
+      paneTarget.appendChild(el("h4", "set-h", title));
+      var pc = el("div", "set-pc"); paneTarget.appendChild(pc);
+      fill(pc);
+      return;
+    }
+    paneTarget = null;
     closeModal();
     closePopover();
     modalEl = el("div", "modal-overlay");
