@@ -2273,6 +2273,11 @@
     .more-btn.prio-btn:not(.is-urgent):not(.is-later) { opacity: .28; }
     .task:hover .more-btn.prio-btn:not(.is-urgent):not(.is-later) { opacity: .75; }
   }
+
+  .badge-due { display: inline-flex; align-items: center; gap: 4px; }
+  .badge-due svg { flex: 0 0 auto; opacity: .8; }
+
+  .drop-on { outline: 2px dashed var(--blue-500); outline-offset: 4px; border-radius: 6px; }
 </style>
 <script src="https://accounts.google.com/gsi/client" async></script>
 </head>
@@ -2410,7 +2415,7 @@
       「🔁 繰り返し」で、毎日・平日・毎週○曜・毎月○日（月末も可）に自動で出るタスクを登録できます。前回分が未完了のまま残っている場合は重複して出しません。<br>
       「本日終了」（上部・下部どちらのボタンでも可）を押すと、次のページの日付を「翌日」「次の営業日（土日・祝日を飛ばす）」「日付を指定」から選べます。連休や出張で数日空くときに使ってください。<br>
       「本日終了」を押し間違えたら、「取り消し」ボタン（終了後に黄色く押せるようになります）で前日に戻せます（翌日に追加・変更した分は残ります）。<br>
-      <span class="ver">ver 2026-12-01x（子タスクも完了数・分析・記録に）</span><br>
+      <span class="ver">ver 2026-12-01z（取り込みを確実に：予備の読み込み先・ドラッグ）</span><br>
       Googleでログインすると、各自のGoogleドライブに保存され、PC・携帯のどの端末でも同じ内容が表示されます（3人それぞれのアカウントで各自のタスクのみ表示）。
     </p>
   </div>
@@ -5064,12 +5069,18 @@
   function loadXLSX() {
     if (window.XLSX) return Promise.resolve(window.XLSX);
     if (xlsxLoading) return xlsxLoading;
+    var SRCS = ["https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js", "https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js", "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"];
     xlsxLoading = new Promise(function (ok, ng) {
-      var sc = document.createElement("script");
-      sc.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";
-      sc.onload = function () { ok(window.XLSX); };
-      sc.onerror = function () { xlsxLoading = null; ng(new Error("Excelを扱う部品を読み込めませんでした（ネットワークをご確認ください）")); };
-      document.head.appendChild(sc);
+      var i = 0;
+      (function next() {
+        if (i >= SRCS.length) { xlsxLoading = null; ng(new Error("Excelを扱う部品を読み込めませんでした（社内ネットワークで制限されている可能性があります）。CSVで保存して選ぶか、表をコピーして貼り付けてください。")); return; }
+        var sc = document.createElement("script"), done = false;
+        sc.src = SRCS[i++];
+        var tm = setTimeout(function () { if (!done) { done = true; sc.remove(); next(); } }, 12000);
+        sc.onload = function () { if (done) return; done = true; clearTimeout(tm); if (window.XLSX) ok(window.XLSX); else next(); };
+        sc.onerror = function () { if (done) return; done = true; clearTimeout(tm); next(); };
+        document.head.appendChild(sc);
+      })();
     });
     return xlsxLoading;
   }
@@ -5187,22 +5198,30 @@
       var fb = el("button", "btn sub", "ファイルを選ぶ（Excel・CSV）");
       fb.style.flex = "0 0 auto";
       fb.addEventListener("click", function () { fi.click(); });
-      fi.addEventListener("change", function () {
-        var f = fi.files[0]; if (!f) return;
-        fi.value = "";
+      var busy = false;
+      function takeFile(f) {
+        if (!f) return;
         if (/\.xlsx?$/i.test(f.name)) {
-          st.textContent = f.name + " を読み込み中…";
+          busy = true; ok.disabled = true;
+          st.textContent = f.name + " を読み込み中…（少しお待ちください）";
           f.arrayBuffer().then(inqImportWorkbook).then(function (res) {
-            if (!res.added) { st.textContent = res.skipped ? "すべて取り込み済みでした（重複 " + res.skipped + "件）。" : "取り込める行が見つかりませんでした。"; return; }
+            busy = false; ok.disabled = false;
+            if (!res.added) { st.textContent = res.skipped ? "すべて取り込み済みでした（重複 " + res.skipped + "件）。" : "取り込める行が見つかりませんでした（シート：" + res.sheets.join("・") + "）。"; return; }
             closeModal(); renderInquiries();
             inqToast(res.sheets.length + "シートから " + res.added + "件を取り込みました" + (res.skipped ? "（重複 " + res.skipped + "件は除外）" : ""));
-          }, function (e) { st.textContent = e.message; });
+          }, function (e) { busy = false; ok.disabled = false; st.textContent = e.message; });
           return;
         }
         f.text().then(function (t) { ta.value = t; st.textContent = f.name + " を読み込みました。「取り込む」を押してください。"; });
-      });
+      }
+      fi.addEventListener("change", function () { var f = fi.files[0]; fi.value = ""; takeFile(f); });
+      c.addEventListener("dragover", function (e) { e.preventDefault(); c.classList.add("drop-on"); });
+      c.addEventListener("dragleave", function () { c.classList.remove("drop-on"); });
+      c.addEventListener("drop", function (e) { e.preventDefault(); c.classList.remove("drop-on"); var f = e.dataTransfer && e.dataTransfer.files[0]; takeFile(f); });
       var ok = el("button", "btn", "取り込む");
       ok.addEventListener("click", function () {
+        if (busy) return;
+        if (!ta.value.trim()) { st.textContent = "Excelファイルは「ファイルを選ぶ」で選ぶか、この枠にドラッグしてください（選ぶとすぐ取り込まれます）。表をコピーした場合は、上の欄に貼り付けてから押してください。"; return; }
         var n = inqImport(ta.value), sk = inqImport.skipped || 0;
         if (!n) { st.textContent = sk ? "すべて取り込み済みでした（" + sk + "件は同じ内容がすでにあります）。" : "取り込める行が見つかりませんでした。列の並びをご確認ください。"; return; }
         closeModal(); renderInquiries();
@@ -7132,18 +7151,20 @@
       }
       dueB.className = cls;
       var fm = farmMode();
+      var dTxt;
       if (!t.done && t.deadline < state.currentDate) {
-        dueB.textContent = fm ? "取り遅れ " + daysBetween(t.deadline, state.currentDate) + "日（締切 " + formatDue(t.deadline) + "）"
-          : daysBetween(t.deadline, state.currentDate) + "日超過（" + formatDue(t.deadline) + "）";
+        dTxt = formatDue(t.deadline) + "（" + daysBetween(t.deadline, state.currentDate) + "日超過）";
       } else if (!t.done && t.deadline === state.currentDate) {
-        dueB.textContent = fm ? "今日が収穫予定" : "今日まで";
+        dTxt = "今日まで";
       } else {
-        dueB.textContent = (fm ? "収穫予定 " : "締切 ") + formatDue(t.deadline)
-          + (!t.done ? "（あと" + daysBetween(state.currentDate, t.deadline) + "日）" : "");
+        dTxt = formatDue(t.deadline) + (!t.done ? "（あと" + daysBetween(state.currentDate, t.deadline) + "日）" : "");
       }
+      dueB.innerHTML = icoHTML(fm ? "basket" : "calendar", 13);
+      dueB.appendChild(document.createTextNode(dTxt));
+      dueB.title = (fm ? "収穫予定日（締切）：" : "締切：") + formatDue(t.deadline);
       if (editable && !t.done) {
         dueB.classList.add("clickable");
-        dueB.title = "クリックで締切を変更";
+        dueB.title += "（クリックで変更）";
         dueB.addEventListener("click", function (e) { e.stopPropagation(); openPopover(dueB, function (p) { fillDuePop(p, t); }); });
       }
       li.appendChild(dueB);
