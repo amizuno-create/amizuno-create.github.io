@@ -2228,13 +2228,42 @@
 
   .set-foot .tool-btn { width: 100%; font-size: 11.5px; padding: 5px 6px; white-space: normal; }
 
-  /* マウスを乗せて操作ボタンが出たとき、締切・最優先の表示がボタンに隠れないよう左へずらす */
-  @media (hover: hover) and (min-width: 601px) {
-    .task > .badge-due, .task > .badge-urgent { transition: margin-right .18s ease; }
-    .task:not(.expanded):hover > .badge-due, .task:not(.expanded):focus-within > .badge-due { margin-right: 212px; }
-    .task:not(.expanded):hover > .badge-urgent:not(:has(~ .badge-due)), .task:not(.expanded):focus-within > .badge-urgent:not(:has(~ .badge-due)) { margin-right: 212px; }
-    .task:not(.expanded):hover > .body, .task:not(.expanded):focus-within > .body { transition: none; }
+
+  /* 件数ボタンの列と、下の枠（タスク・相手待ち）の間にすき間を */
+  .day-summary { padding-bottom: 12px !important; }
+  @media (min-width: 860px) {
+    .day-summary { background: color-mix(in srgb, var(--page-bg) 70%, var(--line)); padding: 14px 16px 2px !important; margin: 0; border-top: 1px solid var(--line); }
+    body.farm .day-summary { background: transparent; }
+    .day-summary + .task-cols, .day-summary ~ #taskCols { padding-top: 12px !important; }
   }
+
+  .rec-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); font-size: 12.5px; }
+  .rec-row .rec-l { font-weight: 700; }
+  .rec-row .rec-n { grid-column: 1; color: var(--gray-text); font-size: 12px; }
+  .rec-row .tool-btn { grid-column: 2; grid-row: 1 / span 2; }
+
+  /* 「…」メニュー：PCでは操作ボタンを重ねず、メニューにまとめる */
+  .more-btn { display: none; }
+  @media (hover: hover) and (min-width: 601px) {
+    .task .act { display: none !important; }
+    .more-btn { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 30px; height: 28px; margin-left: 4px; border: 0; background: transparent; border-radius: 5px; color: var(--gray-text); cursor: pointer; opacity: .35; transition: opacity .12s, background .12s; align-self: center; }
+    .task:hover .more-btn, .more-btn:focus-visible { opacity: 1; }
+    .more-btn:hover { background: var(--blue-050); color: var(--blue-700); }
+    .task.done .more-btn { display: none; }
+  }
+  .task-menu { min-width: 230px; padding: 6px !important; }
+  .tm-item { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: 0; background: none; padding: 8px 10px; border-radius: 5px; font: inherit; color: var(--text); cursor: pointer; }
+  .tm-item:hover { background: var(--blue-050); }
+  .tm-item svg { color: var(--gray-text); flex: 0 0 auto; }
+  .tm-t { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex: 1 1 auto; min-width: 0; }
+  .tm-t b { font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .tm-t small { font-size: 11.5px; color: var(--gray-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 140px; }
+  .tm-item.danger { color: #b3261e; border-top: 1px solid var(--line); border-radius: 0 0 5px 5px; margin-top: 4px; }
+  .tm-item.danger svg { color: #b3261e; }
+  .badge-due.clickable { cursor: pointer; }
+  .badge-due.clickable:hover { text-decoration: underline; text-underline-offset: 2px; }
+  .due-pop-in { width: 100%; box-sizing: border-box; height: 34px; border: 1px solid var(--line); border-radius: 4px; padding: 0 8px; font: inherit; margin-bottom: 8px; }
+  .due-pop-q { display: flex; gap: 6px; flex-wrap: wrap; }
 </style>
 <script src="https://accounts.google.com/gsi/client" async></script>
 </head>
@@ -2372,7 +2401,7 @@
       「🔁 繰り返し」で、毎日・平日・毎週○曜・毎月○日（月末も可）に自動で出るタスクを登録できます。前回分が未完了のまま残っている場合は重複して出しません。<br>
       「本日終了」（上部・下部どちらのボタンでも可）を押すと、次のページの日付を「翌日」「次の営業日（土日・祝日を飛ばす）」「日付を指定」から選べます。連休や出張で数日空くときに使ってください。<br>
       「本日終了」を押し間違えたら、「取り消し」ボタン（終了後に黄色く押せるようになります）で前日に戻せます（翌日に追加・変更した分は残ります）。<br>
-      <span class="ver">ver 2026-12-01s（問い合わせ取り込み：日付が空の行の扱いを改善）</span><br>
+      <span class="ver">ver 2026-12-01v（操作は「…」メニューに・締切を押して変更）</span><br>
       Googleでログインすると、各自のGoogleドライブに保存され、PC・携帯のどの端末でも同じ内容が表示されます（3人それぞれのアカウントで各自のタスクのみ表示）。
     </p>
   </div>
@@ -2504,7 +2533,7 @@
     return { off: off, work: work, total: daysBetween(a, b) - 1 };
   }
 
-  var ICONS = {"lock": "<rect x=\"5\" y=\"11\" width=\"14\" height=\"9\" rx=\"1.5\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\"/>", "coffee": "<path d=\"M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z\"/><path d=\"M17 10h1.5a2.5 2.5 0 0 1 0 5H17\"/><path d=\"M8 3.5c0 1 1 1.5 1 2.5M12 3.5c0 1 1 1.5 1 2.5\"/>", "subtask": "<path d=\"M4 5h16M9 12h11M9 19h11\"/><path d=\"M4 9v8a2 2 0 0 0 2 2h1M4 12h3\"/>", "calendar": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M16 2v4M8 2v4M3 10h18\"/>", "hourglass": "<path d=\"M5 22h14M5 2h14M17 22v-4.17a2 2 0 0 0-.59-1.42L12 12l-4.41 4.41A2 2 0 0 0 7 17.83V22M7 2v4.17a2 2 0 0 0 .59 1.42L12 12l4.41-4.41A2 2 0 0 0 17 6.17V2\"/>", "tag": "<path d=\"M12.59 2.59A2 2 0 0 0 11.17 2H4a2 2 0 0 0-2 2v7.17a2 2 0 0 0 .59 1.42l8.7 8.7a2.43 2.43 0 0 0 3.42 0l6.58-6.58a2.43 2.43 0 0 0 0-3.42z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\"1.2\"/>", "flag": "<path d=\"M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z\"/><path d=\"M4 22v-7\"/>", "x": "<path d=\"M18 6 6 18M6 6l12 12\"/>", "chart": "<path d=\"M3 3v18h18\"/><path d=\"M18 17V9M13 17V5M8 17v-3\"/>", "sliders": "<path d=\"M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6\"/>", "user": "<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/>", "check": "<path d=\"M20 6 9 17l-5-5\"/>", "list": "<path d=\"M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01\"/>", "palette": "<circle cx=\"13.5\" cy=\"6.5\" r=\"1\"/><circle cx=\"17.5\" cy=\"10.5\" r=\"1\"/><circle cx=\"8.5\" cy=\"7.5\" r=\"1\"/><circle cx=\"6.5\" cy=\"12.5\" r=\"1\"/><path d=\"M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.13-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.97 6.01 17.46 2 12 2z\"/>", "repeat": "<path d=\"m17 2 4 4-4 4\"/><path d=\"M3 11v-1a4 4 0 0 1 4-4h14\"/><path d=\"m7 22-4-4 4-4\"/><path d=\"M21 13v1a4 4 0 0 1-4 4H3\"/>", "link": "<path d=\"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71\"/><path d=\"M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71\"/>", "help": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01\"/>", "chevron": "<path d=\"m9 18 6-6-6-6\"/>", "copy": "<rect x=\"9\" y=\"9\" width=\"13\" height=\"13\" rx=\"2\"/><path d=\"M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1\"/>", "bell": "<path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9\"/><path d=\"M10.3 21a1.94 1.94 0 0 0 3.4 0\"/>", "can":"<path d=\"M3.5 10.5h10v8a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2z\"/><path d=\"M13.5 13l6.5-4.5\"/><path d=\"M18.5 6.5l3 3\"/><path d=\"M6 10.5V8.5a2.5 2.5 0 0 1 5 0v2\"/><path d=\"M21 12.5v.01M19.5 15v.01M22 16v.01\"/>", "sprout":"<path d=\"M12 21v-9\"/><path d=\"M12 13c-4.5 0-7-2.5-7-6 4 0 7 2.5 7 6z\"/><path d=\"M12 11c0-3.5 2.5-6 7-6 0 3.5-2.5 6-7 6z\"/><path d=\"M5 21h14\"/>", "chat":"<path d=\"M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z\"/><path d=\"M8.5 11h7M8.5 14h4.5\"/>", "pencil":"<path d=\"M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z\"/><path d=\"M15 5l4 4\"/>", "sun":"<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4\"/>", "cloud":"<path d=\"M17.5 19H7a5 5 0 1 1 1.1-9.9A6 6 0 0 1 19.6 11 4 4 0 0 1 17.5 19z\"/>", "rain":"<path d=\"M17.5 15H7a5 5 0 1 1 1.1-9.9A6 6 0 0 1 19.6 7 4 4 0 0 1 17.5 15z\"/><path d=\"M8 18l-1 3M12 18l-1 3M16 18l-1 3\"/>", "seed":"<path d=\"M7 4h10l1 4v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V8z\"/><path d=\"M6 8h12\"/><path d=\"M12 17v-4\"/><path d=\"M12 13c-2 0-3-1.2-3-2.6 1.8 0 3 1 3 2.6zM12 13c2 0 3-1.2 3-2.6-1.8 0-3 1-3 2.6z\"/>", "basket":"<path d=\"M4.5 10h15l-1.6 9.2a2 2 0 0 1-2 1.8H8.1a2 2 0 0 1-2-1.8z\"/><path d=\"M2.5 10h19M8 10l3.2-6M16 10l-3.2-6M9.5 14v3M14.5 14v3\"/>", "alert": "<path d=\"M12 9v4M12 17h.01\"/><path d=\"M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z\"/>"};
+  var ICONS = {"more": "<circle cx=\"5\" cy=\"12\" r=\"1.4\"/><circle cx=\"12\" cy=\"12\" r=\"1.4\"/><circle cx=\"19\" cy=\"12\" r=\"1.4\"/>", "lock": "<rect x=\"5\" y=\"11\" width=\"14\" height=\"9\" rx=\"1.5\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\"/>", "coffee": "<path d=\"M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z\"/><path d=\"M17 10h1.5a2.5 2.5 0 0 1 0 5H17\"/><path d=\"M8 3.5c0 1 1 1.5 1 2.5M12 3.5c0 1 1 1.5 1 2.5\"/>", "subtask": "<path d=\"M4 5h16M9 12h11M9 19h11\"/><path d=\"M4 9v8a2 2 0 0 0 2 2h1M4 12h3\"/>", "calendar": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M16 2v4M8 2v4M3 10h18\"/>", "hourglass": "<path d=\"M5 22h14M5 2h14M17 22v-4.17a2 2 0 0 0-.59-1.42L12 12l-4.41 4.41A2 2 0 0 0 7 17.83V22M7 2v4.17a2 2 0 0 0 .59 1.42L12 12l4.41-4.41A2 2 0 0 0 17 6.17V2\"/>", "tag": "<path d=\"M12.59 2.59A2 2 0 0 0 11.17 2H4a2 2 0 0 0-2 2v7.17a2 2 0 0 0 .59 1.42l8.7 8.7a2.43 2.43 0 0 0 3.42 0l6.58-6.58a2.43 2.43 0 0 0 0-3.42z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\"1.2\"/>", "flag": "<path d=\"M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z\"/><path d=\"M4 22v-7\"/>", "x": "<path d=\"M18 6 6 18M6 6l12 12\"/>", "chart": "<path d=\"M3 3v18h18\"/><path d=\"M18 17V9M13 17V5M8 17v-3\"/>", "sliders": "<path d=\"M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6\"/>", "user": "<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/>", "check": "<path d=\"M20 6 9 17l-5-5\"/>", "list": "<path d=\"M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01\"/>", "palette": "<circle cx=\"13.5\" cy=\"6.5\" r=\"1\"/><circle cx=\"17.5\" cy=\"10.5\" r=\"1\"/><circle cx=\"8.5\" cy=\"7.5\" r=\"1\"/><circle cx=\"6.5\" cy=\"12.5\" r=\"1\"/><path d=\"M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.13-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.97 6.01 17.46 2 12 2z\"/>", "repeat": "<path d=\"m17 2 4 4-4 4\"/><path d=\"M3 11v-1a4 4 0 0 1 4-4h14\"/><path d=\"m7 22-4-4 4-4\"/><path d=\"M21 13v1a4 4 0 0 1-4 4H3\"/>", "link": "<path d=\"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71\"/><path d=\"M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71\"/>", "help": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01\"/>", "chevron": "<path d=\"m9 18 6-6-6-6\"/>", "copy": "<rect x=\"9\" y=\"9\" width=\"13\" height=\"13\" rx=\"2\"/><path d=\"M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1\"/>", "bell": "<path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9\"/><path d=\"M10.3 21a1.94 1.94 0 0 0 3.4 0\"/>", "can":"<path d=\"M3.5 10.5h10v8a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2z\"/><path d=\"M13.5 13l6.5-4.5\"/><path d=\"M18.5 6.5l3 3\"/><path d=\"M6 10.5V8.5a2.5 2.5 0 0 1 5 0v2\"/><path d=\"M21 12.5v.01M19.5 15v.01M22 16v.01\"/>", "sprout":"<path d=\"M12 21v-9\"/><path d=\"M12 13c-4.5 0-7-2.5-7-6 4 0 7 2.5 7 6z\"/><path d=\"M12 11c0-3.5 2.5-6 7-6 0 3.5-2.5 6-7 6z\"/><path d=\"M5 21h14\"/>", "chat":"<path d=\"M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z\"/><path d=\"M8.5 11h7M8.5 14h4.5\"/>", "pencil":"<path d=\"M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z\"/><path d=\"M15 5l4 4\"/>", "sun":"<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4\"/>", "cloud":"<path d=\"M17.5 19H7a5 5 0 1 1 1.1-9.9A6 6 0 0 1 19.6 11 4 4 0 0 1 17.5 19z\"/>", "rain":"<path d=\"M17.5 15H7a5 5 0 1 1 1.1-9.9A6 6 0 0 1 19.6 7 4 4 0 0 1 17.5 15z\"/><path d=\"M8 18l-1 3M12 18l-1 3M16 18l-1 3\"/>", "seed":"<path d=\"M7 4h10l1 4v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V8z\"/><path d=\"M6 8h12\"/><path d=\"M12 17v-4\"/><path d=\"M12 13c-2 0-3-1.2-3-2.6 1.8 0 3 1 3 2.6zM12 13c2 0 3-1.2 3-2.6-1.8 0-3 1-3 2.6z\"/>", "basket":"<path d=\"M4.5 10h15l-1.6 9.2a2 2 0 0 1-2 1.8H8.1a2 2 0 0 1-2-1.8z\"/><path d=\"M2.5 10h19M8 10l3.2-6M16 10l-3.2-6M9.5 14v3M14.5 14v3\"/>", "alert": "<path d=\"M12 9v4M12 17h.01\"/><path d=\"M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z\"/>"};
   // 線のアイコン（SVG）を返す
   function icoHTML(name, size) {
     return '<svg class="ico" width="' + (size || 16) + '" height="' + (size || 16) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || "") + "</svg>";
@@ -2580,10 +2609,60 @@
   function saveLocalOnly() {
     try {
       state.updatedAt = Date.now();
-      localStorage.setItem(storageKey(), JSON.stringify(state));
+      var json = JSON.stringify(state);
+      localStorage.setItem(storageKey(), json);
+      snapDaily(json);
     } catch (e) {
       alert("保存に失敗しました。ブラウザの設定をご確認ください。");
     }
+  }
+
+
+  /* ---- 自動の控え（1日1回・7日分）と、控えからの復元 ---- */
+  var SNAP_PREFIX = "dailyTaskList.snap::";
+  function snapDaily(json) {
+    try {
+      var k = SNAP_PREFIX + storageKey() + "::" + todayStr();
+      if (localStorage.getItem(k)) { localStorage.setItem(k, json); return; }
+      localStorage.setItem(k, json);
+      var mine = Object.keys(localStorage).filter(function (x) { return x.indexOf(SNAP_PREFIX + storageKey() + "::") === 0; }).sort();
+      while (mine.length > 7) localStorage.removeItem(mine.shift());
+    } catch (e) { /* 容量不足などは無視 */ }
+  }
+  // 2つのデータを足し合わせる（どちらかにしかないタスク・問い合わせ・タグ・メモを残す）
+  function mergeStates(base, other) {
+    if (!other || !other.days) return { t: 0, i: 0 };
+    var have = {}, n = { t: 0, i: 0 };
+    Object.keys(base.days).forEach(function (d) { (base.days[d] || []).forEach(function (t) { have[t.id] = 1; }); });
+    Object.keys(other.days).forEach(function (d) {
+      (other.days[d] || []).forEach(function (t) {
+        if (!t || !t.id || have[t.id]) return;
+        if (!t.done && d !== other.currentDate) return; // 過去ページの未完了は持ち越しの写し
+        var day = t.done ? d : base.currentDate;
+        if (!base.days[day]) base.days[day] = [];
+        base.days[day].push(t); have[t.id] = 1; n.t++;
+      });
+    });
+    var tg = {}; (base.tags || []).forEach(function (g) { tg[g.id] = 1; });
+    (other.tags || []).forEach(function (g) { if (!tg[g.id]) { base.tags.push(g); tg[g.id] = 1; } });
+    ["memos", "places"].forEach(function (k) { if (other[k]) { base[k] = base[k] || {}; Object.keys(other[k]).forEach(function (d) { if (!(d in base[k])) base[k][d] = other[k][d]; }); } });
+    var before = (base.inquiries || []).length;
+    inqMergeInto(base, other);
+    n.i = (base.inquiries || []).length - before;
+    return n;
+  }
+  function localCopies() {
+    var out = [];
+    Object.keys(localStorage).forEach(function (k) {
+      if (!(k === LEGACY_KEY || k.indexOf(LEGACY_KEY + "::") === 0 || k.indexOf(SNAP_PREFIX) === 0)) return;
+      try {
+        var o = JSON.parse(localStorage.getItem(k)); if (!o || !o.days) return;
+        var tasks = 0; Object.keys(o.days).forEach(function (d) { tasks += (o.days[d] || []).length; });
+        var label = k.indexOf(SNAP_PREFIX) === 0 ? "自動の控え " + k.split("::").pop() : (k === LEGACY_KEY ? "ログインなしで使ったデータ" : (auth.account && k === LEGACY_KEY + "::" + auth.account.sub ? "このアカウントの手元の控え" : "別のアカウントの控え"));
+        out.push({ key: k, label: label, tasks: tasks, inq: (o.inquiries || []).length, at: o.updatedAt || o.savedAt || 0, data: o });
+      } catch (e) { /* 読めないものは飛ばす */ }
+    });
+    return out.sort(function (a, b) { return b.at - a.at; });
   }
 
   /* 問い合わせの変更時刻・削除の記録（複数の端末・タブで消えないように） */
@@ -5682,6 +5761,27 @@
       r3.appendChild(b5); r3.appendChild(b6); r3.appendChild(fj);
       s3.appendChild(r3);
       c.appendChild(s3);
+
+      var s4 = el("div", "imp-sec");
+      s4.appendChild(el("h4", null, "④ この端末に残っている控えから戻す"));
+      s4.appendChild(el("p", "muted", "消えてしまったタスクや問い合わせが、この端末の控え（自動で1日1回・7日分）に残っていれば、今のデータに足して戻せます。今のデータは消えません。"));
+      var cl = localCopies();
+      if (!cl.length) s4.appendChild(el("p", "muted", "この端末には控えがありません。"));
+      cl.forEach(function (x) {
+        var row = el("div", "rec-row");
+        row.appendChild(el("span", "rec-l", x.label));
+        row.appendChild(el("span", "rec-n", "タスク " + x.tasks + "件・問い合わせ " + x.inq + "件" + (x.at ? "・" + new Date(x.at).toLocaleString("ja-JP", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "")));
+        var bt = el("button", "tool-btn", "足して戻す");
+        bt.addEventListener("click", function () {
+          var n = mergeStates(state, JSON.parse(JSON.stringify(x.data)));
+          save(); render();
+          bt.textContent = n.t || n.i ? "戻しました（タスク " + n.t + "・問い合わせ " + n.i + "）" : "足すものはありませんでした";
+          bt.disabled = true;
+        });
+        row.appendChild(bt);
+        s4.appendChild(row);
+      });
+      c.appendChild(s4);
       c.appendChild(st);
     });
   }
@@ -6998,6 +7098,11 @@
         dueB.textContent = (fm ? "収穫予定 " : "締切 ") + formatDue(t.deadline)
           + (!t.done ? "（あと" + daysBetween(state.currentDate, t.deadline) + "日）" : "");
       }
+      if (editable && !t.done) {
+        dueB.classList.add("clickable");
+        dueB.title = "クリックで締切を変更";
+        dueB.addEventListener("click", function (e) { e.stopPropagation(); openPopover(dueB, function (p) { fillDuePop(p, t); }); });
+      }
       li.appendChild(dueB);
     }
 
@@ -7071,10 +7176,53 @@
       act.appendChild(delBtn);
 
       li.appendChild(act);
+
+      // PC：操作は「…」ボタンのメニューにまとめる（締切などの表示を隠さない）
+      var moreBtn = el("button", "more-btn");
+      moreBtn.type = "button";
+      moreBtn.innerHTML = icoHTML("more", 18);
+      moreBtn.title = "操作（締切・相手待ち・子タスク・タグ・優先度・削除）";
+      moreBtn.addEventListener("click", function (e) { e.stopPropagation(); openTaskMenu(moreBtn, t); });
+      li.appendChild(moreBtn);
     }
 
     if (detailEl) li.appendChild(detailEl);
     return li;
+  }
+
+
+  /* ---- タスクの操作メニュー（「…」ボタン） ---- */
+  function fillDuePop(p, t) {
+    p.appendChild(el("h4", null, farmMode() ? "収穫予定日（締切）" : "締切日"));
+    var inp = document.createElement("input"); inp.type = "date"; inp.value = t.deadline || ""; inp.className = "due-pop-in";
+    inp.addEventListener("change", function () { setDeadline(t.id, inp.value); closePopover(); });
+    p.appendChild(inp);
+    var qs = el("div", "due-pop-q");
+    [["0", "今日"], ["1", "明日"], ["fri", "今週中"], ["", "締切なし"]].forEach(function (q) {
+      var b = el("button", "tool-btn", q[1]); b.type = "button";
+      b.addEventListener("click", function () { setDeadline(t.id, q[0] === "" ? "" : quickDue(q[0])); closePopover(); });
+      qs.appendChild(b);
+    });
+    p.appendChild(qs);
+    setTimeout(function () { try { inp.focus(); } catch (e) { /* 無視 */ } }, 0);
+  }
+  function openTaskMenu(anchor, t) {
+    openPopover(anchor, function (p) {
+      p.classList.add("task-menu");
+      var item = function (icon, label, sub, fn, cls) {
+        var b = el("button", "tm-item" + (cls ? " " + cls : "")); b.type = "button";
+        b.innerHTML = icoHTML(icon, 16);
+        var tx = el("span", "tm-t"); tx.appendChild(el("b", null, label)); if (sub) tx.appendChild(el("small", null, sub)); b.appendChild(tx);
+        b.addEventListener("click", function (e) { e.stopPropagation(); closePopover(); setTimeout(fn, 0); });
+        p.appendChild(b);
+      };
+      item("calendar", farmMode() ? "収穫予定日（締切）" : "締切日", t.deadline ? formatDue(t.deadline) : "なし", function () { openPopover(anchor, function (q) { fillDuePop(q, t); }); });
+      item("hourglass", "相手待ち・保留", t.wait ? t.wait.type + (t.wait.who ? "（" + t.wait.who + "）" : "") : "", function () { openPopover(anchor, function (q) { fillWaitPop(q, t.id); }); });
+      item("subtask", "子タスクを追加", t.subs && t.subs.length ? t.subs.length + "件" : "", function () { subFocus = t.id; expandedIds[t.id] = true; render(); });
+      item("tag", "タグ", (t.tags || []).map(function (id) { var g = findTag(id); return g ? "#" + g.name : ""; }).filter(Boolean).join(" "), function () { openPopover(anchor, function (q) { fillTagPop(q, t.id); }); });
+      item(t.later ? "coffee" : "flag", "優先度", t.urgent ? "最優先" : t.later ? "時間があるとき" : "ふつう", function () { openPopover(anchor, function (q) { fillPrioPop(q, prioOf(t), function (k) { var x = findTask(t.id); if (x) { setPrio(x, k); save(); render(); if (k !== "normal") motionPop(x.id); } }); }); });
+      item("x", "削除", "", function () { deleteTask(t.id); }, "danger");
+    });
   }
 
   /* ---- ポップオーバー ---- */
@@ -7796,7 +7944,7 @@
       if (!remote || !remote.days) return;
       if (remote.currentDate && remote.currentDate > state.currentDate) {
         // この画面が古い（別の端末で日付が進んでいる）→ 新しいほうに合わせ、問い合わせだけ足す
-        var mine = state; state = ensureShape(remote); inqMergeInto(state, mine);
+        var mine = state; state = ensureShape(remote); mergeStates(state, mine);
         viewDate = state.currentDate; inqSnapReset(); saveLocalOnly(); render();
       } else {
         var before = (state.inquiries || []).length;
@@ -7819,7 +7967,7 @@
       if (!remote || !remote.days || cloudTimer) return;
       if (JSON.stringify(remote) === JSON.stringify(state)) return;
       var mine = state; state = ensureShape(remote);
-      var added = inqMergeInto(state, mine);
+      var mg0 = mergeStates(state, mine), added = mg0.t + mg0.i;
       if (state.currentDate < mine.currentDate) { state = mine; return; }
       viewDate = state.currentDate; inqSnapReset(); saveLocalOnly(); render();
       if (added) scheduleCloudSave();
@@ -7846,11 +7994,13 @@
           if (remote && remote.currentDate && remote.days && localChanged && (!remoteChanged || !base && (localCopy.savedAt || 0) > (remote.savedAt || 0))) {
             // この端末で、前回の同期より後に変更している → 手元を優先して送り直す
             state = localCopy;
-            inqMergeInto(state, remote);
+            mergeStates(state, ensureShape(remote));
             setTimeout(scheduleCloudSave, 0);
           } else if (remote && remote.currentDate && remote.days) {
             state = ensureShape(remote);
             setSyncBase(remote.savedAt || 0);
+            // 手元にしかないもの（同期できていなかった分）も足す
+            if (localCopy && hasData(localCopy)) { var mg = mergeStates(state, localCopy); if (mg.t || mg.i) setTimeout(scheduleCloudSave, 0); }
             // この端末に残っている問い合わせ（同期前に入れた分）も足す
             var moved = inqMergeInto(state, loadFrom(storageKey())) + (storageKey() !== LEGACY_KEY ? inqMergeInto(state, loadFrom(LEGACY_KEY)) : 0);
             if (moved) setTimeout(scheduleCloudSave, 0);
