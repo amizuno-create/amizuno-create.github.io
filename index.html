@@ -2280,6 +2280,46 @@
   .drop-on { outline: 2px dashed var(--blue-500); outline-offset: 4px; border-radius: 6px; }
 
   .iq-today { margin-top: 4px; border: 0; background: none; padding: 0; font: inherit; font-size: 11.5px; color: var(--blue-700); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; align-self: flex-start; }
+
+  /* 日付の自動切り替え */
+  .auto-box { display: grid; gap: 14px; }
+  .auto-sw { justify-self: start; min-height: 38px; padding: 0 14px; }
+  .auto-rows { display: grid; gap: 12px; border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; background: #fff; transition: opacity .15s; }
+  .auto-rows.off { opacity: .5; }
+  .auto-row { display: grid; grid-template-columns: 130px minmax(0, 1fr); align-items: center; gap: 12px; font-size: 13px; }
+  .auto-row.top { align-items: start; }
+  .auto-row > label { color: var(--gray-text); font-size: 12.5px; }
+  .auto-row select { height: 34px; border: 1px solid var(--line); border-radius: 4px; padding: 0 8px; font: inherit; max-width: 100%; }
+  .auto-wk { display: flex; gap: 4px; flex-wrap: wrap; }
+  .auto-w { width: 36px; height: 32px; border: 1px solid var(--line); background: #fff; border-radius: 4px; font: inherit; font-size: 13px; cursor: pointer; color: var(--text); }
+  .auto-w.on { background: #fbeae6; border-color: #e4b8ae; color: #a33; font-weight: 700; }
+  .auto-w.on.sat { background: #e8eff9; border-color: #b6c9e6; color: #2a5ea8; }
+  .auto-chk { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+  .auto-dates .opt-chips { margin: 0 0 6px; }
+  .auto-dates .opt-add input { flex: 0 1 170px; }
+  .auto-status { font-size: 12.5px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .auto-log { font-size: 11.5px; }
+  @media (max-width: 760px) { .auto-row { grid-template-columns: 1fr; gap: 6px; } }
+
+  .auto-sw.on { background: color-mix(in srgb, #2f7a3a 10%, #fff) !important; border-color: #9cc6a2 !important; color: #2f6b2a !important; }
+  .auto-sw.on .sw { background: #2f7a3a !important; }
+
+  /* 問い合わせ入力：誰から・何で・日付 → 内容 → 対応 → 種別・急ぎ・記録 */
+  .iq-top3 { grid-template-columns: minmax(160px, 1fr) auto 180px !important; align-items: end; margin-bottom: 10px; }
+  .iq-top3 .iq-field.via .iq-seg { flex-wrap: wrap; }
+  .iq-card > .iq-field.full { margin-bottom: 10px; }
+  .iq-res { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: end; margin-bottom: 10px; }
+  .iq-note-new { min-height: 38px; resize: vertical; line-height: 1.5; padding-top: 8px !important; }
+  .iq-bottom { grid-template-columns: minmax(0, 1fr) auto auto !important; align-items: end; }
+  .iq-autosave { font-size: 11.5px; margin-right: auto; }
+  @media (max-width: 760px) {
+    .iq-top3 { grid-template-columns: 1fr !important; }
+    .iq-res, .iq-bottom { grid-template-columns: 1fr !important; }
+  }
+
+  .iq-bottom .iq-field.wide, .iq-bottom .iq-field.act { grid-column: auto !important; }
+  .iq-bottom .iq-field.act { justify-self: end; }
+  .iq-top3 .iq-field.via, .iq-top3 .iq-field.who, .iq-top3 .iq-field.date { grid-column: auto !important; }
 </style>
 <script src="https://accounts.google.com/gsi/client" async></script>
 </head>
@@ -2417,7 +2457,7 @@
       「🔁 繰り返し」で、毎日・平日・毎週○曜・毎月○日（月末も可）に自動で出るタスクを登録できます。前回分が未完了のまま残っている場合は重複して出しません。<br>
       「本日終了」（上部・下部どちらのボタンでも可）を押すと、次のページの日付を「翌日」「次の営業日（土日・祝日を飛ばす）」「日付を指定」から選べます。連休や出張で数日空くときに使ってください。<br>
       「本日終了」を押し間違えたら、「取り消し」ボタン（終了後に黄色く押せるようになります）で前日に戻せます（翌日に追加・変更した分は残ります）。<br>
-      <span class="ver">ver 2026-12-02a（問い合わせの日付は記録ごとに今日へ戻す）</span><br>
+      <span class="ver">ver 2026-12-02c（問い合わせ入力の並びを変更・自動保存）</span><br>
       Googleでログインすると、各自のGoogleドライブに保存され、PC・携帯のどの端末でも同じ内容が表示されます（3人それぞれのアカウントで各自のタスクのみ表示）。
     </p>
   </div>
@@ -3279,6 +3319,7 @@
   function undoEndDay() {
     var snap = state.undoEndDay;
     if (!snap) return;
+    if (autoCfg().on) state.autoHold = autoLogicalToday(autoCfg());
     if (!window.confirm(
       "「本日終了」を取り消して " + snap.prevDate + " に戻します。\n"
       + "翌日ページで追加・変更した内容はそのまま残します。\n\nよろしいですか？"
@@ -3567,8 +3608,15 @@
           e.preventDefault();
           if (!t.subs) t.subs = [];
           t.subs.push({ id: subNewId(), text: ai.value.trim(), done: false, createdAt: Date.now() });
+          ai.value = "";
           subFocus = t.id; save(); render();
         }
+      });
+      ai.addEventListener("blur", function () {
+        if (!ai.value.trim()) return;
+        if (!t.subs) t.subs = [];
+        t.subs.push({ id: subNewId(), text: ai.value.trim(), done: false, createdAt: Date.now() });
+        ai.value = ""; save(); setTimeout(render, 0);
       });
       add.appendChild(ai);
       wrap.appendChild(add);
@@ -4907,10 +4955,14 @@
     inqList().forEach(function (x) { if (x.who) c[x.who] = (c[x.who] || 0) + 1; });
     return Object.keys(c).sort(function (a, b) { return c[b] - c[a]; });
   }
+  function inqDraftReset() {
+    inqDraft.via = INQ_VIA[0] || ""; inqDraft.kinds = INQ_KIND.length ? [INQ_KIND[0]] : []; inqDraft.urgent = false;
+    inqDraft.date = ""; inqDraft.done = false; inqDraft.doneTouched = false; inqDraft.text = ""; inqDraft.who = ""; inqDraft.note = "";
+  }
   function inqAdd(text, who, date) {
     text = String(text || "").trim();
     if (!text) return false;
-    var x = { id: newId(), date: date || todayStr(), via: inqDraft.via, who: String(who || "").trim(), kinds: inqDraft.kinds.slice(),
+    var x = { id: newId(), date: date || todayStr(), via: inqDraft.via || "その他", who: String(who || "").trim(), kinds: inqDraft.kinds.length ? inqDraft.kinds.slice() : ["その他"],
       text: text, note: "", urgent: inqDraft.urgent, done: false, createdAt: Date.now() };
     inqList().push(x);
     save();
@@ -5290,18 +5342,34 @@
     var note = document.createElement("textarea"); note.className = "iq-in iq-note2"; note.value = x.note || ""; note.rows = 2; note.placeholder = "対応メモ";
     field("対応メモ", note, "full");
     var act = el("div", "iq-edit-act");
-    var cancel = el("button", "btn sub", "キャンセル"); cancel.type = "button";
-    cancel.addEventListener("click", function () { inqState.editId = ""; renderInquiries(); });
-    var ok = el("button", "btn", "保存"); ok.type = "button";
-    ok.addEventListener("click", function () {
-      if (!t.value.trim()) { t.classList.add("need"); t.focus(); return; }
-      x.text = t.value.trim(); x.via = d.via; x.kinds = d.kinds.slice(); x.who = who.value.trim();
+    act.appendChild(el("span", "muted iq-autosave", "入力した内容は自動で保存されます。外側をクリックすると閉じます。"));
+    // その場で保存（OKを押さなくてよい）
+    var stT = null;
+    function commit() {
+      if (t.value.trim()) x.text = t.value.trim();
+      x.via = d.via; x.kinds = d.kinds.slice(); x.who = who.value.trim();
       x.date = dt.value || x.date; x.urgent = d.urgent; x.note = note.value;
       if (!!x.done !== dv) inqSetDone(x, dv);
-      inqState.editId = ""; save(); renderInquiries();
-      inqToast("保存しました");
-    });
-    act.appendChild(cancel); act.appendChild(ok);
+      save();
+    }
+    function commitSoon() { clearTimeout(stT); stT = setTimeout(commit, 400); }
+    [t, who, dt, note].forEach(function (n) { n.addEventListener("input", commitSoon); n.addEventListener("change", commit); });
+    box.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("button")) setTimeout(commit, 0); });
+    function closeEd() {
+      clearTimeout(stT); commit();
+      document.removeEventListener("pointerdown", outside, true);
+      inqState.editId = ""; renderInquiries();
+    }
+    function outside(e) {
+      if (!box.isConnected) { document.removeEventListener("pointerdown", outside, true); return; }
+      if (box.contains(e.target)) return;
+      if (pop && pop.contains(e.target)) return;
+      closeEd();
+    }
+    setTimeout(function () { document.addEventListener("pointerdown", outside, true); }, 0);
+    var ok = el("button", "btn", "閉じる"); ok.type = "button";
+    ok.addEventListener("click", closeEd);
+    act.appendChild(ok);
     box.appendChild(el("div", "iq-edit-h", "問い合わせを編集"));
     box.appendChild(t); box.appendChild(grid); box.appendChild(act);
     t.addEventListener("keydown", function (e) { if (e.key === "Escape") cancel.click(); });
@@ -5366,14 +5434,11 @@
     var hd = el("div", "iq-card-h");
     hd.appendChild(ico("chat", 16));
     hd.appendChild(el("b", null, "問い合わせを記録"));
-    hd.appendChild(el("span", "iq-hint", "Enterで記録・Shift+Enterで改行"));
+    hd.appendChild(el("span", "iq-hint", "Ctrl＋Enter（または「記録する」）で記録"));
     card.appendChild(hd);
-    var txt = document.createElement("textarea");
-    txt.rows = 2; txt.placeholder = "問い合わせの内容（例：受注入口で選択がついていない）"; txt.className = "iq-text2"; txt.setAttribute("data-iq", "text");
-    txt.addEventListener("input", function () { txt.style.height = "auto"; txt.style.height = Math.min(Math.max(txt.scrollHeight + 2, 58), 180) + "px"; });
-    card.appendChild(txt);
-    var grid = el("div", "iq-fields");
-    function field(label, node, cls) { var f = el("div", "iq-field" + (cls ? " " + cls : "")); f.appendChild(el("label", null, label)); f.appendChild(node); grid.appendChild(f); return f; }
+    // 1段目：誰から・何で・日付／2段目：内容／3段目：対応／4段目：種別・急ぎ・記録する
+    var top = el("div", "iq-fields iq-top3");
+    function fieldIn(grid0, label, node, cls) { var f = el("div", "iq-field" + (cls ? " " + cls : "")); f.appendChild(el("label", null, label)); f.appendChild(node); grid0.appendChild(f); return f; }
     function seg(opts, isOn, onClick) {
       var w = el("div", "iq-seg");
       opts.forEach(function (o) {
@@ -5383,42 +5448,73 @@
       });
       return w;
     }
-    field("何で", seg(INQ_VIA, function (o) { return inqDraft.via === o; }, function (o) { inqDraft.via = o; prefSet("inqVia", o); keepText(); }), "wide");
-    field("種別（複数可）", seg(INQ_KIND, function (o) { return inqDraft.kinds.indexOf(o) >= 0; }, function (o) {
-      var i = inqDraft.kinds.indexOf(o);
-      if (i >= 0) { if (inqDraft.kinds.length > 1) inqDraft.kinds.splice(i, 1); } else inqDraft.kinds.push(o);
-      prefSet("inqKinds", inqDraft.kinds.join(",")); keepText();
-    }), "wide");
     var who = document.createElement("input");
     who.type = "text"; who.placeholder = "名前"; who.className = "iq-in"; who.setAttribute("list", "iqPeople"); who.setAttribute("data-iq", "who");
     var dl = document.createElement("datalist"); dl.id = "iqPeople";
     inqPeople().forEach(function (n) { var o = document.createElement("option"); o.value = n; dl.appendChild(o); });
-    var wf = field("誰から", who); wf.appendChild(dl);
+    var wf = fieldIn(top, "誰から", who, "who"); wf.appendChild(dl);
+    fieldIn(top, "何で", seg(INQ_VIA, function (o) { return inqDraft.via === o; }, function (o) { inqDraft.via = inqDraft.via === o ? "" : o; keepText(); }), "via");
     var date = document.createElement("input");
     date.type = "date"; date.value = inqDraft.date || todayStr(); date.className = "iq-in"; date.setAttribute("data-iq", "date");
     date.addEventListener("change", function () { inqDraft.date = date.value; });
-    var dateF = field("日付", date);
+    var dateF = fieldIn(top, "日付", date, "date");
     if (date.value !== todayStr()) {
       var back = el("button", "iq-today", "今日に戻す"); back.type = "button";
-      back.addEventListener("click", function () { inqDraft.date = ""; renderInquiries(); });
-      date.parentNode.appendChild(back);
+      back.addEventListener("click", function () { inqDraft.date = ""; keepText(); });
+      dateF.appendChild(back);
     }
+    card.appendChild(top);
+
+    var txt = document.createElement("textarea");
+    txt.rows = 2; txt.placeholder = "問い合わせの内容（例：受注入口で選択がついていない）"; txt.className = "iq-text2"; txt.setAttribute("data-iq", "text");
+    txt.addEventListener("input", function () { txt.style.height = "auto"; txt.style.height = Math.min(Math.max(txt.scrollHeight + 2, 58), 180) + "px"; });
+    var tf = el("div", "iq-field full"); tf.appendChild(el("label", null, "内容")); tf.appendChild(txt); card.appendChild(tf);
+
+    var resRow = el("div", "iq-res");
+    var note = document.createElement("textarea");
+    note.rows = 1; note.placeholder = "対応したこと（その場で答えた・すぐ解決した ときなど。あとからでも書けます）"; note.className = "iq-in iq-note-new"; note.setAttribute("data-iq", "note-new");
+    note.addEventListener("input", function () { note.style.height = "auto"; note.style.height = Math.min(Math.max(note.scrollHeight + 2, 38), 140) + "px"; if (note.value.trim() && !inqDraft.doneTouched) { inqDraft.done = true; dn.classList.add("on", "done"); } });
+    var nf = el("div", "iq-field grow"); nf.appendChild(el("label", null, "対応（任意）")); nf.appendChild(note); resRow.appendChild(nf);
+    var dn = el("button", "iq-urg" + (inqDraft.done ? " on done" : "")); dn.type = "button";
+    dn.innerHTML = '<span class="sw"></span><span>対応済みで記録</span>';
+    dn.title = "その場で解決したものは、オンにして記録すると「完了」で入ります";
+    dn.addEventListener("click", function () { inqDraft.done = !inqDraft.done; inqDraft.doneTouched = true; dn.classList.toggle("on", inqDraft.done); dn.classList.toggle("done", inqDraft.done); });
+    var df = el("div", "iq-field"); df.appendChild(el("label", null, "状態")); df.appendChild(dn); resRow.appendChild(df);
+    card.appendChild(resRow);
+
+    var grid = el("div", "iq-fields iq-bottom");
+    fieldIn(grid, "種別（複数可）", seg(INQ_KIND, function (o) { return inqDraft.kinds.indexOf(o) >= 0; }, function (o) {
+      var i = inqDraft.kinds.indexOf(o);
+      if (i >= 0) inqDraft.kinds.splice(i, 1); else inqDraft.kinds.push(o);
+      keepText();
+    }), "wide");
     var urg = el("button", "iq-urg" + (inqDraft.urgent ? " on" : ""));
     urg.type = "button"; urg.title = "なるはやで回答すべきもの";
     urg.innerHTML = '<span class="sw"></span><span>早め（なるはや）</span>';
-    urg.addEventListener("click", function () { inqDraft.urgent = !inqDraft.urgent; urg.classList.toggle("on", inqDraft.urgent); txt.focus(); });
-    field("急ぎ", urg);
+    urg.addEventListener("click", function () { inqDraft.urgent = !inqDraft.urgent; urg.classList.toggle("on", inqDraft.urgent); });
+    fieldIn(grid, "急ぎ", urg);
     var add = el("button", "btn iq-add2", "記録する");
-    var af = field("", add, "act");
-    function keepText() { inqDraft.text = txt.value; inqDraft.who = who.value; renderInquiries(); }
+    add.title = "Ctrl＋Enter でも記録できます";
+    fieldIn(grid, "", add, "act");
+    function keepText() { inqDraft.text = txt.value; inqDraft.who = who.value; inqDraft.note = note.value; renderInquiries(); }
     if (inqDraft.text) { txt.value = inqDraft.text; inqDraft.text = ""; }
     if (inqDraft.who) { who.value = inqDraft.who; inqDraft.who = ""; }
+    if (inqDraft.note) { note.value = inqDraft.note; inqDraft.note = ""; }
     function doAdd() {
-      if (inqAdd(txt.value, who.value, date.value)) { inqDraft.urgent = false; inqDraft.date = ""; renderInquiries(); var t2 = document.querySelector('[data-iq="text"]'); if (t2) t2.focus(); }
-      else { txt.focus(); txt.classList.add("need"); setTimeout(function () { txt.classList.remove("need"); }, 900); }
+      var x = inqAdd(txt.value, who.value, date.value);
+      if (x) {
+        if (note.value.trim()) x.note = note.value.trim();
+        if (inqDraft.done) inqSetDone(x, true);
+        save();
+        inqDraftReset();
+        renderInquiries();
+        inqToast("記録しました" + (x.done ? "（対応済み）" : ""));
+        var w2 = document.querySelector('[data-iq="who"]'); if (w2) w2.focus();
+      } else { txt.focus(); txt.classList.add("need"); setTimeout(function () { txt.classList.remove("need"); }, 900); }
     }
     add.addEventListener("click", doAdd);
-    txt.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); doAdd(); } });
+    [txt, note].forEach(function (n) { n.addEventListener("keydown", function (e) { if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && !e.isComposing) { e.preventDefault(); doAdd(); } }); });
+    who.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); txt.focus(); } });
     card.appendChild(grid);
     form.appendChild(card);
     root.appendChild(form);
@@ -6043,6 +6139,114 @@
       c.appendChild(sv); c.appendChild(st);
     });
   }
+
+  /* ================= 日付の自動切り替え（本日終了を自動で） ================= */
+  function autoCfg() {
+    var a = state.auto || {};
+    return { on: !!a.on, hour: a.hour == null ? 5 : +a.hour, offW: Array.isArray(a.offW) ? a.offW : [0, 6], hol: a.hol !== false, offDates: Array.isArray(a.offDates) ? a.offDates : [] };
+  }
+  function autoIsOff(d, c) {
+    c = c || autoCfg();
+    if (c.offW.indexOf(parseDate(d).getDay()) >= 0) return true;
+    if (c.hol && holidayName(d)) return true;
+    return c.offDates.indexOf(d) >= 0;
+  }
+  // 切り替え時刻を1日の始まりとした「今日」
+  function autoLogicalToday(c) {
+    var n = new Date(Date.now() - (c.hour || 0) * 3600e3);
+    return n.getFullYear() + "-" + pad(n.getMonth() + 1) + "-" + pad(n.getDate());
+  }
+  // 進む先：休日なら直前の出勤日にとどまる
+  function autoTarget(c) {
+    var d = autoLogicalToday(c);
+    for (var i = 0; i < 60 && autoIsOff(d, c); i++) d = addDays(d, -1);
+    return d;
+  }
+  function autoCheck() {
+    var c = autoCfg();
+    if (!c.on || paneTarget || /中…/.test(elSync.textContent || "")) return;
+    if (document.body.classList.contains("view-inq") && document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+    var tg = autoTarget(c);
+    if (state.autoHold && state.autoHold === autoLogicalToday(c)) return; // 取り消した日は自動で進めない
+    if (tg <= state.currentDate) return;
+    var carried = tasksOf(state.currentDate).filter(function (t) { return !t.done; }).length;
+    var from = state.currentDate;
+    doEndDay(tg);
+    inqToast(labelDate(tg).split(" ")[0] + " に切り替えました（未完了 " + carried + "件を持ち越し）");
+    if (typeof state.autoLog !== "object" || !state.autoLog) state.autoLog = [];
+    state.autoLog.push({ at: Date.now(), from: from, to: tg }); if (state.autoLog.length > 20) state.autoLog.shift();
+    save();
+  }
+  setTimeout(autoCheck, 6000);
+  setInterval(autoCheck, 60000);
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") setTimeout(autoCheck, 3000); });
+
+  function fillAutoPane(c) {
+    c.appendChild(el("h4", "set-h", "日付の自動切り替え"));
+    c.appendChild(el("p", "muted", "日付が変わったら「" + (farmMode() ? "畑じまい" : "本日終了") + "」を自動で行い、未完了のタスクを新しい日のページへ移します。休みの日には切り替えず、次の出勤日に切り替えます。"));
+    var a = state.auto || (state.auto = {});
+    var c0 = autoCfg();
+    var sv = function () { save(); draw(); };
+    var box = el("div", "auto-box"); c.appendChild(box);
+    function draw() {
+      box.innerHTML = "";
+      var cfg = autoCfg();
+      var sw = el("button", "iq-urg auto-sw" + (cfg.on ? " on" : "")); sw.type = "button";
+      sw.innerHTML = '<span class="sw"></span><span>' + (cfg.on ? "自動で切り替える（オン）" : "自動で切り替えない（オフ）") + "</span>";
+      sw.addEventListener("click", function () { a.on = !cfg.on; if (a.on) delete state.autoHold; sv(); if (a.on) setTimeout(autoCheck, 500); });
+      box.appendChild(sw);
+      var rows = el("div", "auto-rows" + (cfg.on ? "" : " off")); box.appendChild(rows);
+      // 時刻
+      var r1 = el("div", "auto-row"); r1.appendChild(el("label", null, "切り替える時刻"));
+      var hs = document.createElement("select");
+      for (var h = 0; h <= 12; h++) { var o = document.createElement("option"); o.value = h; o.textContent = h + ":00" + (h === 0 ? "（日付が変わったらすぐ）" : h === 5 ? "（おすすめ：夜遅くまで作業しても前の日のまま）" : ""); hs.appendChild(o); }
+      hs.value = String(cfg.hour);
+      hs.addEventListener("change", function () { a.hour = +hs.value; sv(); });
+      r1.appendChild(hs); rows.appendChild(r1);
+      // 休みの曜日
+      var r2 = el("div", "auto-row"); r2.appendChild(el("label", null, "休みの曜日"));
+      var wk = el("div", "auto-wk");
+      ["日", "月", "火", "水", "木", "金", "土"].forEach(function (nm, i) {
+        var on = cfg.offW.indexOf(i) >= 0;
+        var b = el("button", "auto-w" + (on ? " on" : "") + (i === 0 ? " sun" : i === 6 ? " sat" : ""), nm); b.type = "button";
+        b.title = on ? "休み（押すと出勤日に）" : "出勤日（押すと休みに）";
+        b.addEventListener("click", function () { var l = autoCfg().offW.slice(), k = l.indexOf(i); if (k >= 0) l.splice(k, 1); else l.push(i); a.offW = l.sort(); sv(); });
+        wk.appendChild(b);
+      });
+      r2.appendChild(wk); rows.appendChild(r2);
+      // 祝日
+      var r3 = el("div", "auto-row"); r3.appendChild(el("label", null, "祝日"));
+      var hl = el("label", "auto-chk"); var hc = document.createElement("input"); hc.type = "checkbox"; hc.checked = cfg.hol;
+      hc.addEventListener("change", function () { a.hol = hc.checked; sv(); });
+      hl.appendChild(hc); hl.appendChild(document.createTextNode(" 祝日は休み")); r3.appendChild(hl); rows.appendChild(r3);
+      // 指定日
+      var r4 = el("div", "auto-row top"); r4.appendChild(el("label", null, "休みの日を指定"));
+      var dw = el("div", "auto-dates");
+      var chips = el("div", "opt-chips");
+      cfg.offDates.slice().sort().forEach(function (d) {
+        if (d < addDays(todayStr(), -7)) return;
+        var ch = el("span", "opt-chip"); ch.appendChild(el("span", null, labelDate(d).split(" ")[0]));
+        var x = el("button", "opt-del", "×"); x.title = "外す";
+        x.addEventListener("click", function () { a.offDates = autoCfg().offDates.filter(function (z) { return z !== d; }); sv(); });
+        ch.appendChild(x); chips.appendChild(ch);
+      });
+      if (!chips.childNodes.length) chips.appendChild(el("span", "muted", "なし（年末年始・夏季休暇・有休などを追加できます）"));
+      dw.appendChild(chips);
+      var addr = el("div", "opt-add");
+      var di = document.createElement("input"); di.type = "date"; di.min = todayStr();
+      var db = el("button", "tool-btn", "休みに追加");
+      db.addEventListener("click", function () { if (!di.value) return; var l = autoCfg().offDates.slice(); if (l.indexOf(di.value) < 0) l.push(di.value); a.offDates = l.filter(function (z) { return z >= addDays(todayStr(), -30); }); sv(); });
+      addr.appendChild(di); addr.appendChild(db); dw.appendChild(addr);
+      r4.appendChild(dw); rows.appendChild(r4);
+      // いまの状態
+      var lt = autoLogicalToday(cfg), tg = autoTarget(cfg);
+      var stx = "いまのページ：" + labelDate(state.currentDate).split(" ")[0] + "　／　" + (cfg.on ? (tg > state.currentDate ? "まもなく " + labelDate(tg).split(" ")[0] + " に切り替わります" : (autoIsOff(lt, cfg) ? "今日は休みなので切り替えません" : "切り替え済み")) : "オフのため、「本日終了」で手動で切り替えます");
+      rows.appendChild(el("div", "auto-status", stx));
+      var log = (state.autoLog || []).slice(-3).reverse();
+      if (log.length) rows.appendChild(el("div", "muted auto-log", "最近の自動切り替え：" + log.map(function (z) { return labelDate(z.to).split(" ")[0]; }).join("、")));
+    }
+    draw();
+  }
   var paneTarget = null; // 設定画面の右側に、ほかの設定画面を表示するための入れ物
   function openSettings(secId) {
     closeModal(); closePopover();
@@ -6077,6 +6281,7 @@
       } },
       { id: "theme", icon: "palette", label: "色のテーマ", build: function (c) { c.appendChild(themePanel()); } },
       { id: "tags", icon: "tag", label: "タグ", build: function () { openTagManager(); } },
+      { id: "auto", icon: "calendar", label: "日付の自動切り替え", build: function (c) { fillAutoPane(c); } },
       { id: "recur", icon: "repeat", label: "繰り返しタスク", build: function () { openRecurManager(); } },
       { id: "import", icon: "copy", label: "データの取り込み", build: function () { openDataImport(); } },
       { id: "lw", icon: "link", label: "LINE WORKS連携", build: function (c) { c.appendChild(el("h4", "set-h", "LINE WORKS連携")); c.appendChild(extPanel(function () { render(); })); } },
@@ -7326,6 +7531,13 @@
     if (!pop) return;
     if (pop.contains(e.target)) return;
     if (popAnchor && popAnchor.contains(e.target)) return; // ボタン側のクリックで開閉
+    dismissPopover();
+  }
+  // 外側をクリック・Escで閉じるとき：入力途中の内容があれば保存してから閉じる
+  function dismissPopover() {
+    var f = pop && pop._onDismiss;
+    if (pop) pop._onDismiss = null;
+    if (f) { try { f(); } catch (e) { /* 無視 */ } }
     closePopover();
   }
 
@@ -7352,7 +7564,7 @@
 
   window.addEventListener("resize", closePopover);
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") { closePopover(); closeModal(); }
+    if (e.key === "Escape") { if (pop) dismissPopover(); else closeModal(); }
   });
 
   // ⏳ 状態（返事待ちなど）
@@ -7393,6 +7605,13 @@
       p.appendChild(el("p", "muted", formatDue(t.wait.since) + " から待ち"));
     }
 
+    var start0 = JSON.stringify([selected, who.value, fu.value]);
+    p._onDismiss = function () {
+      var now = JSON.stringify([selected, who.value.trim(), fu.value]);
+      if (now === JSON.stringify([JSON.parse(start0)[0], JSON.parse(start0)[1].trim(), JSON.parse(start0)[2]])) return;
+      if (!t.wait && !who.value.trim() && !fu.value && selected === WAIT_TYPES[0]) return;
+      setWait(taskId, selected, who.value.trim(), fu.value);
+    };
     var acts = el("div", "pop-actions");
     var ok = el("button", "btn", t.wait ? "更新" : "相手待ちにする");
     ok.addEventListener("click", function () {
@@ -7438,6 +7657,7 @@
     inp.type = "text";
     inp.placeholder = "新しいタグ名";
     var add = el("button", "btn", "作成して付ける");
+    p._onDismiss = function () { if (inp.value.trim()) doAdd(); };
     function doAdd() {
       var tag = createTag(inp.value);
       if (!tag) return;
@@ -7766,10 +7986,8 @@
     b.addEventListener("click", function () { setView(b.getAttribute("data-view")); });
   });
   (function () {
-    var v = prefGet("inqVia"); if (v && INQ_VIA.indexOf(v) >= 0) inqDraft.via = v;
     var md = prefGet("inqMode"); if (md === "day" || md === "week" || md === "month") inqState.mode = md;
-    var k = prefGet("inqKinds"); if (k) inqDraft.kinds = k.split(",").filter(function (x) { return INQ_KIND.indexOf(x) >= 0; });
-    if (!inqDraft.kinds.length) inqDraft.kinds = ["justDB"];
+    inqDraftReset();
     if (prefGet("view") === "inq") setTimeout(function () { setView("inq"); }, 0);
   })();
   document.getElementById("fieldBasket").addEventListener("click", openHarvest);
