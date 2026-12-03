@@ -2320,6 +2320,56 @@
   .iq-bottom .iq-field.wide, .iq-bottom .iq-field.act { grid-column: auto !important; }
   .iq-bottom .iq-field.act { justify-self: end; }
   .iq-top3 .iq-field.via, .iq-top3 .iq-field.who, .iq-top3 .iq-field.date { grid-column: auto !important; }
+
+  /* 子タスクの締切・状況 */
+  .sub { flex-wrap: wrap; }
+  .sub-meta { display: inline-flex; gap: 6px; align-items: center; margin-left: 4px; }
+  .sub-due { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; color: var(--gray-text); white-space: nowrap; }
+  .sub-due.today { color: #b26a00; font-weight: 700; }
+  .sub-due.over { color: #b3261e; font-weight: 700; }
+  .sub-wait { font-size: 10.5px; padding: 0 6px; border: 1px solid var(--line); border-radius: 3px; color: var(--blue-700); background: var(--blue-050); white-space: nowrap; }
+  .sub.done .sub-meta { opacity: .6; }
+  .sub .sub-set { opacity: 0; transition: opacity .12s; padding: 0 3px; margin-left: 2px; display: inline-flex; align-items: center; }
+  .sub:hover .sub-set, .subs-edit .sub .sub-set, .sub .sub-set:focus-visible { opacity: .8; }
+  @media (hover: none) { .sub .sub-set { opacity: .6; } }
+  .sub-pop { min-width: 260px; }
+  .sub-pop h4 { max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sub-pop input[type=text] { width: 100%; box-sizing: border-box; height: 32px; border: 1px solid var(--line); border-radius: 4px; padding: 0 8px; font: inherit; }
+
+  /* 問い合わせ入力：コンパクト版（見出しは小さく横に・高さを詰める） */
+  .iq-card { padding: 12px 14px !important; }
+  .iq-card .iq-head, .iq-card > .iq-h { margin-bottom: 6px !important; }
+  .iq-card .iq-field > label { display: none; }
+  .iq-card .iq-field.via > label, .iq-card .iq-bottom .iq-field.wide > label { display: none; }
+  .iq-top3 { grid-template-columns: minmax(160px, 1fr) auto 160px !important; gap: 8px !important; margin: 0 0 8px !important; align-items: end; }
+  .iq-card .iq-in, .iq-card input[type=date] { height: 36px !important; }
+  .iq-card .iq-seg-b { height: 34px !important; padding: 0 12px !important; font-size: 13px !important; }
+  .iq-card > .iq-field.full { margin-bottom: 8px !important; }
+  .iq-card [data-iq="text"] { min-height: 52px !important; height: 52px; padding: 8px 12px !important; }
+  .iq-bottom { display: flex !important; flex-wrap: wrap; gap: 8px !important; align-items: end !important; margin: 0 !important; }
+  .iq-bottom .iq-field.grow { flex: 1 1 260px; }
+  .iq-bottom .iq-note-new { min-height: 36px !important; height: 36px; padding-top: 7px !important; }
+  .iq-bottom .iq-urg { height: 36px !important; min-height: 0 !important; padding: 0 10px !important; font-size: 12.5px !important; }
+  .iq-bottom .iq-add2 { height: 36px !important; padding: 0 22px !important; }
+  /* 記録したばかりの行を光らせる */
+  @keyframes iq-flash { 0% { background: color-mix(in srgb, var(--blue-100) 90%, #fff); } 100% { background: transparent; } }
+  .iq-row.iq-flash { animation: iq-flash 2.2s ease; }
+  @media (max-width: 760px) { .iq-top3 { grid-template-columns: 1fr !important; } }
+
+  /* 絞り込み行を1行に詰める */
+  .iq-filter1 { padding: 8px 20px 6px !important; gap: 6px !important; font-size: 12.5px; }
+  .iq-filter1 .iq-st-all { font-weight: 700; margin-right: 2px; }
+  .iq-filter1 .iq-st { padding: 2px 9px; font-size: 12px; font-family: inherit; }
+  .iq-filter1 button.iq-st { cursor: pointer; }
+  .iq-filter1 button.iq-st:hover { border-color: var(--blue-500); }
+  .iq-filter1 button.iq-st.on { border-color: var(--blue-700); background: var(--blue-050); box-shadow: inset 0 0 0 1px var(--blue-700); }
+  .iq-filter1 .iq-st b { font-size: 13.5px; }
+  .iq-fsep { width: 1px; height: 18px; background: var(--line); margin: 0 4px; }
+  .iq-filter1 .fchip { padding: 2px 10px; font-size: 12px; }
+  .iq-filter1 .iq-search { margin-left: auto; height: 30px; }
+  .iq-card .iq-top3 { align-items: center !important; }
+  .iq-card .iq-bottom { align-items: center !important; }
+  @media (max-width: 760px) { .iq-filter1 { padding: 8px 12px 6px !important; } .iq-filter1 .iq-search { margin-left: 0; flex: 1 1 100%; } }
 </style>
 <script src="https://accounts.google.com/gsi/client" async></script>
 </head>
@@ -2457,7 +2507,7 @@
       「🔁 繰り返し」で、毎日・平日・毎週○曜・毎月○日（月末も可）に自動で出るタスクを登録できます。前回分が未完了のまま残っている場合は重複して出しません。<br>
       「本日終了」（上部・下部どちらのボタンでも可）を押すと、次のページの日付を「翌日」「次の営業日（土日・祝日を飛ばす）」「日付を指定」から選べます。連休や出張で数日空くときに使ってください。<br>
       「本日終了」を押し間違えたら、「取り消し」ボタン（終了後に黄色く押せるようになります）で前日に戻せます（翌日に追加・変更した分は残ります）。<br>
-      <span class="ver">ver 2026-12-02c（問い合わせ入力の並びを変更・自動保存）</span><br>
+      <span class="ver">ver 2026-12-03c（問い合わせは未対応で記録が初期値）</span><br>
       Googleでログインすると、各自のGoogleドライブに保存され、PC・携帯のどの端末でも同じ内容が表示されます（3人それぞれのアカウントで各自のタスクのみ表示）。
     </p>
   </div>
@@ -3565,6 +3615,45 @@
   }
   var subFocus = null;
   function subNewId() { return "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
+
+  // 子タスクの締切・状況（入れたそばから保存。OK不要）
+  function fillSubPop(p, t, x) {
+    p.innerHTML = "";
+    p.classList.add("sub-pop");
+    p.appendChild(el("h4", null, x.text));
+    p.appendChild(el("label", "row-label", "締切"));
+    var di = document.createElement("input"); di.type = "date"; di.value = x.deadline || ""; di.className = "due-pop-in";
+    di.addEventListener("change", function () { if (di.value) x.deadline = di.value; else delete x.deadline; save(); render(); });
+    p.appendChild(di);
+    var qs = el("div", "due-pop-q");
+    [["0", "今日"], ["1", "明日"], ["fri", "今週中"], ["", "なし"]].forEach(function (q) {
+      var b = el("button", "tool-btn", q[1]); b.type = "button";
+      b.addEventListener("click", function () { if (q[0] === "") delete x.deadline; else x.deadline = quickDue(q[0]); save(); render(); fillSubPop(p, t, x); });
+      qs.appendChild(b);
+    });
+    p.appendChild(qs);
+    p.appendChild(el("label", "row-label", "状況"));
+    var row = el("div", "choice-row");
+    ["進行中"].concat(WAIT_TYPES).forEach(function (ty) {
+      var on = ty === "進行中" ? !x.wait : (x.wait && x.wait.type === ty);
+      var b = el("button", "choice" + (on ? " on" : ""), ty); b.type = "button";
+      b.addEventListener("click", function () {
+        if (ty === "進行中") delete x.wait; else x.wait = { type: ty, who: (x.wait && x.wait.who) || "", since: (x.wait && x.wait.since) || state.currentDate };
+        save(); render(); fillSubPop(p, t, x);
+      });
+      row.appendChild(b);
+    });
+    p.appendChild(row);
+    if (x.wait) {
+      p.appendChild(el("label", "row-label", "相手（任意）"));
+      var wi = document.createElement("input"); wi.type = "text"; wi.value = x.wait.who || ""; wi.placeholder = "例：津村さん";
+      var tm = null;
+      wi.addEventListener("input", function () { x.wait.who = wi.value.trim(); clearTimeout(tm); tm = setTimeout(function () { save(); render(); }, 500); });
+      p._onDismiss = function () { x.wait.who = wi.value.trim(); save(); render(); };
+      p.appendChild(wi);
+    }
+    p.appendChild(el("p", "muted", "変更はすぐ保存されます。"));
+  }
   function buildSubList(t, editable, editMode) {
     var wrap = el("div", "subs" + (editMode ? " subs-edit" : ""));
     var list = t.subs || [];
@@ -3596,6 +3685,25 @@
         row.appendChild(del);
       } else {
         row.appendChild(el("span", "sub-t", x.text));
+      }
+      // 子タスクごとの締切・状況
+      if (x.deadline || x.wait) {
+        var meta = el("span", "sub-meta");
+        if (x.deadline) {
+          var over = !x.done && x.deadline < state.currentDate, today0 = !x.done && x.deadline === state.currentDate;
+          var dm = el("span", "sub-due" + (over ? " over" : today0 ? " today" : ""));
+          dm.innerHTML = icoHTML("calendar", 11); dm.appendChild(document.createTextNode(today0 ? "今日まで" : formatDue(x.deadline).replace(/\(.\)/, "") + (over ? "（超過）" : "")));
+          meta.appendChild(dm);
+        }
+        if (x.wait && !x.done) meta.appendChild(el("span", "sub-wait", x.wait.type + (x.wait.who ? "：" + x.wait.who : "")));
+        row.appendChild(meta);
+      }
+      if (editable) {
+        var sb = el("button", "sub-x sub-set"); sb.type = "button";
+        sb.innerHTML = icoHTML("calendar", 13);
+        sb.title = "この子タスクの締切・状況（相手待ちなど）";
+        sb.addEventListener("click", function (e) { e.stopPropagation(); openPopover(sb, function (p) { fillSubPop(p, t, x); }); });
+        row.appendChild(sb);
       }
       wrap.appendChild(row);
     });
@@ -5390,7 +5498,10 @@
       if (inqState.kind && x.kinds.indexOf(inqState.kind) < 0) return false;
       if (inqState.q) { var k = inqState.q.toLowerCase(); if ((x.text + " " + x.note + " " + x.who + " " + x.via).toLowerCase().indexOf(k) < 0) return false; }
       return true;
-    }).sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : (a.createdAt || 0) - (b.createdAt || 0); });
+    });
+    // 新しいものが上：日付の新しい順、同じ日は後から記録したものが上
+    var ord = {}; all.forEach(function (x, i) { ord[x.id] = i; });
+    items.sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : ((b.createdAt || 0) - (a.createdAt || 0)) || (ord[b.id] - ord[a.id]); });
     var doneN = inRange.filter(function (x) { return x.done; }).length;
 
     // 上の段：期間・進み具合・書き出し
@@ -5449,7 +5560,7 @@
       return w;
     }
     var who = document.createElement("input");
-    who.type = "text"; who.placeholder = "名前"; who.className = "iq-in"; who.setAttribute("list", "iqPeople"); who.setAttribute("data-iq", "who");
+    who.type = "text"; who.placeholder = "誰から（名前）"; who.className = "iq-in"; who.setAttribute("list", "iqPeople"); who.setAttribute("data-iq", "who");
     var dl = document.createElement("datalist"); dl.id = "iqPeople";
     inqPeople().forEach(function (n) { var o = document.createElement("option"); o.value = n; dl.appendChild(o); });
     var wf = fieldIn(top, "誰から", who, "who"); wf.appendChild(dl);
@@ -5466,23 +5577,24 @@
     card.appendChild(top);
 
     var txt = document.createElement("textarea");
-    txt.rows = 2; txt.placeholder = "問い合わせの内容（例：受注入口で選択がついていない）"; txt.className = "iq-text2"; txt.setAttribute("data-iq", "text");
+    txt.rows = 2; txt.placeholder = "内容（例：受注入口で選択がついていない）"; txt.className = "iq-text2"; txt.setAttribute("data-iq", "text");
     txt.addEventListener("input", function () { txt.style.height = "auto"; txt.style.height = Math.min(Math.max(txt.scrollHeight + 2, 58), 180) + "px"; });
     var tf = el("div", "iq-field full"); tf.appendChild(el("label", null, "内容")); tf.appendChild(txt); card.appendChild(tf);
 
     var resRow = el("div", "iq-res");
     var note = document.createElement("textarea");
     note.rows = 1; note.placeholder = "対応したこと（その場で答えた・すぐ解決した ときなど。あとからでも書けます）"; note.className = "iq-in iq-note-new"; note.setAttribute("data-iq", "note-new");
-    note.addEventListener("input", function () { note.style.height = "auto"; note.style.height = Math.min(Math.max(note.scrollHeight + 2, 38), 140) + "px"; if (note.value.trim() && !inqDraft.doneTouched) { inqDraft.done = true; dn.classList.add("on", "done"); } });
+    note.addEventListener("input", function () { note.style.height = "auto"; note.style.height = Math.min(Math.max(note.scrollHeight + 2, 38), 140) + "px"; });
     var nf = el("div", "iq-field grow"); nf.appendChild(el("label", null, "対応（任意）")); nf.appendChild(note); resRow.appendChild(nf);
+    note.placeholder = "対応（任意）：その場で答えた・解決したことなど";
     var dn = el("button", "iq-urg" + (inqDraft.done ? " on done" : "")); dn.type = "button";
-    dn.innerHTML = '<span class="sw"></span><span>対応済みで記録</span>';
-    dn.title = "その場で解決したものは、オンにして記録すると「完了」で入ります";
-    dn.addEventListener("click", function () { inqDraft.done = !inqDraft.done; inqDraft.doneTouched = true; dn.classList.toggle("on", inqDraft.done); dn.classList.toggle("done", inqDraft.done); });
+    function dnLabel() { dn.innerHTML = '<span class="sw"></span><span>' + (inqDraft.done ? "対応済みで記録" : "未対応で記録") + "</span>"; }
+    dnLabel();
+    dn.title = "ふだんは「未対応」で記録します。その場で解決したものだけ、押して「対応済み」にしてください";
+    dn.addEventListener("click", function () { inqDraft.done = !inqDraft.done; inqDraft.doneTouched = true; dn.classList.toggle("on", inqDraft.done); dn.classList.toggle("done", inqDraft.done); dnLabel(); });
     var df = el("div", "iq-field"); df.appendChild(el("label", null, "状態")); df.appendChild(dn); resRow.appendChild(df);
-    card.appendChild(resRow);
 
-    var grid = el("div", "iq-fields iq-bottom");
+    var grid = resRow; grid.classList.add("iq-bottom");
     fieldIn(grid, "種別（複数可）", seg(INQ_KIND, function (o) { return inqDraft.kinds.indexOf(o) >= 0; }, function (o) {
       var i = inqDraft.kinds.indexOf(o);
       if (i >= 0) inqDraft.kinds.splice(i, 1); else inqDraft.kinds.push(o);
@@ -5507,11 +5619,14 @@
         if (inqDraft.done) inqSetDone(x, true);
         save();
         inqDraftReset();
+        inqState.flashId = x.id;
+        if (x.date < inqRange().from || x.date > inqRange().to) inqState.anchor = x.date;
         renderInquiries();
         inqToast("記録しました" + (x.done ? "（対応済み）" : ""));
         var w2 = document.querySelector('[data-iq="who"]'); if (w2) w2.focus();
       } else { txt.focus(); txt.classList.add("need"); setTimeout(function () { txt.classList.remove("need"); }, 900); }
     }
+    card.appendChild(resRow);
     add.addEventListener("click", doAdd);
     [txt, note].forEach(function (n) { n.addEventListener("keydown", function (e) { if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && !e.isComposing) { e.preventDefault(); doAdd(); } }); });
     who.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); txt.focus(); } });
@@ -5520,10 +5635,21 @@
     root.appendChild(form);
 
     // 絞り込み
-    var fl = el("div", "iq-filter");
-    var oo = el("button", "fchip" + (inqState.onlyOpen ? " on" : ""), "未対応だけ");
-    oo.addEventListener("click", function () { inqState.onlyOpen = !inqState.onlyOpen; renderInquiries(); });
-    fl.appendChild(oo);
+    var fl = el("div", "iq-filter iq-filter1");
+    // 件数（未対応を押すと未対応だけ表示）＋種別の絞り込み＋検索を1行に
+    if (inRange.length) {
+      var st0 = { open: 0, task: 0, done: 0 };
+      inRange.forEach(function (x) { st0[inqStatus(x).k]++; });
+      fl.appendChild(el("span", "iq-st-all", "全 " + inRange.length + "件"));
+      [["open", "未対応"], ["task", "タスクで対応中"], ["done", "完了"]].forEach(function (z) {
+        var isBtn = z[0] === "open";
+        var c = el(isBtn ? "button" : "span", "iq-st s-" + z[0] + (isBtn && inqState.onlyOpen ? " on" : ""));
+        c.appendChild(el("b", null, String(st0[z[0]]))); c.appendChild(document.createTextNode(z[1]));
+        if (isBtn) { c.type = "button"; c.title = inqState.onlyOpen ? "押すとすべて表示" : "押すと未対応だけ表示"; c.addEventListener("click", function () { inqState.onlyOpen = !inqState.onlyOpen; renderInquiries(); }); }
+        fl.appendChild(c);
+      });
+      fl.appendChild(el("span", "iq-fsep"));
+    }
     INQ_KIND.forEach(function (k) {
       var n = inRange.filter(function (x) { return x.kinds.indexOf(k) >= 0; }).length;
       if (!n && inqState.kind !== k) return;
@@ -5552,9 +5678,8 @@
     }
 
     // 一覧
-    if (inRange.length) {
+    if (false) {
       var st = { open: 0, task: 0, done: 0 };
-      inRange.forEach(function (x) { st[inqStatus(x).k]++; });
       var sb = el("div", "iq-statbar");
       sb.appendChild(el("span", "iq-st-all", "全 " + inRange.length + "件"));
       [["open", "未対応"], ["task", "タスクで対応中"], ["done", "完了"]].forEach(function (z) {
@@ -5589,7 +5714,8 @@
         list.appendChild(dh);
       }
       if (inqState.editId === x.id) { list.appendChild(inqEditor(x)); return; }
-      var row = el("div", "iq-row" + (x.done ? " done" : "") + (x.urgent && !x.done ? " urgent" : ""));
+      var row = el("div", "iq-row" + (x.done ? " done" : "") + (x.urgent && !x.done ? " urgent" : "") + (inqState.flashId === x.id ? " iq-flash" : ""));
+      if (inqState.flashId === x.id) { inqState.flashId = ""; setTimeout(function () { var r0 = row.getBoundingClientRect(); if (r0.top < 0 || r0.bottom > window.innerHeight) row.scrollIntoView({ block: "center", behavior: reduceMotion() ? "auto" : "smooth" }); }, 30); }
       var seedSt = x.done ? "harvest" : (x.taskId && findTaskAnywhere(x.taskId)) ? "sprout" : "seed";
       var cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!x.done; cb.className = "cb";
       cb.addEventListener("change", function () {
@@ -6332,6 +6458,7 @@
       if (t.done) return;
       if (t.deadline) push(idx.due, t.deadline, t);
       if (t.wait && t.wait.followUp) push(idx.follow, t.wait.followUp, t);
+      (t.subs || []).forEach(function (x) { if (!x.done && x.deadline) push(idx.due, x.deadline, { id: x.id, text: t.text.split("\n")[0] + " ＞ " + x.text, urgent: false }); });
     });
     Object.keys(state.days || {}).forEach(function (d) {
       (state.days[d] || []).forEach(function (t) { if (t.done) push(idx.done, d, t); });
