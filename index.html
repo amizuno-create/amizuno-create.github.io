@@ -2370,6 +2370,9 @@
   .iq-card .iq-top3 { align-items: center !important; }
   .iq-card .iq-bottom { align-items: center !important; }
   @media (max-width: 760px) { .iq-filter1 { padding: 8px 12px 6px !important; } .iq-filter1 .iq-search { margin-left: 0; flex: 1 1 100%; } }
+
+  .exp-main { margin: 4px 0 8px; }
+  .exp-main .btn { flex: 1 1 auto; }
 </style>
 <script src="https://accounts.google.com/gsi/client" async></script>
 </head>
@@ -2507,7 +2510,7 @@
       「🔁 繰り返し」で、毎日・平日・毎週○曜・毎月○日（月末も可）に自動で出るタスクを登録できます。前回分が未完了のまま残っている場合は重複して出しません。<br>
       「本日終了」（上部・下部どちらのボタンでも可）を押すと、次のページの日付を「翌日」「次の営業日（土日・祝日を飛ばす）」「日付を指定」から選べます。連休や出張で数日空くときに使ってください。<br>
       「本日終了」を押し間違えたら、「取り消し」ボタン（終了後に黄色く押せるようになります）で前日に戻せます（翌日に追加・変更した分は残ります）。<br>
-      <span class="ver">ver 2026-12-03c（問い合わせは未対応で記録が初期値）</span><br>
+      <span class="ver">ver 2026-12-04a（問い合わせをすべてGoogleスプレッドシート・Excel・CSVに出力）</span><br>
       Googleでログインすると、各自のGoogleドライブに保存され、PC・携帯のどの端末でも同じ内容が表示されます（3人それぞれのアカウントで各自のタスクのみ表示）。
     </p>
   </div>
@@ -5132,10 +5135,11 @@
   // ---- 書き出し ----
   function inqRows(items) {
     return items.map(function (x) {
-      return [x.date, x.via, x.who, x.kinds.join("・"), x.text, x.note || "", x.urgent ? "早め" : "", x.done ? "完了" : "未対応", x.doneAt || ""];
+      var stt = inqStatus(x), tk = x.taskId ? findTaskAnywhere(x.taskId) : null;
+      return [x.date, x.via, x.who, (x.kinds || []).join("・"), x.text, x.note || "", x.urgent ? "早め" : "", stt.label, x.doneAt || "", tk ? tk.t.text.split("\n")[0] : "", x.createdAt ? new Date(x.createdAt).toLocaleString("ja-JP", { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }) : ""];
     });
   }
-  var INQ_HEAD = ["日付", "何で", "誰", "種別", "内容", "対応メモ", "早め", "状態", "完了日"];
+  var INQ_HEAD = ["日付", "何で", "誰", "種別", "内容", "対応メモ", "早め", "状態", "完了日", "関連タスク", "記録日時"];
   function inqDownloadCSV(items, label) {
     var lines = [INQ_HEAD].concat(inqRows(items)).map(function (r) {
       return r.map(function (v) { v = String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(",");
@@ -5278,14 +5282,15 @@
     });
   }
   // 書き出し：一覧・月ごと・まとめのシートを持つExcelファイル
-  function inqExportXLSX(items, label) {
+  function inqExportXLSX(items, label) { return inqBuildWorkbook(items, label).then(function (o) { o.X.writeFile(o.wb, "問い合わせ_" + label + ".xlsx"); }); }
+  function inqBuildWorkbook(items, label) {
     return loadXLSX().then(function (X) {
       var wb = X.utils.book_new();
       var sorted = items.slice().sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : (a.createdAt || 0) - (b.createdAt || 0); });
       function sheetOf(list) {
         var ws = X.utils.aoa_to_sheet([INQ_HEAD].concat(inqRows(list)));
-        ws["!cols"] = [{ wch: 11 }, { wch: 10 }, { wch: 10 }, { wch: 14 }, { wch: 60 }, { wch: 40 }, { wch: 6 }, { wch: 7 }, { wch: 11 }];
-        ws["!autofilter"] = { ref: "A1:I" + (list.length + 1) };
+        ws["!cols"] = [{ wch: 11 }, { wch: 10 }, { wch: 10 }, { wch: 14 }, { wch: 60 }, { wch: 40 }, { wch: 6 }, { wch: 13 }, { wch: 11 }, { wch: 30 }, { wch: 17 }];
+        ws["!autofilter"] = { ref: "A1:K" + (list.length + 1) };
         return ws;
       }
       // まとめ
@@ -5309,13 +5314,57 @@
       X.utils.book_append_sheet(wb, ws0, "まとめ");
       X.utils.book_append_sheet(wb, sheetOf(sorted), "一覧");
       Object.keys(months).sort().reverse().forEach(function (m) { X.utils.book_append_sheet(wb, sheetOf(months[m]), m); });
-      X.writeFile(wb, "問い合わせ_" + label + ".xlsx");
+      return { X: X, wb: wb };
+    });
+  }
+  /* ---- Googleスプレッドシートとして自分のドライブに出力 ---- */
+  var SHEETS_SCOPE = "https://www.googleapis.com/auth/drive.file";
+  function hasScope(sc) { return !!(auth.scopes && auth.scopes.indexOf(sc) >= 0); }
+  // ボタンを押したその場で呼ぶこと（ポップアップのため）
+  function ensureSheetsScope() {
+    if (!auth.account) return Promise.reject(new Error("Googleスプレッドシートに出すには、右上の「Googleでログイン」でログインしてください。"));
+    if (hasScope(SHEETS_SCOPE) && tokenValid()) return Promise.resolve();
+    return new Promise(function (resolve, reject) {
+      if (!ensureTokenClient()) { reject(new Error("Googleの部品を読み込み中です。少し待ってからもう一度押してください。")); return; }
+      tokenClient.callback = function (resp) {
+        if (resp && resp.access_token) {
+          auth.token = resp.access_token;
+          auth.expiry = Date.now() + ((resp.expires_in || 3600) * 1000) - 60000;
+          auth.scopes = resp.scope || "";
+          saveSession();
+          if (!hasScope(SHEETS_SCOPE)) { reject(new Error("ドライブへの書き込みが許可されませんでした。もう一度押して、許可にチェックを入れてください。")); return; }
+          resolve();
+        } else reject(new Error("許可がキャンセルされました。"));
+      };
+      try {
+        tokenClient.requestAccessToken({ prompt: "", scope: DRIVE_SCOPE + " " + SHEETS_SCOPE, include_granted_scopes: true, hint: auth.account.email || undefined });
+      } catch (e) { reject(e); }
+    });
+  }
+  function inqExportSheets(items, label) {
+    var ready = ensureSheetsScope();
+    return ready.then(function () { return inqBuildWorkbook(items, label); }).then(function (o) {
+      var bin = o.X.write(o.wb, { bookType: "xlsx", type: "array" });
+      var boundary = "b" + Date.now().toString(36);
+      var meta = { name: "問い合わせ_" + label + "（" + todayStr().replace(/-/g, "/") + " 出力）", mimeType: "application/vnd.google-apps.spreadsheet" };
+      var body = new Blob([
+        "--" + boundary + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" + JSON.stringify(meta) + "\r\n",
+        "--" + boundary + "\r\nContent-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet\r\n\r\n",
+        new Uint8Array(bin),
+        "\r\n--" + boundary + "--"
+      ]);
+      return fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink", {
+        method: "POST", headers: { Authorization: "Bearer " + auth.token, "Content-Type": "multipart/related; boundary=" + boundary }, body: body
+      }).then(function (res) {
+        if (!res.ok) return res.text().then(function (t) { throw new Error("スプレッドシートを作れませんでした（" + res.status + "）。もう一度お試しください。"); });
+        return res.json();
+      });
     });
   }
   function openInqExport(r, label) {
     openModal("書き出し", function (c) {
-      c.appendChild(el("div", "muted", "Excel・Googleスプレッドシートで開けます。Googleスプレッドシートで使う場合は、保存したファイルをGoogleドライブにアップロードして開いてください。"));
-      var scope = "range";
+      c.appendChild(el("div", "muted", "「Googleスプレッドシートに出力」を押すと、自分のGoogleドライブにスプレッドシートを作ります（まとめ・一覧・月ごとのシート）。ファイルとして保存したいときは Excel か CSV を選んでください。"));
+      var scope = "all";
       var sc = el("div", "iq-chips"); sc.style.margin = "12px 0";
       sc.appendChild(el("span", "iq-lbl", "範囲"));
       [["range", "表示中の期間（" + inqRangeLabel(r) + "）"], ["all", "全期間（" + inqList().length + "件）"]].forEach(function (o) {
@@ -5341,7 +5390,23 @@
       var bt = el("button", "btn sub", "表をコピー");
       bt.style.flex = "0 0 auto"; bt.title = "スプレッドシートにそのまま貼り付けられる形";
       bt.addEventListener("click", function () { inqCopyTSV(pick().items, bt); });
+      var bg = el("button", "btn", "Googleスプレッドシートに出力");
+      bg.title = "自分のGoogleドライブに新しいスプレッドシートを作ります（初回だけ書き込みの許可を求められます）";
+      bg.addEventListener("click", function () {
+        var p0 = pick(); st.textContent = "スプレッドシートを作成中…";
+        bg.disabled = true;
+        inqExportSheets(p0.items, p0.label).then(function (f) {
+          bg.disabled = false;
+          st.innerHTML = "";
+          st.appendChild(document.createTextNode("作成しました（" + p0.items.length + "件）。 "));
+          var a = document.createElement("a"); a.href = f.webViewLink || ("https://docs.google.com/spreadsheets/d/" + f.id); a.target = "_blank"; a.rel = "noopener"; a.textContent = "スプレッドシートを開く";
+          st.appendChild(a);
+          try { window.open(a.href, "_blank", "noopener"); } catch (e) { /* ポップアップ不可なら上のリンクから */ }
+        }, function (e) { bg.disabled = false; st.textContent = e.message; });
+      });
+      var row1 = el("div", "pop-actions exp-main"); row1.appendChild(bg); c.appendChild(row1);
       act.appendChild(bt); act.appendChild(bc); act.appendChild(bx);
+      bx.className = "btn sub"; bx.style.flex = "0 0 auto";
       c.appendChild(act); c.appendChild(st);
     });
   }
@@ -6013,6 +6078,13 @@
       s1.appendChild(ta); s1.appendChild(b3);
       c.appendChild(s1);
 
+      var s0 = el("div", "imp-sec");
+      s0.appendChild(el("h4", null, "問い合わせをすべて出力"));
+      s0.appendChild(el("p", "muted", "これまでの問い合わせ（" + inqList().length + "件）を、Googleスプレッドシート・Excel・CSVに出力します。"));
+      var b0 = el("button", "tool-btn", "出力の画面を開く");
+      b0.addEventListener("click", function () { closeModal(); setView("inq"); setTimeout(function () { openInqExport(inqRange(), inqRangeLabel(inqRange())); }, 50); });
+      s0.appendChild(b0);
+      c.appendChild(s0);
       var s2 = el("div", "imp-sec");
       s2.appendChild(el("h4", null, "② 問い合わせ"));
       s2.appendChild(el("p", "muted", "問い合わせの一覧は「問い合わせ」タブの「取り込み」から入れられます（週ごとのシートが分かれたExcelもまとめて入ります）。"));
@@ -8217,7 +8289,7 @@
   // ログイン状態をこの端末に覚えておく（再読み込みのたびにログインし直さなくてよいように）
   var SESSION_KEY = "dailyTaskList.session";
   function saveSession() {
-    try { localStorage.setItem(SESSION_KEY, JSON.stringify({ account: auth.account, token: auth.token, expiry: auth.expiry })); } catch (e) { /* 無視 */ }
+    try { localStorage.setItem(SESSION_KEY, JSON.stringify({ account: auth.account, token: auth.token, expiry: auth.expiry, scopes: auth.scopes || "" })); } catch (e) { /* 無視 */ }
   }
   function loadSession() { try { return JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); } catch (e) { return null; } }
   function clearSession() { try { localStorage.removeItem(SESSION_KEY); } catch (e) { /* 無視 */ } }
@@ -8258,6 +8330,7 @@
         if (resp && resp.access_token) {
           auth.token = resp.access_token;
           auth.expiry = Date.now() + ((resp.expires_in || 3600) * 1000) - 60000;
+          if (resp.scope) auth.scopes = resp.scope;
           if (auth.account) saveSession();
           resolve(resp);
         } else {
@@ -8505,7 +8578,7 @@
     var ses = loadSession();
     if (ses && ses.account && ses.account.sub) {
       auth.account = ses.account;
-      auth.token = ses.token || null; auth.expiry = ses.expiry || 0;
+      auth.token = ses.token || null; auth.expiry = ses.expiry || 0; auth.scopes = ses.scopes || "";
       // 手元の控えをすぐ表示（ログイン画面は出さない）
       var mine = loadFrom(storageKey());
       if (hasData(mine)) { state = mine; viewDate = state.currentDate; inqSnapReset(); render(); }
