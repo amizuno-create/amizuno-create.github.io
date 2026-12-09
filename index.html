@@ -2402,6 +2402,15 @@
   .how-box summary { cursor: pointer; font-weight: 700; padding: 2px 0; }
   .how-box ol { margin: 8px 0 6px; padding-left: 1.4em; display: grid; gap: 4px; line-height: 1.6; }
   .how-box p { margin: 4px 0 2px; }
+
+  .reset-what, .reset-range { display: grid; gap: 6px; }
+  .reset-range input[type=date] { height: 30px; border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; font: inherit; }
+  .reset-pv { font-weight: 700; color: #b3261e; }
+  .reset-conf { display: flex; gap: 8px; align-items: center; }
+  .reset-conf .team-in { margin: 0; max-width: 180px; }
+  .reset-go { background: #b3261e !important; border-color: #b3261e !important; color: #fff !important; }
+  .reset-go:disabled { opacity: .4; cursor: not-allowed; }
+  .reset-conf .reset-go { flex: 0 0 auto; padding: 0 24px; }
 </style>
 <script src="https://accounts.google.com/gsi/client" async></script>
 </head>
@@ -2541,7 +2550,7 @@
       「本日終了」を押し間違えたら、「取り消し」ボタン（終了後に黄色く押せるようになります）で前日に戻せます（翌日に追加・変更した分は残ります）。<br>
       「⚙ 設定 → 日付の自動切り替え」をオンにすると、決めた時刻（初めは5:00）を過ぎたら自動で「本日終了」し、未完了を新しい日に持ち越します。休みの曜日・祝日・指定した休みの日は切り替えず、次の出勤日に切り替えます。<br>
       「⚙ 設定 → メールからタスク」で、件名に決めた言葉（例：NG報告）が入ったGmailを自動でタスクにできます。設定は一人ひとりのアカウントごとです。①自分のGoogleアカウントでログイン → ②「今すぐ確認」を押す → ③Googleの画面で「Gmailの読み取り」を許可、の3手順で使えます。アプリを開いたとき・開いている間は10分ごとに確認します。<br>
-      <span class="ver">ver 2026-12-09e（月のまとめは必要なときだけ・はじめにの説明）</span><br>
+      <span class="ver">ver 2026-12-09f（データの削除・リセット）</span><br>
       Googleでログインすると、各自のGoogleドライブに保存され、PC・携帯のどの端末でも同じ内容が表示されます（3人それぞれのアカウントで各自のタスクのみ表示）。
     </p>
   </div>
@@ -2773,6 +2782,10 @@
   function mergeStates(base, other) {
     if (!other || !other.days) return { t: 0, i: 0 };
     var have = {}, n = { t: 0, i: 0 };
+    // 消したタスクの記録（ほかの端末の古い写しから戻ってこないように）
+    var tdel = Object.assign({}, other.taskDel || {}, base.taskDel || {});
+    base.taskDel = tdel;
+    Object.keys(tdel).forEach(function (id) { have[id] = 1; });
     Object.keys(base.days).forEach(function (d) { (base.days[d] || []).forEach(function (t) { have[t.id] = 1; }); });
     Object.keys(other.days).forEach(function (d) {
       (other.days[d] || []).forEach(function (t) {
@@ -2794,11 +2807,11 @@
   function localCopies() {
     var out = [];
     Object.keys(localStorage).forEach(function (k) {
-      if (!(k === LEGACY_KEY || k.indexOf(LEGACY_KEY + "::") === 0 || k.indexOf(SNAP_PREFIX) === 0)) return;
+      if (!(k === LEGACY_KEY || k.indexOf(LEGACY_KEY + "::") === 0 || k.indexOf(SNAP_PREFIX) === 0 || k.indexOf(RESET_PREFIX) === 0)) return;
       try {
         var o = JSON.parse(localStorage.getItem(k)); if (!o || !o.days) return;
         var tasks = 0; Object.keys(o.days).forEach(function (d) { tasks += (o.days[d] || []).length; });
-        var label = k.indexOf(SNAP_PREFIX) === 0 ? "自動の控え " + k.split("::").pop() : (k === LEGACY_KEY ? "ログインなしで使ったデータ" : (auth.account && k === LEGACY_KEY + "::" + auth.account.sub ? "このアカウントの手元の控え" : "別のアカウントの控え"));
+        var label = k.indexOf(RESET_PREFIX) === 0 ? "リセット前の控え " + new Date(+k.split("::").pop()).toLocaleString("ja-JP", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : k.indexOf(SNAP_PREFIX) === 0 ? "自動の控え " + k.split("::").pop() : (k === LEGACY_KEY ? "ログインなしで使ったデータ" : (auth.account && k === LEGACY_KEY + "::" + auth.account.sub ? "このアカウントの手元の控え" : "別のアカウントの控え"));
         out.push({ key: k, label: label, tasks: tasks, inq: (o.inquiries || []).length, at: o.updatedAt || o.savedAt || 0, data: o });
       } catch (e) { /* 読めないものは飛ばす */ }
     });
@@ -3184,7 +3197,14 @@
     if (t) { t.urgent = !t.urgent; save(); render(); }
   }
 
+  function markTaskDeleted(id) {
+    if (!state.taskDel) state.taskDel = {};
+    state.taskDel[id] = Date.now();
+    var ks = Object.keys(state.taskDel);
+    if (ks.length > 3000) ks.sort(function (a, b) { return state.taskDel[a] - state.taskDel[b]; }).slice(0, ks.length - 3000).forEach(function (k) { delete state.taskDel[k]; });
+  }
   function deleteTask(id) {
+    markTaskDeleted(id);
     var list = tasksOf(state.currentDate);
     for (var i = 0; i < list.length; i++) {
       if (list[i].id === id) {
@@ -6201,7 +6221,13 @@
         row.appendChild(el("span", "rec-n", "タスク " + x.tasks + "件・問い合わせ " + x.inq + "件" + (x.at ? "・" + new Date(x.at).toLocaleString("ja-JP", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "")));
         var bt = el("button", "tool-btn", "足して戻す");
         bt.addEventListener("click", function () {
-          var n = mergeStates(state, JSON.parse(JSON.stringify(x.data)));
+          var snapD = JSON.parse(JSON.stringify(x.data));
+          // 控えから戻すときは「消した記録」より控えを優先する
+          if (state.taskDel) Object.keys(snapD.days || {}).forEach(function (d) { (snapD.days[d] || []).forEach(function (t) { delete state.taskDel[t.id]; }); });
+          delete snapD.taskDel;
+          if (state.inqDel) (snapD.inquiries || []).forEach(function (q) { delete state.inqDel[q.id]; });
+          delete snapD.inqDel;
+          var n = mergeStates(state, snapD);
           save(); render();
           bt.textContent = n.t || n.i ? "戻しました（タスク " + n.t + "・問い合わせ " + n.i + "）" : "足すものはありませんでした";
           bt.disabled = true;
@@ -6748,6 +6774,104 @@
       "古い画面のまま：Ctrl+F5 で再読み込みし、「？」の一番下のバージョンを確認。"
     ], "", false);
   }
+
+  /* ---- データの削除（リセット） ---- */
+  var RESET_PREFIX = "dailyTaskList.resetsnap::";
+  function taskCreatedMs(t) {
+    if (t.createdAt) return +t.createdAt;
+    var n = parseInt(String(t.id || "").split("-")[0], 10);
+    return isFinite(n) && n > 1e11 ? n : 0;
+  }
+  function resetPlan(opt) {
+    var fromMs = opt.all ? 0 : parseDate(opt.from).getTime();
+    var tIds = {}, iIds = [];
+    if (opt.tasks) Object.keys(state.days).forEach(function (d) {
+      (state.days[d] || []).forEach(function (t) {
+        var ms = taskCreatedMs(t);
+        if (opt.all || (ms && ms >= fromMs) || (!ms && d >= opt.from)) tIds[t.id] = 1;
+      });
+    });
+    if (opt.inq) inqList().forEach(function (x) {
+      var ms = x.createdAt || 0;
+      if (opt.all || (ms ? ms >= fromMs : x.date >= opt.from)) iIds.push(x.id);
+    });
+    var memoDays = [];
+    if (opt.memo) ["memos", "places"].forEach(function (k) { Object.keys(state[k] || {}).forEach(function (d) { if ((opt.all || d >= opt.from) && memoDays.indexOf(d) < 0) memoDays.push(d); }); });
+    return { tIds: tIds, tN: Object.keys(tIds).length, iIds: iIds, iN: iIds.length, memoDays: memoDays, mN: memoDays.length };
+  }
+  function doReset(opt) {
+    var plan = resetPlan(opt);
+    // 消す前の控え（設定→データの取り込み→「控えから戻す」で戻せる）
+    try {
+      var k = RESET_PREFIX + storageKey() + "::" + Date.now();
+      localStorage.setItem(k, JSON.stringify(state));
+      var olds = Object.keys(localStorage).filter(function (x) { return x.indexOf(RESET_PREFIX + storageKey() + "::") === 0; }).sort();
+      while (olds.length > 3) localStorage.removeItem(olds.shift());
+    } catch (e) { /* 容量不足は無視 */ }
+    Object.keys(state.days).forEach(function (d) {
+      var l = state.days[d] || [];
+      var keep = l.filter(function (t) { return !plan.tIds[t.id]; });
+      if (keep.length !== l.length) state.days[d] = keep;
+    });
+    Object.keys(plan.tIds).forEach(markTaskDeleted);
+    if (plan.iN) { var del = {}; plan.iIds.forEach(function (id) { del[id] = 1; }); state.inquiries = inqList().filter(function (x) { return !del[x.id]; }); }
+    plan.memoDays.forEach(function (d) { if (state.memos) delete state.memos[d]; if (state.places) delete state.places[d]; });
+    if (opt.all && opt.tasks) { state.undoEndDay = null; }
+    save(); render();
+    if (document.body.classList.contains("view-inq")) renderInquiries();
+    return plan;
+  }
+  function fillResetPane(c) {
+    c.appendChild(el("h4", "set-h", "データの削除（リセット）"));
+    c.appendChild(el("p", "muted", "指定した日より後に入れた内容、またはすべてを削除します。消す前の状態は自動で控えておくので、まちがえたときは「データの取り込み」の一番下「この端末に残っている控えから戻す」で戻せます。"));
+    var opt = { tasks: true, inq: false, memo: false, all: false, from: todayStr() };
+    var box = el("div", "auto-rows"); c.appendChild(box);
+    var r1 = el("div", "auto-row"); r1.appendChild(el("label", null, "消すもの"));
+    var w1 = el("div", "reset-what");
+    [["tasks", "タスク（子タスク・メールからのタスクを含む）"], ["inq", "問い合わせ"], ["memo", "カレンダーのメモ・勤務場所"]].forEach(function (o) {
+      var lab = el("label", "auto-chk"); var cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = opt[o[0]];
+      cb.addEventListener("change", function () { opt[o[0]] = cb.checked; upd(); });
+      lab.appendChild(cb); lab.appendChild(document.createTextNode(" " + o[1])); w1.appendChild(lab);
+    });
+    r1.appendChild(w1); box.appendChild(r1);
+    var r2 = el("div", "auto-row"); r2.appendChild(el("label", null, "範囲"));
+    var w2 = el("div", "reset-range");
+    var rdA = el("label", "auto-chk"); var ra = document.createElement("input"); ra.type = "radio"; ra.name = "rsr"; ra.checked = true;
+    var di = document.createElement("input"); di.type = "date"; di.value = opt.from; di.max = todayStr();
+    rdA.appendChild(ra); rdA.appendChild(document.createTextNode(" ")); rdA.appendChild(di); rdA.appendChild(document.createTextNode(" 以降に入れたもの"));
+    var rdB = el("label", "auto-chk"); var rb = document.createElement("input"); rb.type = "radio"; rb.name = "rsr";
+    rdB.appendChild(rb); rdB.appendChild(document.createTextNode(" すべて（はじめから）"));
+    ra.addEventListener("change", function () { opt.all = false; upd(); });
+    rb.addEventListener("change", function () { opt.all = true; upd(); });
+    di.addEventListener("change", function () { opt.from = di.value || todayStr(); ra.checked = true; opt.all = false; upd(); });
+    w2.appendChild(rdA); w2.appendChild(rdB); r2.appendChild(w2); box.appendChild(r2);
+    var pv = el("div", "auto-status reset-pv"); box.appendChild(pv);
+    var confRow = el("div", "reset-conf");
+    var ci = document.createElement("input"); ci.type = "text"; ci.placeholder = "「削除」と入力"; ci.className = "team-in";
+    var go = el("button", "btn reset-go", "削除する"); go.type = "button";
+    confRow.appendChild(ci); confRow.appendChild(go); box.appendChild(confRow);
+    var res = el("p", "muted"); c.appendChild(res);
+    function upd() {
+      var p0 = resetPlan(opt);
+      var parts = [];
+      if (opt.tasks) parts.push("タスク " + p0.tN + "件");
+      if (opt.inq) parts.push("問い合わせ " + p0.iN + "件");
+      if (opt.memo) parts.push("メモ・勤務場所 " + p0.mN + "日分");
+      pv.textContent = parts.length ? "削除される数：" + parts.join("・") + (opt.all ? "（すべて）" : "（" + labelDate(opt.from).split(" ")[0] + " 以降に入れたもの）") : "消すものを選んでください。";
+      var total = (opt.tasks ? p0.tN : 0) + (opt.inq ? p0.iN : 0) + (opt.memo ? p0.mN : 0);
+      go.disabled = !total || ci.value.trim() !== "削除";
+      go.textContent = total ? "削除する（" + total + "）" : "削除する";
+    }
+    ci.addEventListener("input", upd);
+    go.addEventListener("click", function () {
+      if (ci.value.trim() !== "削除") return;
+      var p1 = doReset(opt);
+      ci.value = "";
+      res.textContent = "削除しました：" + [opt.tasks ? "タスク " + p1.tN + "件" : "", opt.inq ? "問い合わせ " + p1.iN + "件" : "", opt.memo ? "メモ " + p1.mN + "日分" : ""].filter(Boolean).join("・") + "。戻したいときは「データの取り込み」→「控えから戻す」の「リセット前の控え」を使ってください。";
+      upd();
+    });
+    upd();
+  }
   var paneTarget = null; // 設定画面の右側に、ほかの設定画面を表示するための入れ物
   function openSettings(secId) {
     closeModal(); closePopover();
@@ -6787,6 +6911,7 @@
       { id: "mail", icon: "inbox", label: "メールからタスク", build: function (c) { fillMailPane(c); } },
       { id: "recur", icon: "repeat", label: "繰り返しタスク", build: function () { openRecurManager(); } },
       { id: "import", icon: "copy", label: "データの取り込み", build: function () { openDataImport(); } },
+      { id: "reset", icon: "x", label: "データの削除（リセット）", build: function (c) { fillResetPane(c); } },
       { id: "lw", icon: "link", label: "LINE WORKS連携", build: function (c) { c.appendChild(el("h4", "set-h", "LINE WORKS連携")); c.appendChild(extPanel(function () { render(); })); } },
       { id: "team", icon: "basket", label: "みんなの収穫", show: !teamLocked(), build: function () { openTeamSettings(); } },
       { id: "opts", icon: "list", label: "選択肢の編集", show: !teamLocked(), build: function () { openOptsEditor(); } },
