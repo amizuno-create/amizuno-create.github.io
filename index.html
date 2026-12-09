@@ -2588,6 +2588,18 @@
   .tg-kidc { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 700; }
   .an-kidleg { font-size: 11px; color: var(--gray-text); margin-top: 4px; text-align: right; }
   .an-kiddetail { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); }
+
+  /* 書き出し */
+  .exp-range, .exp-what { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+  .exp-radio, .exp-chk { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 13.5px; }
+  .exp-dates { display: flex; align-items: center; margin-top: 8px; }
+  .exp-dates input { font: inherit; font-size: 13px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; }
+  .exp-pre { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .exp-pv { margin: 14px 0 10px; padding: 10px 12px; border-radius: 8px; background: var(--blue-050); font-weight: 700; font-size: 13.5px; }
+  .exp-btns { display: flex; gap: 8px; align-items: center; }
+  .exp-btns .btn, .exp-btns .tool-btn { flex: 0 0 auto; width: auto; padding: 9px 18px; }
+  .exp-note { margin-top: 12px; font-size: 12px; }
+  .exp-msg { margin-top: 6px; font-size: 12.5px; color: var(--blue-700); }
 </style>
 <script src="https://accounts.google.com/gsi/client" async></script>
 </head>
@@ -2682,6 +2694,8 @@
               <option value="deadline-desc">締切日 ↓ 遠い順</option>
               <option value="created-asc">登録順 ↑ 古い順</option>
               <option value="created-desc">登録順 ↓ 新しい順</option>
+              <option value="name-asc">名前順 ↑ 数字・記号・ABC・あいう</option>
+              <option value="name-desc">名前順 ↓ 逆から</option>
               <option value="manual">手動（☰ドラッグ）</option>
             </select>
           </label>
@@ -2730,7 +2744,7 @@
       「本日終了」を押し間違えたら、「取り消し」ボタン（終了後に黄色く押せるようになります）で前日に戻せます（翌日に追加・変更した分は残ります）。<br>
       「⚙ 設定 → 日付の自動切り替え」をオンにすると、決めた時刻（初めは5:00）を過ぎたら自動で「本日終了」し、未完了を新しい日に持ち越します。休みの曜日・祝日・指定した休みの日は切り替えず、次の出勤日に切り替えます。<br>
       「⚙ 設定 → メールからタスク」で、件名に決めた言葉（例：NG報告）が入ったGmailを自動でタスクにできます。設定は一人ひとりのアカウントごとです。①自分のGoogleアカウントでログイン → ②「今すぐ確認」を押す → ③Googleの画面で「Gmailの読み取り」を許可、の3手順で使えます。アプリを開いたとき・開いている間は10分ごとに確認します。<br>
-      <span class="ver">ver 2026-12-09m（分析のタブ・小タグごと）</span> <a href="#" id="updLink">更新情報を見る</a><br>
+      <span class="ver">ver 2026-12-09n（名前順・データの書き出し）</span> <a href="#" id="updLink">更新情報を見る</a><br>
       Googleでログインすると、各自のGoogleドライブに保存され、PC・携帯のどの端末でも同じ内容が表示されます（3人それぞれのアカウントで各自のタスクのみ表示）。
     </p>
   </div>
@@ -7119,6 +7133,143 @@
     if (document.body.classList.contains("view-inq")) renderInquiries();
     return plan;
   }
+
+  /* ---- データの書き出し（全データ／期間指定、Excel・CSV） ---- */
+  function exportTaskRows(from, to) {
+    var latest = {};
+    Object.keys(state.days || {}).sort().forEach(function (d) { (state.days[d] || []).forEach(function (t) { latest[t.id] = { t: t, d: d }; }); });
+    var rows = [];
+    Object.keys(latest).forEach(function (id) {
+      var t = latest[id].t, d = latest[id].d;
+      var created = anDateOfTs(createdOf(t)) || d;
+      if (created > d) created = d;
+      var doneDay = t.done ? d : "";
+      if (from || to) {
+        var inR = function (x) { return x && (!from || x >= from) && (!to || x <= to); };
+        if (!inR(created) && !inR(doneDay)) return;
+      }
+      var top = [], sub = [];
+      (t.tags || []).forEach(function (gid) { var g = findTag(gid); if (!g) return; var p0 = tagParent(g); if (p0) { if (top.indexOf(p0.name) < 0) top.push(p0.name); sub.push(g.name); } else if (top.indexOf(g.name) < 0) top.push(g.name); });
+      var st0 = t.done ? "完了" : t.wait ? (t.wait.type || "相手待ち") : t.later ? "時間があるとき" : "未完了";
+      rows.push([
+        t.text || "", t.memo || "", st0, created, t.deadline || "", doneDay,
+        t.urgent ? "最優先" : t.later ? "時間があるとき" : "",
+        top.join(" "), sub.join(" "),
+        (t.subs || []).map(function (x) { return (x.done ? "✓" : "・") + x.text; }).join(" / "),
+        t.wait ? (t.wait.who || "") : "", t.wait && t.wait.since ? t.wait.since : "",
+        t.recurId ? "繰り返し" : t.fromMail ? "メール" : t.inquiryId ? "問い合わせ" : "",
+        t.done && typeof t.doneAt === "number" ? new Date(t.doneAt).toLocaleString("ja-JP") : ""
+      ]);
+    });
+    rows.sort(function (a, b) { return (a[5] || a[3]) < (b[5] || b[3]) ? -1 : 1; });
+    return [["タスク", "メモ", "状態", "登録日", "締切", "完了日", "優先度", "中タグ", "小タグ", "子タスク", "相手", "待ち始め", "入った経路", "完了した日時"]].concat(rows);
+  }
+  function exportInqRows(from, to) {
+    var items = inqList().filter(function (x) { return (!from || x.date >= from) && (!to || x.date <= to); });
+    items.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : (a.createdAt || 0) - (b.createdAt || 0); });
+    return [INQ_HEAD].concat(inqRows(items));
+  }
+  function exportMemoRows(from, to) {
+    var days = {};
+    ["memos", "places"].forEach(function (k) { Object.keys(state[k] || {}).forEach(function (d) { days[d] = 1; }); });
+    var rows = Object.keys(days).filter(function (d) { return (!from || d >= from) && (!to || d <= to); }).sort().map(function (d) {
+      var pl = state.places && state.places[d];
+      return [d, pl ? pl.p + (pl.note ? "（" + pl.note + "）" : "") : "", (state.memos && state.memos[d]) || ""];
+    });
+    return [["日付", "勤務場所", "メモ"]].concat(rows);
+  }
+  function csvOf(rows) {
+    return "\ufeff" + rows.map(function (r) { return r.map(function (v) { v = String(v == null ? "" : v); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(","); }).join("\r\n");
+  }
+  function downloadBlob(blob, name) {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+  }
+  function fillExportPane(c) {
+    c.appendChild(el("h4", "set-h", "データの書き出し"));
+    c.appendChild(el("p", "muted", "いまのデータを、ExcelやCSVで保存します。すべての期間、または「いつから〜いつまで」を選べます。"));
+    var opt = { all: true, from: "", to: todayStr(), tasks: true, inq: true, memo: false };
+    var rows = el("div", "auto-rows"); c.appendChild(rows);
+    // 期間
+    var r1 = el("div", "auto-row"); r1.appendChild(el("label", null, "期間"));
+    var w1 = el("div", "exp-range");
+    function radio(lbl, val) {
+      var l = el("label", "exp-radio"); var i = document.createElement("input"); i.type = "radio"; i.name = "expAll"; i.checked = opt.all === val;
+      i.addEventListener("change", function () { opt.all = val; paint(); }); l.appendChild(i); l.appendChild(document.createTextNode(lbl)); return l;
+    }
+    w1.appendChild(radio("すべて", true));
+    w1.appendChild(radio("期間を指定", false));
+    var dr = el("div", "exp-dates");
+    var fi = document.createElement("input"); fi.type = "date";
+    var ti = document.createElement("input"); ti.type = "date"; ti.value = opt.to;
+    var firstDay = Object.keys(state.days || {}).sort()[0] || todayStr();
+    fi.value = firstDay; opt.from = firstDay;
+    fi.addEventListener("change", function () { opt.from = fi.value; paint(); });
+    ti.addEventListener("change", function () { opt.to = ti.value; paint(); });
+    dr.appendChild(fi); dr.appendChild(el("span", "an-tilde", "〜")); dr.appendChild(ti);
+    var pre = el("div", "exp-pre");
+    (function () {
+      var td = todayStr(), tdd = parseDate(td), y0 = tdd.getFullYear(), m0 = tdd.getMonth(), fyY = m0 >= 7 ? y0 : y0 - 1;
+      var pm = anShift(y0, m0, -1);
+      [["今月", anMonthStart(y0, m0), td], ["先月", anMonthStart(pm.y, pm.m), anMonthEnd(pm.y, pm.m)], ["今年", y0 + "-01-01", td], ["今期（8月〜）", fyY + "-08-01", td], ["前期", (fyY - 1) + "-08-01", fyY + "-07-31"]].forEach(function (q) {
+        var b = el("button", "fchip", q[0]); b.type = "button";
+        b.addEventListener("click", function () { opt.all = false; w1.querySelectorAll("input")[1].checked = true; fi.value = opt.from = q[1]; ti.value = opt.to = q[2]; paint(); });
+        pre.appendChild(b);
+      });
+    })();
+    var wrapD = el("div"); wrapD.appendChild(w1); wrapD.appendChild(dr); wrapD.appendChild(pre);
+    r1.appendChild(wrapD); rows.appendChild(r1);
+    // 中身
+    var r2 = el("div", "auto-row"); r2.appendChild(el("label", null, "書き出すもの"));
+    var w2 = el("div", "exp-what");
+    [["tasks", "タスク（完了・未完了・子タスク・タグ）"], ["inq", "問い合わせ"], ["memo", "カレンダーのメモ・勤務場所"]].forEach(function (q) {
+      var l = el("label", "exp-chk"); var i = document.createElement("input"); i.type = "checkbox"; i.checked = opt[q[0]];
+      i.addEventListener("change", function () { opt[q[0]] = i.checked; paint(); });
+      l.appendChild(i); l.appendChild(document.createTextNode(q[1])); w2.appendChild(l);
+    });
+    r2.appendChild(w2); rows.appendChild(r2);
+    var pv = el("div", "exp-pv"); c.appendChild(pv);
+    var btns = el("div", "exp-btns");
+    var bx = el("button", "btn", "Excelで保存"); bx.type = "button";
+    var bc = el("button", "tool-btn", "CSVで保存"); bc.type = "button";
+    btns.appendChild(bx); btns.appendChild(bc); c.appendChild(btns);
+    c.appendChild(el("p", "muted exp-note", "Excelは1つのファイルにシートを分けて保存します。CSVは書き出すものごとに別のファイルになります（Excelでそのまま開けます）。タスクは「登録日か完了日が期間内」のものを出します。アプリに戻すためのバックアップは「取り込み」の「バックアップを保存」を使ってください。"));
+    var msg = el("div", "exp-msg"); c.appendChild(msg);
+    function sets() {
+      var f = opt.all ? "" : opt.from, t = opt.all ? "" : opt.to;
+      if (f && t && f > t) { var z = f; f = t; t = z; }
+      var out = [];
+      if (opt.tasks) out.push({ name: "タスク", rows: exportTaskRows(f, t), cols: [36, 30, 10, 11, 11, 11, 10, 14, 16, 30, 10, 11, 10, 18] });
+      if (opt.inq) out.push({ name: "問い合わせ", rows: exportInqRows(f, t), cols: [11, 12, 10, 16, 40, 30, 6, 12, 11, 30, 18] });
+      if (opt.memo) out.push({ name: "メモ・勤務場所", rows: exportMemoRows(f, t), cols: [11, 16, 50] });
+      return { list: out, label: opt.all ? "全期間" : (f + "_" + t) };
+    }
+    function paint() {
+      dr.style.display = opt.all ? "none" : "";
+      pre.style.display = opt.all ? "none" : "";
+      var S = sets();
+      pv.textContent = S.list.length ? S.list.map(function (z) { return z.name + " " + (z.rows.length - 1) + "件"; }).join("・") + "（" + (opt.all ? "全期間" : S.label.replace("_", "〜")) + "）" : "書き出すものを選んでください。";
+      bx.disabled = bc.disabled = !S.list.length;
+    }
+    bx.addEventListener("click", function () {
+      var S = sets(); if (!S.list.length) return;
+      var t0 = bx.textContent; bx.textContent = "作成中…"; bx.disabled = true;
+      loadXLSX().then(function (X) {
+        var wb = X.utils.book_new();
+        S.list.forEach(function (z) { var ws = X.utils.aoa_to_sheet(z.rows); ws["!cols"] = z.cols.map(function (w) { return { wch: w }; }); X.utils.book_append_sheet(wb, ws, z.name); });
+        X.writeFile(wb, "タスクアプリ_書き出し_" + S.label + ".xlsx");
+        bx.textContent = t0; bx.disabled = false; msg.textContent = "Excelを保存しました（" + new Date().toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" }) + "）";
+      }, function (e) { bx.textContent = t0; bx.disabled = false; msg.textContent = "Excelの部品を読み込めませんでした。CSVで保存するか、少し待ってからもう一度お試しください。（" + (e && e.message || e) + "）"; });
+    });
+    bc.addEventListener("click", function () {
+      var S = sets();
+      S.list.forEach(function (z, i) { setTimeout(function () { downloadBlob(new Blob([csvOf(z.rows)], { type: "text/csv" }), z.name + "_" + S.label + ".csv"); }, i * 400); });
+      msg.textContent = "CSVを " + S.list.length + "つ保存しました";
+    });
+    paint();
+  }
   function fillResetPane(c) {
     c.appendChild(el("h4", "set-h", "データの削除（リセット）"));
     c.appendChild(el("p", "muted", "指定した日より後に入れた内容、またはすべてを削除します。消す前の状態は自動で控えておくので、まちがえたときは「データの取り込み」の一番下「この端末に残っている控えから戻す」で戻せます。"));
@@ -7210,7 +7361,8 @@
       { id: "mail", icon: "inbox", label: "メール → タスク", grp: "自動化", build: function (c) { fillMailPane(c); } },
       { id: "recur", icon: "repeat", label: "繰り返し", grp: "自動化", build: function () { openRecurManager(); } },
       { id: "lw", icon: "link", label: "LINE WORKS", grp: "自動化", build: function (c) { c.appendChild(el("h4", "set-h", "LINE WORKS連携")); c.appendChild(extPanel(function () { render(); })); } },
-      { id: "import", icon: "copy", label: "取り込み", grp: "データ", build: function () { openDataImport(); } },
+      { id: "export", icon: "copy", label: "書き出し", grp: "データ", build: function (c) { fillExportPane(c); } },
+      { id: "import", icon: "inbox", label: "取り込み", grp: "データ", build: function () { openDataImport(); } },
       { id: "reset", icon: "trash", label: "削除・リセット", grp: "データ", build: function (c) { fillResetPane(c); } },
       { id: "team", icon: "basket", label: "みんなの収穫", grp: "管理", show: !teamLocked(), build: function () { openTeamSettings(); } },
       { id: "opts", icon: "list", label: "選択肢", grp: "管理", show: !teamLocked(), build: function () { openOptsEditor(); } },
@@ -8412,6 +8564,22 @@
     return isNaN(n) ? 0 : n;
   }
   // ★（最優先）は常に一番上。日付順では締切未設定を上に。
+  // 名前順：数字 → 記号 → 英字（ABC） → ひらがな・カタカナ（あいうえお） → 漢字など
+  var jaColl = (function () { try { return new Intl.Collator("ja", { numeric: true, sensitivity: "base" }); } catch (e) { return null; } })();
+  function nameRank(ch) {
+    if (!ch) return 9;
+    if (/[0-9０-９]/.test(ch)) return 0;
+    if (/[A-Za-zＡ-Ｚａ-ｚ]/.test(ch)) return 2;
+    if (/[\u3041-\u309F\u30A0-\u30FF\uFF66-\uFF9F]/.test(ch)) return 3;
+    if (/[\u4E00-\u9FFF\u3400-\u4DBF\u3005]/.test(ch)) return 4;
+    return 1; // 記号
+  }
+  function nameCompare(a, b) {
+    a = String(a || "").trim(); b = String(b || "").trim();
+    var ra = nameRank(a.charAt(0)), rb = nameRank(b.charAt(0));
+    if (ra !== rb) return ra - rb;
+    return jaColl ? jaColl.compare(a, b) : (a < b ? -1 : a > b ? 1 : 0);
+  }
   function sortTasks(arr) {
     var idx = {};
     arr.forEach(function (t, i) { idx[t.id] = i; });
@@ -8425,6 +8593,9 @@
       }
       if (mode === "created") {
         return (createdOf(a) - createdOf(b)) * dir || idx[a.id] - idx[b.id];
+      }
+      if (mode === "name") {
+        return nameCompare(a.text, b.text) * dir || idx[a.id] - idx[b.id];
       }
       return idx[a.id] - idx[b.id];
     });
@@ -9909,6 +10080,7 @@
 
   /* ---- 更新情報（アップデートのお知らせ） ---- */
   var UPDATES = [
+    { v: "2026-12-09n", d: "12/9", t: "名前順・データの書き出し", items: ["並び順に「名前順」（数字 → 記号 → ABC → あいうえお → 漢字）を追加", "設定 →「書き出し」：全データ、または期間を指定して、Excel・CSVで保存（タスク・問い合わせ・カレンダーのメモ）"] },
     { v: "2026-12-09m", d: "12/9", t: "分析をタブで見やすく・小タグごと", items: ["分析を「まとめ・タグ別・時間・締切・残り・相手待ち・問い合わせ・完了一覧」のタブで切り替え", "タグ別で小タグごとの件数・残り・期限切れ・日数を表示。小タグを押すと、そのタスクの一覧（例：修理 → 依頼先の会社ごと）"] },
     { v: "2026-12-09l", d: "12/9", t: "タグの付け外し・タスク検索", items: ["小タグはいくつでも選べます（同じ中タグの小タグは「#justDB › 受注入口・パネル」のようにまとめて表示）", "タスク検索：タイトル・メモ・子タスク・タグ・相手の名前から探せます。ほかの日のページ（完了したものも）も下に一覧で出て、押すとそのページへ移動", "タスクにカーソルを合わせると、タグの横に「＋」が出ます。押すとその場でタグを追加できます（タグがないタスクはタイトルの横に「＋タグ」）", "タグにカーソルを合わせると右上に「×」。押すとそのタグだけ外せます"] },
     { v: "2026-12-09k", d: "12/9", t: "分析の期間を自由に・更新情報", items: ["分析の「1年」を1月〜12月に", "分析に「期間指定」：いつから〜いつまでを自由に（今月・先月・直近3か月・今年・今期・前期のボタン付き）", "アップデートがあると、このお知らせが出るように（設定の「更新情報」でいつでも見られます）"] },
