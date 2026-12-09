@@ -2569,6 +2569,25 @@
   .pop .new-tag-row input, .popover .new-tag-row input { flex: 1 1 100%; min-width: 0; }
   .pop .new-tag-row .tag-parent-sel, .popover .new-tag-row .tag-parent-sel { flex: 1 1 0; min-width: 0; max-width: none; }
   .task .meta .tag-chip.tag-sib { margin-left: -3px; }
+
+  /* 分析のカテゴリタブ */
+  .an-cats { display: flex; gap: 2px; margin: 2px 0 14px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+  .an-cat { border: 0; background: none; font: inherit; font-size: 13.5px; padding: 9px 14px 10px; color: var(--gray-text); cursor: pointer; white-space: nowrap; border-bottom: 2.5px solid transparent; margin-bottom: -1px; }
+  .an-cat:hover { color: var(--text); }
+  .an-cat.on { color: var(--blue-700); font-weight: 700; border-bottom-color: var(--blue-700); }
+  body.print-an .an-cats { display: none !important; }
+
+  .an-tagtable tr.kid td { padding-top: 4px; padding-bottom: 4px; font-size: 12.5px; color: var(--gray-text); }
+  .an-tagtable tr.kid .kid-n { padding-left: 14px; color: var(--text); }
+  .an-kidsec { margin-top: 14px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; background: color-mix(in srgb, var(--blue-050, #eef4f1) 35%, #fff); }
+  .an-kidsec h5 { margin: 0 0 8px; font-size: 13px; color: var(--blue-900, #16302a); }
+  .an-kidtable tr:not(:first-child) { cursor: pointer; }
+  .an-kidtable tr:not(:first-child):hover td { background: rgba(255,255,255,.7); }
+  .an-kidtable tr.on td { background: #fff; font-weight: 700; }
+  .an-kidtable td.bar { width: 22%; min-width: 90px; }
+  .tg-kidc { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 700; }
+  .an-kidleg { font-size: 11px; color: var(--gray-text); margin-top: 4px; text-align: right; }
+  .an-kiddetail { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); }
 </style>
 <script src="https://accounts.google.com/gsi/client" async></script>
 </head>
@@ -2711,7 +2730,7 @@
       「本日終了」を押し間違えたら、「取り消し」ボタン（終了後に黄色く押せるようになります）で前日に戻せます（翌日に追加・変更した分は残ります）。<br>
       「⚙ 設定 → 日付の自動切り替え」をオンにすると、決めた時刻（初めは5:00）を過ぎたら自動で「本日終了」し、未完了を新しい日に持ち越します。休みの曜日・祝日・指定した休みの日は切り替えず、次の出勤日に切り替えます。<br>
       「⚙ 設定 → メールからタスク」で、件名に決めた言葉（例：NG報告）が入ったGmailを自動でタスクにできます。設定は一人ひとりのアカウントごとです。①自分のGoogleアカウントでログイン → ②「今すぐ確認」を押す → ③Googleの画面で「Gmailの読み取り」を許可、の3手順で使えます。アプリを開いたとき・開いている間は10分ごとに確認します。<br>
-      <span class="ver">ver 2026-12-09l（タグの付け外し・タスク検索）</span> <a href="#" id="updLink">更新情報を見る</a><br>
+      <span class="ver">ver 2026-12-09m（分析のタブ・小タグごと）</span> <a href="#" id="updLink">更新情報を見る</a><br>
       Googleでログインすると、各自のGoogleドライブに保存され、PC・携帯のどの端末でも同じ内容が表示されます（3人それぞれのアカウントで各自のタスクのみ表示）。
     </p>
   </div>
@@ -7484,7 +7503,7 @@
   }
 
   /* ================= 分析（作業の記録） ================= */
-  var anState = { mode: "m", y: 0, m: 0, tag: "" }; // m: 1か月 / h: 半年 / y: 1年
+  var anState = { mode: "m", y: 0, m: 0, tag: "", kid: "", cat: "" }; // m: 1か月 / h: 半年 / y: 1年
   var AN_C_NEW = "#4f9bea", AN_C_DONE = "#1255a8", AN_C_ONE = "#1565c0";
   var anTip = null;
 
@@ -7706,8 +7725,10 @@
     if (sub) { var s = el("div", "k-sub"); if (typeof sub === "string") s.textContent = sub; else s.appendChild(sub); k.appendChild(s); }
     return k;
   }
+  var anCat = "sum";
   function anCard(title, note, cls) {
     var c = el("div", "an-card" + (cls ? " " + cls : ""));
+    c.setAttribute("data-cat", anCat);
     c.appendChild(el("h4", null, title));
     if (note) c.appendChild(el("div", "muted", note));
     return c;
@@ -7821,7 +7842,7 @@
       o2.addEventListener("click", function () { anCopySummary(o2); });
       var o3 = el("button", "tool-btn", "印刷・PDF");
       o3.title = "グラフごと印刷、またはPDFとして保存（印刷画面で「PDFに保存」を選択）";
-      o3.addEventListener("click", function () { document.body.classList.add("print-an"); window.print(); setTimeout(function () { document.body.classList.remove("print-an"); }, 500); });
+      o3.addEventListener("click", function () { var keepC = anState.cat; anState.cat = "all"; applyCat(); document.body.classList.add("print-an"); window.print(); setTimeout(function () { document.body.classList.remove("print-an"); anState.cat = keepC; applyCat(); }, 500); });
       outW.appendChild(o1); outW.appendChild(o2); outW.appendChild(o3);
       bar.appendChild(tabs); bar.appendChild(nav); bar.appendChild(outW);
       c.appendChild(bar);
@@ -7842,10 +7863,35 @@
         });
       })();
       c.appendChild(presetRow);
+      // 見たい内容で切り替えるタブ
+      var CATS = [["sum", "まとめ"], ["tag", "タグ別"], ["time", "時間・締切"], ["open", "残り・相手待ち"], ["inq", "問い合わせ"], ["list", "完了一覧"], ["all", "すべて"]];
+      if (!anState.cat) anState.cat = prefGet("anCat") || "sum";
+      var catBar = el("div", "an-cats");
+      CATS.forEach(function (q) {
+        var b = el("button", "an-cat", q[1]); b.type = "button"; b.setAttribute("data-c", q[0]);
+        b.addEventListener("click", function () { anState.cat = q[0]; prefSet("anCat", q[0]); applyCat(); });
+        catBar.appendChild(b);
+      });
+      c.appendChild(catBar);
+      function applyCat() {
+        var cur = anState.cat;
+        var nodes = body.querySelectorAll("[data-cat]");
+        var has = {};
+        Array.prototype.forEach.call(nodes, function (n) { has[n.getAttribute("data-cat")] = 1; });
+        if (cur !== "all" && !has[cur]) cur = "sum";
+        Array.prototype.forEach.call(nodes, function (n) { n.style.display = (cur === "all" || n.getAttribute("data-cat") === cur) ? "" : "none"; });
+        Array.prototype.forEach.call(catBar.children, function (b) {
+          var k = b.getAttribute("data-c");
+          b.classList.toggle("on", k === cur);
+          b.style.display = (k === "all" || has[k]) ? "" : "none";
+        });
+        anHideTip();
+      }
       var body = el("div");
       c.appendChild(body);
 
-      function draw() {
+      function draw() { drawCore(); applyCat(); }
+      function drawCore() {
         anHideTip();
         Array.prototype.forEach.call(tabs.children, function (b) { b.className = b.dataset.mode === anState.mode ? "on" : ""; });
         var r = anRange(0), pr = anRange(1);
@@ -7874,7 +7920,7 @@
         var onTime = withDl.filter(function (x) { return x.onTime; }).length;
 
         // ---- 数字のまとめ ----
-        var kp = el("div", "an-kpis");
+        var kp = el("div", "an-kpis"); kp.setAttribute("data-cat", "sum");
         var diff = done.length - prevDone, ds = el("span");
         ds.appendChild(document.createTextNode("前の期間 " + prevDone + "件 "));
         var dd = el("span", diff > 0 ? "up" : diff < 0 ? "down" : "", diff > 0 ? "▲" + diff : diff < 0 ? "▼" + (-diff) : "±0");
@@ -7902,7 +7948,7 @@
         anLast = { label: anRangeLabel(r), r: r, done: done, prevDone: prevDone, created: created, biz: biz, leads: leads, withDl: withDl, onTime: onTime,
           bk: bk, cDone: cDone, cNew: cNew, open: data.open };
         var unitName = anUnit(r) === "d" ? "日ごと" : anUnit(r) === "w" ? "週ごと" : "月ごと";
-        var c1 = anCard("登録と完了の推移（" + unitName + "）", "青が濃いほうが完了。完了が登録を上回っていれば、タスクが減っています。", "span2");
+        anCat = "sum";         var c1 = anCard("登録と完了の推移（" + unitName + "）", "青が濃いほうが完了。完了が登録を上回っていれば、タスクが減っています。", "span2");
         var lg = el("div", "an-legend");
         [["登録", AN_C_NEW], ["完了", AN_C_DONE]].forEach(function (p) { var s = el("span"); var i = document.createElement("i"); i.style.background = p[1]; s.appendChild(i); s.appendChild(document.createTextNode(p[0])); lg.appendChild(s); });
         c1.appendChild(lg);
@@ -7913,7 +7959,7 @@
           { w: c1.clientWidth - 32, maxLabels: Math.max(6, Math.floor((c1.clientWidth - 60) / (anUnit(r) === "m" ? 40 : 28))), offIdx: bk.map(function (b) { return !!b.off; }) }));
 
         if (!done.length) {
-          var e = anCard("この期間の完了タスク", "", "span2");
+          anCat = "sum";           var e = anCard("この期間の完了タスク", "", "span2");
           e.appendChild(el("div", "an-empty", "この期間に完了したタスクはまだありません。"));
           grid.appendChild(e);
         } else {
@@ -7929,7 +7975,7 @@
             return { label: g ? "#" + g.name : "タグなし", value: tagCount[id], dot: g ? TAG_COLORS[g.color % TAG_COLORS.length].bg : "#eceff3",
               tip: (g ? "#" + g.name : "タグなし") + "：" + tagCount[id] + "件（" + Math.round(tagCount[id] / done.length * 100) + "%）" };
           }).sort(function (a, b) { return b.value - a.value; });
-          var c2 = anCard("分野（タグ）別の完了", "どの分野に時間を使ったか。1つのタスクに複数タグがあればそれぞれに数えます。");
+          anCat = "tag";           var c2 = anCard("分野（タグ）別の完了", "どの分野に時間を使ったか。1つのタスクに複数タグがあればそれぞれに数えます。");
           c2.appendChild(anHBars(tagRows.slice(0, 10), "件"));
           grid.appendChild(c2);
 
@@ -7937,14 +7983,14 @@
           var wd = [0, 0, 0, 0, 0, 0, 0];
           done.forEach(function (x) { wd[(parseDate(x.date).getDay() + 6) % 7]++; });
           var wl = ["月", "火", "水", "木", "金", "土", "日"];
-          var c3 = anCard("曜日別の完了", "完了にした日（ページの日付）で数えています。");
+          anCat = "time";           var c3 = anCard("曜日別の完了", "完了にした日（ページの日付）で数えています。");
           grid.appendChild(c3);
           c3.appendChild(anVBars(wl, [{ name: "完了", color: AN_C_ONE, values: wd }],
             wl.map(function (w, i) { return w + "曜日：" + wd[i] + "件"; }), { h: 180, w: c3.clientWidth - 32 }));
 
           // ---- 所要日数の分布 ----
           var bins = [["当日", 0, 0], ["1〜2日", 1, 2], ["3〜6日", 3, 6], ["1〜2週間", 7, 13], ["2週間〜1か月", 14, 29], ["1か月以上", 30, 1e9]];
-          var c4 = anCard("完了までにかかった日数", "登録してから完了するまで。長いものが多いほど、抱え込みや待ちが多い傾向です。");
+          anCat = "time";           var c4 = anCard("完了までにかかった日数", "登録してから完了するまで。長いものが多いほど、抱え込みや待ちが多い傾向です。");
           c4.appendChild(anHBars(bins.map(function (b) {
             var v = leads.filter(function (l) { return l >= b[1] && l <= b[2]; }).length;
             return { label: b[0], value: v, tip: b[0] + "：" + v + "件（" + Math.round(v / done.length * 100) + "%）" };
@@ -7952,7 +7998,7 @@
           grid.appendChild(c4);
 
           // ---- 時間がかかったタスク ----
-          var c5 = anCard("時間がかかった完了タスク", "この期間に完了したもののうち、登録から完了までが長かった順。");
+          anCat = "time";           var c5 = anCard("時間がかかった完了タスク", "この期間に完了したもののうち、登録から完了までが長かった順。");
           var ul5 = el("ul", "an-list");
           done.slice().sort(function (a, b) { return b.lead - a.lead; }).slice(0, 6).forEach(function (x) {
             var li = el("li");
@@ -8000,12 +8046,12 @@
           if (hourN >= 5) { var hTop = hours.indexOf(Math.max.apply(null, hours)); ins.push("完了のチェックが多い時間帯は " + hTop + "時台。"); }
           var bal = created.length - done.length;
           ins.push(bal > 0 ? "登録が完了より " + bal + "件多く、手持ちが増えています。" : bal < 0 ? "完了が登録より " + (-bal) + "件多く、手持ちが減っています。" : "登録と完了が同じ数で、手持ちは横ばいです。");
-          var ci = anCard("この期間の気づき", "数字から自動でまとめたポイントです。", "span2 an-ins");
+          anCat = "sum";           var ci = anCard("この期間の気づき", "数字から自動でまとめたポイントです。", "span2 an-ins");
           var uli = el("ul", "an-insl"); ins.forEach(function (t) { uli.appendChild(el("li", null, t)); }); ci.appendChild(uli);
           grid.insertBefore(ci, grid.children[1] || null);
 
           // 分野別の詳細（表）
-          var ct = anCard("分野（タグ）別の詳細", "件数だけでなく、かかった日数と締切の守り方を分野ごとに比べます。", "span2");
+          anCat = "tag";           var ct = anCard("分野（タグ）別の詳細", "件数だけでなく、かかった日数と締切の守り方を分野ごとに比べます。", "span2");
           var tb = el("table", "an-table");
           var thr = el("tr"); ["分野", "完了", "日数の中央値", "日数の平均", "締切内", "最優先"].forEach(function (h) { thr.appendChild(el("th", null, h)); }); tb.appendChild(thr);
           tagDetail.forEach(function (t) {
@@ -8017,14 +8063,14 @@
           grid.appendChild(ct);
 
           // 完了した時間帯
-          var chr = anCard("完了した時間帯", hourN ? "チェックを付けた時刻（" + hourN + "件）。取り込んだ過去分は含みません。" : "チェックを付けた時刻の記録がまだありません。");
+          anCat = "time";           var chr = anCard("完了した時間帯", hourN ? "チェックを付けた時刻（" + hourN + "件）。取り込んだ過去分は含みません。" : "チェックを付けた時刻の記録がまだありません。");
           if (hourN) { var hl = [], hv = []; for (var h2 = 6; h2 <= 22; h2++) { hl.push(String(h2)); hv.push(hours[h2]); }
             grid.appendChild(chr);
             chr.appendChild(anVBars(hl, [{ name: "完了", color: AN_C_ONE, values: hv }], hl.map(function (h, i) { return h + "時台：" + hv[i] + "件"; }), { h: 170, w: chr.clientWidth - 32 }));
           } else grid.appendChild(chr);
 
           // 締切の守り方
-          var cdl = anCard("締切の守り方", "締切ありの完了 " + withDl.length + "件・締切なし " + (done.length - withDl.length) + "件。");
+          anCat = "time";           var cdl = anCard("締切の守り方", "締切ありの完了 " + withDl.length + "件・締切なし " + (done.length - withDl.length) + "件。");
           var dlRows = [
             { label: "3日以上前に完了", value: early.filter(function (d) { return d >= 3; }).length },
             { label: "1〜2日前", value: early.filter(function (d) { return d >= 1 && d <= 2; }).length },
@@ -8059,8 +8105,9 @@
             var best = rowsT.slice().sort(function (a, b) { return (b.done.length + b.open.length) - (a.done.length + a.open.length); })[0];
             anState.tag = best ? best.id : "";
           }
-          var ctg = anCard("タグごとに見る", "表の行か下のタグを押すと、そのタグの中身（小タグ・推移・残っているもの）を表示します。小タグは中タグにまとめて数えています。", "span2 an-tagsec");
-          grid.appendChild(ctg);
+          anCat = "tag";           var ctg = anCard("タグごとに見る", "表の行（中タグ・└ 小タグ）か下のタグを押すと、中身を表示します。中タグの数には、その小タグが付いたタスクも含みます。", "span2 an-tagsec");
+          var firstTag = grid.querySelector('[data-cat="tag"]');
+          if (firstTag) grid.insertBefore(ctg, firstTag); else grid.appendChild(ctg);
           // 一覧表
           var tb2 = el("table", "an-table an-tagtable");
           var th2 = el("tr"); ["タグ", "完了", "前の期間", "新しく登録", "いま残り", "うち期限切れ", "相手待ち", "最優先"].forEach(function (h) { th2.appendChild(el("th", null, h)); }); tb2.appendChild(th2);
@@ -8076,8 +8123,20 @@
             [o.prev + "件", o.newN + "件", o.open.length + "件", o.late ? o.late + "件" : "—", o.wait ? o.wait + "件" : "—", o.urg ? o.urg + "件" : "—"].forEach(function (v, i) {
               var td = el("td", "num" + (i === 3 && o.late ? " warn" : ""), v); tr.appendChild(td);
             });
-            tr.addEventListener("click", function () { anState.tag = o.id; draw(); setTimeout(function () { var s0 = document.querySelector(".an-tagsec"); if (s0) s0.scrollIntoView({ block: "start", behavior: reduceMotion() ? "auto" : "smooth" }); }, 30); });
+            tr.addEventListener("click", function () { anState.tag = o.id; anState.kid = ""; draw(); setTimeout(function () { var s0 = document.querySelector(".an-tagpick"); if (s0) s0.scrollIntoView({ block: "start", behavior: reduceMotion() ? "auto" : "smooth" }); }, 30); });
             tb2.appendChild(tr);
+            // 小タグの行（中タグの下に字下げ）
+            if (o.g) tagKids(o.id).forEach(function (k) {
+              var f = function (x) { return (x.t.tags || []).indexOf(k.id) >= 0; };
+              var kd = o.done.filter(f).length, kp0 = prevList.filter(f).length, ko = o.open.filter(f);
+              var kl = ko.filter(function (x) { return x.t.deadline && x.t.deadline < today0; }).length;
+              if (!kd && !ko.length && !kp0) return;
+              var tk = el("tr", "kid" + (anState.tag === o.id && anState.kid === k.id ? " on" : ""));
+              var n0 = el("td"); n0.appendChild(el("span", "kid-n", "└ " + k.name)); tk.appendChild(n0);
+              [kd + "件", kp0 + "件", "", ko.length + "件", kl ? kl + "件" : "—", (function () { var w = ko.filter(function (x) { return !!x.t.wait; }).length; return w ? w + "件" : "—"; })(), ""].forEach(function (v, i) { tk.appendChild(el("td", "num" + (i === 4 && kl ? " warn" : ""), v)); });
+              tk.addEventListener("click", function () { anState.tag = o.id; anState.kid = k.id; draw(); setTimeout(function () { var s0 = document.querySelector(".an-kidsec"); if (s0) s0.scrollIntoView({ block: "start", behavior: reduceMotion() ? "auto" : "smooth" }); }, 30); });
+              tb2.appendChild(tk);
+            });
           });
           var tw2 = el("div", "an-tablew"); tw2.appendChild(tb2); ctg.appendChild(tw2);
 
@@ -8089,7 +8148,7 @@
               var b = el("button", "fchip" + (o.id === anState.tag ? " on" : ""), o.name);
               b.type = "button";
               if (o.g && o.id === anState.tag) { var cc = TAG_COLORS[o.g.color % TAG_COLORS.length]; b.style.background = cc.bg; b.style.color = cc.fg; b.style.borderColor = cc.fg; }
-              b.addEventListener("click", function () { anState.tag = o.id; draw(); setTimeout(function () { var s0 = document.querySelector(".an-tagpick"); if (s0) s0.scrollIntoView({ block: "nearest" }); }, 30); });
+              b.addEventListener("click", function () { anState.tag = o.id; anState.kid = ""; draw(); setTimeout(function () { var s0 = document.querySelector(".an-tagpick"); if (s0) s0.scrollIntoView({ block: "nearest" }); }, 30); });
               pick.appendChild(b);
             });
             ctg.appendChild(pick);
@@ -8113,45 +8172,92 @@
               [{ name: "登録", color: AN_C_NEW, values: tNew }, { name: "完了", color: AN_C_DONE, values: tDone }],
               bk.map(function (b, i) { return b.tip + "\n登録 " + tNew[i] + "件 / 完了 " + tDone[i] + "件"; }),
               { h: 150, w: Math.max(280, ctg.clientWidth - 32), maxLabels: Math.max(6, Math.floor((ctg.clientWidth - 60) / (anUnit(r) === "m" ? 40 : 28))), offIdx: bk.map(function (b) { return !!b.off; }) }));
-            // 小タグ別・残っているもの
+            // 小タグごとの詳細（例：中タグ「修理」→ 小タグ＝依頼先の会社）
+            var kids = cur.g ? tagKids(cur.id) : [];
+            var hasKid = function (x, kid) { return (x.t.tags || []).indexOf(kid) >= 0; };
+            var noKid = function (x) { return !kids.some(function (k) { return hasKid(x, k.id); }); };
+            if (kids.length) {
+              var ks = kids.map(function (k) { return { id: k.id, name: k.name, f: function (x) { return hasKid(x, k.id); } }; });
+              ks.push({ id: "__nokid", name: "小タグなし", f: noKid, none: true });
+              ks.forEach(function (k) {
+                k.done = cur.done.filter(k.f);
+                k.prev = prevList.filter(function (x) { return inTop(x, cur.id) && k.f(x); }).length;
+                k.open = cur.open.filter(k.f);
+                k.late = k.open.filter(function (x) { return x.t.deadline && x.t.deadline < today0; }).length;
+                k.wait = k.open.filter(function (x) { return !!x.t.wait; }).length;
+                var ll = k.done.map(function (x) { return x.lead; });
+                k.med = ll.length ? anMedian(ll) : null;
+                var dl = k.done.filter(function (x) { return x.onTime !== null; });
+                k.ok = dl.length ? Math.round(dl.filter(function (x) { return x.onTime; }).length / dl.length * 100) : null;
+                k.dl = dl.length;
+              });
+              ks = ks.filter(function (k) { return !k.none || k.done.length || k.open.length; });
+              var ksec = el("div", "an-kidsec");
+              ksec.appendChild(el("h5", null, cur.name + " の小タグごと（行を押すとタスクを表示）"));
+              var mxk = Math.max.apply(null, ks.map(function (k) { return k.done.length + k.open.length; }).concat([1]));
+              var tb3 = el("table", "an-table an-kidtable");
+              var th3 = el("tr"); ["小タグ", "", "完了", "前の期間", "いま残り", "期限切れ", "相手待ち", "日数（中央値）", "締切内"].forEach(function (h) { th3.appendChild(el("th", null, h)); }); tb3.appendChild(th3);
+              if (anState.kid && !ks.some(function (k) { return k.id === anState.kid; })) anState.kid = "";
+              ks.forEach(function (k) {
+                var tr = el("tr", k.id === anState.kid ? "on" : "");
+                var nm = el("td");
+                if (k.none) nm.appendChild(el("span", "muted", "小タグなし"));
+                else { var kc = el("span", "tg-kidc", k.name); var cc0 = TAG_COLORS[cur.g.color % TAG_COLORS.length]; kc.style.background = cc0.bg; kc.style.color = cc0.fg; nm.appendChild(kc); }
+                tr.appendChild(nm);
+                var bt = el("td", "bar");
+                var bar = el("span", "an-kbar");
+                var b1 = el("i", "d"); b1.style.width = (k.done.length / mxk * 100) + "%"; b1.style.background = col0;
+                var b2 = el("i", "o"); b2.style.width = (k.open.length / mxk * 100) + "%"; b2.style.borderColor = col0;
+                bar.appendChild(b1); bar.appendChild(b2); bt.appendChild(bar); tr.appendChild(bt);
+                var dif = k.done.length - k.prev;
+                var dtd = el("td", "num"); dtd.appendChild(document.createTextNode(k.done.length + "件 "));
+                if (k.prev || k.done.length) dtd.appendChild(el("small", dif > 0 ? "up" : dif < 0 ? "down" : "", dif > 0 ? "▲" + dif : dif < 0 ? "▼" + (-dif) : "±0"));
+                tr.appendChild(dtd);
+                [k.prev + "件", k.open.length + "件", k.late ? k.late + "件" : "—", k.wait ? k.wait + "件" : "—", k.med === null ? "—" : anFmt(k.med) + "日", k.ok === null ? "—" : k.ok + "%"].forEach(function (v, i) {
+                  tr.appendChild(el("td", "num" + (i === 2 && k.late ? " warn" : ""), v));
+                });
+                tr.addEventListener("click", function () { anState.kid = anState.kid === k.id ? "" : k.id; draw(); setTimeout(function () { var s0 = document.querySelector(".an-kidsec"); if (s0) s0.scrollIntoView({ block: "start", behavior: reduceMotion() ? "auto" : "smooth" }); }, 30); });
+                tb3.appendChild(tr);
+              });
+              var tw3 = el("div", "an-tablew"); tw3.appendChild(tb3); ksec.appendChild(tw3);
+              ksec.appendChild(el("div", "an-kidleg", "棒：塗り＝この期間の完了／枠＝いま残り"));
+              // 選んだ小タグのタスク
+              var sel = ks.filter(function (k) { return k.id === anState.kid; })[0];
+              if (sel) {
+                var two3 = el("div", "an-two an-kiddetail");
+                var l3 = el("div"), r3 = el("div");
+                l3.appendChild(el("h5", null, sel.name + "：この期間に完了（" + sel.done.length + "件）"));
+                var ula = el("ul", "an-list");
+                sel.done.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).slice(0, 12).forEach(function (x) {
+                  var li = el("li"); li.appendChild(el("span", "d", anShort(x.date))); li.appendChild(el("span", "t", anOneLine(x.t.text))); li.appendChild(el("span", "m", x.lead + "日")); ula.appendChild(li);
+                });
+                if (!sel.done.length) ula.appendChild(el("li", "muted", "ありません。"));
+                if (sel.done.length > 12) ula.appendChild(el("li", "muted", "ほか " + (sel.done.length - 12) + "件（完了一覧タブで検索できます）"));
+                l3.appendChild(ula);
+                r3.appendChild(el("h5", null, sel.name + "：いま残っている（" + sel.open.length + "件）"));
+                var ulb = el("ul", "an-list");
+                sel.open.slice().sort(function (a, b) { return b.age - a.age; }).forEach(function (x) {
+                  var li = el("li"); li.appendChild(el("span", "d", x.age + "日")); li.appendChild(el("span", "t", anOneLine(x.t.text)));
+                  li.appendChild(el("span", "m" + (x.t.deadline && x.t.deadline < today0 ? " warn" : ""), x.t.deadline && x.t.deadline < today0 ? "期限切れ" : x.t.wait ? x.t.wait.type + (x.t.wait.who ? "（" + x.t.wait.who + "）" : "") : x.t.urgent ? "最優先" : ""));
+                  ulb.appendChild(li);
+                });
+                if (!sel.open.length) ulb.appendChild(el("li", "muted", "ありません。"));
+                r3.appendChild(ulb);
+                two3.appendChild(l3); two3.appendChild(r3);
+                ksec.appendChild(two3);
+              }
+              ctg.appendChild(ksec);
+            }
+            // 時間がかかった完了・長く残っているもの
             var two2 = el("div", "an-two");
             var left = el("div"), right = el("div");
-            var kids = cur.g ? tagKids(cur.id) : [];
-            if (kids.length) {
-              left.appendChild(el("h5", null, "小タグ別（この期間の完了 ／ いま残り）"));
-              var kr = kids.map(function (k) {
-                var dn = cur.done.filter(function (x) { return (x.t.tags || []).indexOf(k.id) >= 0; }).length;
-                var op = cur.open.filter(function (x) { return (x.t.tags || []).indexOf(k.id) >= 0; }).length;
-                return { label: k.name, value: dn, dot: TAG_COLORS[cur.g.color % TAG_COLORS.length].bg, tip: "#" + cur.g.name + " › " + k.name + "：完了 " + dn + "件・いま残り " + op + "件", op: op };
-              });
-              var noneD = cur.done.filter(function (x) { return !kids.some(function (k) { return (x.t.tags || []).indexOf(k.id) >= 0; }); }).length;
-              var noneO = cur.open.filter(function (x) { return !kids.some(function (k) { return (x.t.tags || []).indexOf(k.id) >= 0; }); }).length;
-              if (noneD || noneO) kr.push({ label: "小タグなし", value: noneD, dot: "#eceff3", tip: "小タグなし：完了 " + noneD + "件・いま残り " + noneO + "件", op: noneO });
-              kr.sort(function (a, b) { return (b.value + b.op) - (a.value + a.op); });
-              var ul7 = el("ul", "an-list an-kidlist");
-              var mx = Math.max.apply(null, kr.map(function (z) { return z.value + z.op; }).concat([1]));
-              kr.forEach(function (z) {
-                var li = el("li");
-                li.title = z.tip;
-                li.appendChild(el("span", "t", z.label));
-                var bar = el("span", "an-kbar");
-                var b1 = el("i", "d"); b1.style.width = (z.value / mx * 100) + "%"; b1.style.background = col0;
-                var b2 = el("i", "o"); b2.style.width = (z.op / mx * 100) + "%"; b2.style.borderColor = col0;
-                bar.appendChild(b1); bar.appendChild(b2);
-                li.appendChild(bar);
-                li.appendChild(el("span", "m", z.value + " ／ " + z.op));
-                ul7.appendChild(li);
-              });
-              left.appendChild(ul7);
-            } else {
-              left.appendChild(el("h5", null, "時間がかかった完了"));
-              var ul8 = el("ul", "an-list");
-              cur.done.slice().sort(function (a, b) { return b.lead - a.lead; }).slice(0, 5).forEach(function (x) {
-                var li = el("li"); li.appendChild(el("span", "d", x.lead + "日")); li.appendChild(el("span", "t", anOneLine(x.t.text))); li.appendChild(el("span", "m", anShort(x.date))); ul8.appendChild(li);
-              });
-              if (!cur.done.length) ul8.appendChild(el("li", "muted", "この期間の完了はありません。"));
-              left.appendChild(ul8);
-            }
+            left.appendChild(el("h5", null, "時間がかかった完了"));
+            var ul8 = el("ul", "an-list");
+            cur.done.slice().sort(function (a, b) { return b.lead - a.lead; }).slice(0, 5).forEach(function (x) {
+              var li = el("li"); li.appendChild(el("span", "d", x.lead + "日")); li.appendChild(el("span", "t", anOneLine(x.t.text))); li.appendChild(el("span", "m", anShort(x.date))); ul8.appendChild(li);
+            });
+            if (!cur.done.length) ul8.appendChild(el("li", "muted", "この期間の完了はありません。"));
+            left.appendChild(ul8);
             right.appendChild(el("h5", null, "長く残っているもの"));
             var ul9 = el("ul", "an-list");
             cur.open.slice().sort(function (a, b) { return b.age - a.age; }).slice(0, 5).forEach(function (x) {
@@ -8168,15 +8274,17 @@
           }
           // 出力用
           anLast.tagRows = [["タグ", "完了", "前の期間", "新しく登録", "いま残り", "うち期限切れ", "相手待ち", "最優先（残り）"]].concat(rowsT.map(function (o) { return [o.name, o.done.length, o.prev, o.newN, o.open.length, o.late, o.wait, o.urg]; }));
-          var kidRows = [["中タグ", "小タグ", "完了", "いま残り"]];
+          var kidRows = [["中タグ", "小タグ", "完了", "前の期間", "いま残り", "期限切れ", "相手待ち", "日数（中央値）"]];
           tops.forEach(function (g) { tagKids(g.id).forEach(function (k) {
-            kidRows.push(["#" + g.name, k.name, done.filter(function (x) { return (x.t.tags || []).indexOf(k.id) >= 0; }).length, data.open.filter(function (x) { return (x.t.tags || []).indexOf(k.id) >= 0; }).length]);
+            var f = function (x) { return (x.t.tags || []).indexOf(k.id) >= 0; };
+            var kd = done.filter(f), ko = data.open.filter(f);
+            kidRows.push(["#" + g.name, k.name, kd.length, prevList.filter(f).length, ko.length, ko.filter(function (x) { return x.t.deadline && x.t.deadline < today0; }).length, ko.filter(function (x) { return !!x.t.wait; }).length, kd.length ? anMedian(kd.map(function (x) { return x.lead; })) : ""]);
           }); });
           anLast.kidRows = kidRows.length > 1 ? kidRows : null;
         })();
 
         // ---- いま残っているタスク ----
-        var c6 = anCard("いま長く残っているタスク", "期間に関係なく、現在の未完了（相手待ち含む " + data.open.length + "件）のうち登録が古い順。");
+        anCat = "open";         var c6 = anCard("いま長く残っているタスク", "期間に関係なく、現在の未完了（相手待ち含む " + data.open.length + "件）のうち登録が古い順。");
         var ul6 = el("ul", "an-list");
         var olds = data.open.slice().sort(function (a, b) { return b.age - a.age; }).slice(0, 6);
         if (!olds.length) ul6.appendChild(el("li", "muted", "未完了のタスクはありません。"));
@@ -8192,14 +8300,14 @@
 
         // ---- 手持ちの状態（いま） ----
         var ages = data.open.map(function (x) { return x.age; });
-        var cag = anCard("手持ちの状態（いま）", "現在の未完了 " + data.open.length + "件が、登録からどれくらい経っているか。");
+        anCat = "open";         var cag = anCard("手持ちの状態（いま）", "現在の未完了 " + data.open.length + "件が、登録からどれくらい経っているか。");
         cag.appendChild(data.open.length ? anHBars([["3日以内", 0, 3], ["4〜7日", 4, 7], ["8〜14日", 8, 14], ["15〜30日", 15, 30], ["1か月以上", 31, 1e9]].map(function (b) {
           var v = ages.filter(function (a) { return a >= b[1] && a <= b[2]; }).length; return { label: b[0], value: v, tip: b[0] + "：" + v + "件" };
         }), "件") : el("div", "an-empty", "未完了のタスクはありません。"));
         grid.appendChild(cag);
         // ---- 相手待ちの相手 ----
         var wOpen = data.open.filter(function (x) { return !!x.t.wait; });
-        var cw = anCard("いま相手待ちの相手", "誰のボールで止まっているか（" + wOpen.length + "件）。日数は待ち始めてから。");
+        anCat = "open";         var cw = anCard("いま相手待ちの相手", "誰のボールで止まっているか（" + wOpen.length + "件）。日数は待ち始めてから。");
         if (!wOpen.length) cw.appendChild(el("div", "an-empty", "相手待ちのタスクはありません。"));
         else {
           var byWho = {};
@@ -8220,7 +8328,7 @@
         var iqs = inqList().filter(function (x) { return x.date >= r.start && x.date <= r.end; });
         anLast.inq = iqs;
         if (iqs.length) {
-          var cq = anCard("問い合わせ（この期間 " + iqs.length + "件）", "種別・連絡手段・対応までの日数。問い合わせタブの記録から集計。", "span2");
+          anCat = "inq";           var cq = anCard("問い合わせ（この期間 " + iqs.length + "件）", "種別・連絡手段・対応までの日数。問い合わせタブの記録から集計。", "span2");
           var qk = {}, qv = {}, qdays = [], qtask = 0, qopen = 0;
           iqs.forEach(function (x) {
             (x.kinds || []).forEach(function (k) { qk[k] = (qk[k] || 0) + 1; }); qv[x.via] = (qv[x.via] || 0) + 1;
@@ -8244,7 +8352,7 @@
 
         // ---- 完了タスク一覧 ----
         if (done.length) {
-          var c7 = anCard("完了したタスクの一覧（" + done.length + "件）", "新しい順。CSVはExcelでそのまま開けます。", "span2");
+          anCat = "list";           var c7 = anCard("完了したタスクの一覧（" + done.length + "件）", "新しい順。CSVはExcelでそのまま開けます。", "span2");
           var sb = el("div", "an-search");
           var q = document.createElement("input");
           q.type = "search";
@@ -9801,6 +9909,7 @@
 
   /* ---- 更新情報（アップデートのお知らせ） ---- */
   var UPDATES = [
+    { v: "2026-12-09m", d: "12/9", t: "分析をタブで見やすく・小タグごと", items: ["分析を「まとめ・タグ別・時間・締切・残り・相手待ち・問い合わせ・完了一覧」のタブで切り替え", "タグ別で小タグごとの件数・残り・期限切れ・日数を表示。小タグを押すと、そのタスクの一覧（例：修理 → 依頼先の会社ごと）"] },
     { v: "2026-12-09l", d: "12/9", t: "タグの付け外し・タスク検索", items: ["小タグはいくつでも選べます（同じ中タグの小タグは「#justDB › 受注入口・パネル」のようにまとめて表示）", "タスク検索：タイトル・メモ・子タスク・タグ・相手の名前から探せます。ほかの日のページ（完了したものも）も下に一覧で出て、押すとそのページへ移動", "タスクにカーソルを合わせると、タグの横に「＋」が出ます。押すとその場でタグを追加できます（タグがないタスクはタイトルの横に「＋タグ」）", "タグにカーソルを合わせると右上に「×」。押すとそのタグだけ外せます"] },
     { v: "2026-12-09k", d: "12/9", t: "分析の期間を自由に・更新情報", items: ["分析の「1年」を1月〜12月に", "分析に「期間指定」：いつから〜いつまでを自由に（今月・先月・直近3か月・今年・今期・前期のボタン付き）", "アップデートがあると、このお知らせが出るように（設定の「更新情報」でいつでも見られます）"] },
     { v: "2026-12-09j", d: "12/9", t: "設定メニュー・タグごとの分析", items: ["設定の左メニューを短い名前とグループ（見た目・自動化・データ・管理）で整理", "分析に「タグごとに見る」：タグ別の完了・残り・期限切れ、小タグ別、長く残っているもの"] },
