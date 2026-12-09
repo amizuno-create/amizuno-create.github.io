@@ -2541,7 +2541,7 @@
       「本日終了」を押し間違えたら、「取り消し」ボタン（終了後に黄色く押せるようになります）で前日に戻せます（翌日に追加・変更した分は残ります）。<br>
       「⚙ 設定 → 日付の自動切り替え」をオンにすると、決めた時刻（初めは5:00）を過ぎたら自動で「本日終了」し、未完了を新しい日に持ち越します。休みの曜日・祝日・指定した休みの日は切り替えず、次の出勤日に切り替えます。<br>
       「⚙ 設定 → メールからタスク」で、件名に決めた言葉（例：NG報告）が入ったGmailを自動でタスクにできます。設定は一人ひとりのアカウントごとです。①自分のGoogleアカウントでログイン → ②「今すぐ確認」を押す → ③Googleの画面で「Gmailの読み取り」を許可、の3手順で使えます。アプリを開いたとき・開いている間は10分ごとに確認します。<br>
-      <span class="ver">ver 2026-12-09c（メールからタスク：アカウントごと・使い方を表示）</span><br>
+      <span class="ver">ver 2026-12-09e（月のまとめは必要なときだけ・はじめにの説明）</span><br>
       Googleでログインすると、各自のGoogleドライブに保存され、PC・携帯のどの端末でも同じ内容が表示されます（3人それぞれのアカウントで各自のタスクのみ表示）。
     </p>
   </div>
@@ -5798,6 +5798,13 @@
 
     // 月表示ではまとめ
     if (inqState.mode === "month") {
+      var showSum = prefGet("inqSum") === "1";
+      var sumBtn = el("button", "fchip" + (showSum ? " on" : ""), showSum ? "まとめを閉じる" : "月のまとめ");
+      sumBtn.title = "この月の件数・種別・連絡手段・多かった人のまとめ文";
+      sumBtn.addEventListener("click", function () { prefSet("inqSum", showSum ? "0" : "1"); renderInquiries(); });
+      var qx = fl.querySelector(".iq-search"); fl.insertBefore(sumBtn, qx);
+    }
+    if (inqState.mode === "month" && prefGet("inqSum") === "1") {
       var sm = el("div", "iq-summary");
       var pre = el("pre", null, inqSummaryText(inRange, inqRangeLabel(r)));
       sm.appendChild(pre);
@@ -6531,7 +6538,7 @@
     var seen = {}; (state.mailSeen || []).forEach(function (id) { seen[id] = 1; });
     var have = {}; Object.keys(state.days).forEach(function (d) { (state.days[d] || []).forEach(function (t) { have[t.id] = 1; }); });
     var after = Math.floor((c.since || Date.now()) / 1000);
-    var added = 0;
+    var added = 0, matched = 0, already = 0;
     var gfetch = function (u) {
       return fetch("https://gmail.googleapis.com/gmail/v1/users/me/" + u, { headers: { Authorization: "Bearer " + auth.token } }).then(function (r) {
         if (r.ok) return r.json();
@@ -6547,13 +6554,17 @@
       chain = chain.then(function () {
         var q = 'subject:"' + rule.word.replace(/"/g, "") + '" after:' + after;
         return gfetch("messages?maxResults=30&q=" + encodeURIComponent(q)).then(function (j) {
-          var ids = (j.messages || []).map(function (m) { return m.id; }).filter(function (id) { return !seen[id] && !have["mail-" + id]; });
+          var skip = {}; (state.mailSkip || []).forEach(function (id) { skip[id] = 1; });
+          var allIds = (j.messages || []).map(function (m) { return m.id; }).filter(function (id) { return !skip[id]; });
+          var ids = allIds.filter(function (id) { return !seen[id] && !have["mail-" + id]; });
+          already += allIds.length - ids.length;
           return ids.reverse().reduce(function (pp, id) {
             return pp.then(function () {
               return gfetch("messages/" + id + "?format=metadata&metadataHeaders=Subject&metadataHeaders=From&metadataHeaders=Date").then(function (m) {
                 var h = {}; ((m.payload && m.payload.headers) || []).forEach(function (x) { h[x.name.toLowerCase()] = x.value; });
                 var subj = h.subject || "(件名なし)";
-                if (subj.indexOf(rule.word) < 0) { seen[id] = 1; (state.mailSeen = state.mailSeen || []).push(id); return; }
+                if (subj.indexOf(rule.word) < 0) { (state.mailSkip = state.mailSkip || []).push(id); if (state.mailSkip.length > 600) state.mailSkip = state.mailSkip.slice(-600); return; }
+                matched++;
                 var from = (h.from || "").replace(/<[^>]*>/, "").replace(/"/g, "").trim();
                 var when = m.internalDate ? new Date(+m.internalDate) : null;
                 var memo = "【メール】" + from + (when ? "　" + (when.getMonth() + 1) + "/" + when.getDate() + " " + pad(when.getHours()) + ":" + pad(when.getMinutes()) : "") + "\n" + (m.snippet || "").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").slice(0, 200) + "\nhttps://mail.google.com/mail/u/0/#all/" + (m.threadId || id);
@@ -6571,7 +6582,10 @@
       mailBusy = false;
       if (state.mailSeen && state.mailSeen.length > 600) state.mailSeen = state.mailSeen.slice(-600);
       state.mail = state.mail || {}; state.mail.last = Date.now();
-      mailMsg = "最終確認 " + new Date().toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" }) + (added ? "・" + added + "件をタスクに追加" : "・新しいメールなし");
+      var sinceTxt = new Date(c.since || Date.now()).toLocaleDateString("ja-JP", { month: "numeric", day: "numeric" });
+      mailMsg = "最終確認 " + new Date().toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) + "（" + sinceTxt + "以降のメール）"
+        + (added ? "・" + added + "件をタスクに追加" : "・新しく追加するメールなし")
+        + (already ? "（取り込み済み " + already + "件）" : "");
       if (added) { save(); render(); inqToast("メールから " + added + "件をタスクに追加しました"); } else saveLocalOnly();
       return added;
     }, function (e) {
@@ -6673,11 +6687,66 @@
       var past = el("button", "tool-btn", "過去7日分も確認");
       past.title = "つなぐ前に届いていたメールも、7日前までさかのぼってタスクにします";
       past.addEventListener("click", function () { state.mail.since = Date.now() - 7 * 24 * 3600e3; save(); runCheck(past); });
-      ctl.appendChild(now); ctl.appendChild(past); rows.appendChild(ctl);
+      var again = el("button", "tool-btn", "取り込み済みも入れ直す");
+      again.title = "一度取り込んだあと消したタスクも、もう一度入れ直します（今あるタスクは二重になりません）";
+      again.addEventListener("click", function () { state.mailSeen = []; save(); runCheck(again); });
+      ctl.appendChild(now); ctl.appendChild(past); ctl.appendChild(again); rows.appendChild(ctl);
       rows.appendChild(el("div", "auto-status mail-status", mailMsg || (cfg.last ? "最終確認 " + new Date(cfg.last).toLocaleString("ja-JP", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "まだ確認していません")));
       rows.appendChild(el("p", "muted", "同じメールが二重に入ることはありません。タスクのメモに、差出人・日時・本文の冒頭・Gmailで開くリンクが入ります。"));
     }
     draw();
+  }
+
+  /* ---- はじめに（初期設定とGoogle連携の説明） ---- */
+  function fillSetupPane(c) {
+    c.appendChild(el("h4", "set-h", "はじめに：初期設定とGoogle連携"));
+    function sec(title, items, note, open, cls) {
+      var d = el("details", "how-box" + (cls ? " " + cls : "")); if (open) d.open = true;
+      d.appendChild(el("summary", null, title));
+      var ol = el("ol"); items.forEach(function (t) { ol.appendChild(el("li", null, t)); }); d.appendChild(ol);
+      if (note) d.appendChild(el("p", "muted", note));
+      c.appendChild(d);
+    }
+    sec("1. 使い始める（全員）", [
+      "アプリのページを開き、「Googleでログイン」を押して自分のGoogleアカウントを選びます（初回だけ「許可」の画面が出ます）。",
+      "ログインすると、タスクや問い合わせは自分のGoogleドライブの「このアプリ専用の場所」に保存され、PC・スマホのどこからでも同じ内容が見られます。ほかの人のデータは見えません。",
+      "一度ログインした端末では、次から自動で前回のアカウントで開きます。1時間ほどたつと右上に「再接続」が出るので、押すだけでつながります。",
+      "共用のパソコンでは、使い終わったら右上の「ログアウト」を押してください。"
+    ], "ログインせずに「この端末だけで使う」こともできますが、その場合はその端末のブラウザにしか保存されません。", true);
+    sec("2. 自分用の初期設定（全員・設定画面から）", [
+      "デザイン：「畑」か「シンプル」を選ぶ。",
+      "色のテーマ：好きな配色を選ぶ（「季節で自動」なら行事の月に色が変わる）。",
+      "タグ：よく使う分野（例：justDB・NIKAGO）を作り、色を選ぶ。",
+      "日付の自動切り替え：毎朝自動でページを進めたい人はオンにして、時刻と休みの曜日を選ぶ。",
+      "メールからタスク：特定の件名のメールをタスクにしたい人は、言葉を入れて「今すぐ確認」→ Gmailの読み取りを許可。",
+      "LINE WORKS連携：LINE WORKSの予定をカレンダーに出したい人は、自分のカレンダーのiCal URLを入れる。",
+      "過去のデータ：これまでのタスクや問い合わせは「データの取り込み」からExcel・CSVで入れられる。"
+    ], "どれもあとから変えられます。必要なものだけで大丈夫です。", false);
+    var forAdmin = !auth.account || isAdmin();
+    if (forAdmin) {
+      sec("3. Google Cloud の準備（管理者・最初に1回だけ）", [
+        "Google Cloud Console（console.cloud.google.com）で、このアプリ用のプロジェクトを開く（なければ作る）。",
+        "「APIとサービス → ライブラリ」で次を有効にする：Google Drive API（保存・同期・スプレッドシート出力）、Gmail API（メールからタスク）。",
+        "「Google Auth Platform（OAuth同意画面）」を設定する：アプリ名・サポートメールを入れ、「データアクセス」に次のスコープを追加：drive.appdata（保存）、drive.file（スプレッドシート出力）、gmail.readonly（メールからタスク）、openid・email・profile。",
+        "「クライアント」で「ウェブアプリケーション」のOAuthクライアントIDを作り、「承認済みのJavaScript生成元」に https://amizuno-create.github.io を登録。できたクライアントIDを index.html に設定（設定済みなら不要）。",
+        "公開ステータスが「テスト」の間は、「対象 → テストユーザー」に使う人全員のGmailアドレスを登録する（登録されていない人はログインできない）。",
+        "人数が増えたり、テストユーザーの登録をなくしたい場合は「本番環境に公開」する。gmail.readonly を使う場合はGoogleの審査が必要になるため、社内（Google Workspace）なら対象を「内部」にする方法もある。"
+      ], "ここまでで、全員がログイン・同期・スプレッドシート出力・メールからタスクを使えるようになります。", false, "admin");
+      sec("4. チームで使うための設定（管理者）", [
+        "設定 →「管理者設定」で、管理者のメールアドレス・部署共通のタグを決め、「設定ファイルを保存」で team-config.json を作る。",
+        "team-config.json を index.html と同じGitHubのリポジトリにアップロードすると、全員に反映される（一般ユーザーはデザイン・色・自分のタグだけ変更できる）。",
+        "勤務場所・問い合わせの「何で」「種別」の選択肢は、設定 →「選択肢の編集」で直してから、もう一度 team-config.json を保存・アップロードする。",
+        "みんなの収穫（畑デザインでチームの収穫数を表示）を使う場合は、harvest-board.gs をスプレッドシートのApps Scriptに貼ってウェブアプリとして公開し、URLと合言葉を設定する。",
+        "アプリを更新したときは、index.html（と claude-guide.md）をGitHubに上書きし、各自 Ctrl+F5 で再読み込み。バージョンは「？」の一番下で確認できる。"
+      ], "", false, "admin");
+    }
+    sec("うまくいかないとき", [
+      "ログインできない：管理者に、テストユーザーに自分のメールアドレスが入っているか確認してもらう。",
+      "「未同期・再接続」と出る：そこを押すと1回でつながります。",
+      "データが見当たらない：設定 →「データの取り込み」の一番下「この端末に残っている控えから戻す」で戻せることがあります。",
+      "メールからタスクでエラー：一番下に出るメッセージを管理者に伝える（Gmail APIが有効でない・許可が足りない、など）。",
+      "古い画面のまま：Ctrl+F5 で再読み込みし、「？」の一番下のバージョンを確認。"
+    ], "", false);
   }
   var paneTarget = null; // 設定画面の右側に、ほかの設定画面を表示するための入れ物
   function openSettings(secId) {
@@ -6696,6 +6765,7 @@
     document.body.appendChild(modalEl);
 
     var secs = [
+      { id: "setup", icon: "help", label: "はじめに（初期設定）", build: function (c) { fillSetupPane(c); } },
       { id: "design", icon: "sprout", label: "デザイン", build: function (c) {
         c.appendChild(el("h4", "set-h", "デザイン"));
         var row = el("div", "design-opts");
@@ -6750,7 +6820,7 @@
       foot.appendChild(cp);
     }
     if (foot.childNodes.length) nav.appendChild(foot);
-    show(typeof secId === "string" ? secId : (prefGet("setSec") || "design"));
+    show(typeof secId === "string" ? secId : (prefGet("setSec") || "setup"));
   }
 
   /* ================= カレンダー（月・週）とメモ ================= */
