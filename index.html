@@ -2429,6 +2429,51 @@
   body.bulk-on .task .drag-handle, body.bulk-on .task > .cb, body.bulk-on .task .cb-wrap { display: none; }
   .task.bk-sel, .iq-row.bk-sel { background: color-mix(in srgb, #c0392b 10%, transparent) !important; outline: 1.5px solid color-mix(in srgb, #c0392b 45%, transparent); outline-offset: -1.5px; }
   .iq-list.bulk-on .iq-row:not(.iq-head) > *:not(.bk-cb) { pointer-events: none; }
+
+  /* 中タグ・小タグ */
+  .tag-chip .tc-sub { font-weight: 700; }
+  .tag-check.tag-sub, .add-tag-item.tag-sub { padding-left: 22px; }
+  .tag-check.tag-sub .tag-chip, .add-tag-item.tag-sub .tag-chip { font-size: 11.5px; }
+  .tag-pick-list { max-height: 300px; overflow: auto; }
+  .fchip.fchip-sub { font-size: 11.5px; padding-top: 2px; padding-bottom: 2px; border-style: dashed; }
+  .tag-parent-sel { max-width: 150px; font: inherit; font-size: 12px; padding: 4px; border: 1px solid var(--line, #d8dde3); border-radius: 6px; background: var(--card, #fff); color: inherit; }
+  .m-item.tag-row { grid-template-columns: 118px minmax(0, 1fr) auto auto auto auto; }
+  .m-item.tag-row.tag-sub-row { grid-template-columns: 118px minmax(0, 1fr) auto auto; padding: 6px 0; border-top: 0; }
+  .m-item.tag-sub-row .sub-head { display: flex; align-items: center; gap: 6px; padding-left: 14px; min-width: 0; overflow: hidden; }
+  .m-item.tag-sub-row .sub-head .tag-chip { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .m-item.tag-sub-row .sub-mark { color: var(--muted, #999); }
+  .m-item.tag-row.sub-add { grid-template-columns: 118px minmax(0, 1fr) auto; }
+  .m-item.sub-add .sub-mark { padding-left: 14px; }
+  .tag-help { margin: 0 0 8px; font-size: 12px; }
+
+  /* タグ管理（カード） */
+  .tg-cards { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+  .tg-card { border: 1px solid var(--line, #e3e6ea); border-left: 4px solid; border-radius: 10px; padding: 10px 12px; background: var(--card, #fff); }
+  .tg-head { display: flex; align-items: center; gap: 10px; }
+  .tg-swatch { width: 30px; height: 30px; flex: 0 0 auto; border-radius: 8px; border: 0; font-weight: 800; font-size: 14px; cursor: pointer; }
+  .tg-swatch:hover { outline: 2px solid currentColor; outline-offset: 1px; }
+  .tg-name { flex: 1; min-width: 0; font: inherit; font-weight: 700; font-size: 15px; border: 1px solid transparent; border-radius: 6px; padding: 4px 6px; background: transparent; color: inherit; }
+  .tg-name:hover, .tg-name:focus { border-color: var(--line, #d8dde3); background: var(--card, #fff); }
+  .tg-count { font-size: 12px; color: var(--muted, #888); white-space: nowrap; }
+  .tg-del { border: 0; background: transparent; color: var(--muted, #999); cursor: pointer; padding: 4px; border-radius: 6px; display: inline-flex; }
+  .tg-del:hover:not(:disabled) { color: #c0392b; background: color-mix(in srgb, #c0392b 8%, transparent); }
+  .tg-del:disabled { opacity: .3; cursor: default; }
+  .tg-pal { margin: 8px 0 0 40px; }
+  .tg-kids { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0 0 40px; }
+  .tg-kid { display: inline-flex; align-items: center; border-radius: 999px; font-size: 12.5px; font-weight: 600; padding: 0 4px 0 2px; }
+  .tg-kid-name { border: 0; background: transparent; color: inherit; font: inherit; padding: 4px 4px 4px 8px; cursor: text; }
+  .tg-kid-n { font-size: 11px; opacity: .65; font-weight: 500; margin-right: 2px; }
+  .tg-kid-x { border: 0; background: transparent; color: inherit; opacity: .45; cursor: pointer; font-size: 14px; line-height: 1; padding: 2px 5px; border-radius: 999px; }
+  .tg-kid-x:hover { opacity: 1; background: rgba(0,0,0,.08); }
+  .tg-kid-add { border: 1px dashed var(--line, #c9ced4); background: transparent; color: var(--muted, #888); border-radius: 999px; font: inherit; font-size: 12.5px; padding: 3px 10px; cursor: pointer; }
+  .tg-kid-add:hover { color: inherit; border-color: currentColor; }
+  .tg-kid-in { font: inherit; font-size: 12.5px; padding: 4px 10px; border: 1px solid var(--blue-700, #1f4e3d); border-radius: 999px; width: 170px !important; flex: 0 0 auto; outline: none; background: var(--card, #fff); color: inherit; }
+
+  .tag-pick-list { display: flex; flex-direction: column; gap: 6px; max-height: 320px; overflow: auto; margin: 4px 0 10px; }
+  .tp-grp .tag-check { padding: 2px 0; }
+  .tp-kids { display: flex; flex-wrap: wrap; gap: 5px; margin: 3px 0 4px 24px; }
+  .tp-kid { border: 1.5px solid; border-radius: 999px; font: inherit; font-size: 12px; font-weight: 600; padding: 2px 10px; cursor: pointer; background: transparent; }
+  .tp-kid:hover { filter: brightness(.95); }
 </style>
 <script src="https://accounts.google.com/gsi/client" async></script>
 </head>
@@ -2570,7 +2615,7 @@
       「本日終了」を押し間違えたら、「取り消し」ボタン（終了後に黄色く押せるようになります）で前日に戻せます（翌日に追加・変更した分は残ります）。<br>
       「⚙ 設定 → 日付の自動切り替え」をオンにすると、決めた時刻（初めは5:00）を過ぎたら自動で「本日終了」し、未完了を新しい日に持ち越します。休みの曜日・祝日・指定した休みの日は切り替えず、次の出勤日に切り替えます。<br>
       「⚙ 設定 → メールからタスク」で、件名に決めた言葉（例：NG報告）が入ったGmailを自動でタスクにできます。設定は一人ひとりのアカウントごとです。①自分のGoogleアカウントでログイン → ②「今すぐ確認」を押す → ③Googleの画面で「Gmailの読み取り」を許可、の3手順で使えます。アプリを開いたとき・開いている間は10分ごとに確認します。<br>
-      <span class="ver">ver 2026-12-09g（一括削除ボタン）</span><br>
+      <span class="ver">ver 2026-12-09i（タグ画面を見やすく）</span><br>
       Googleでログインすると、各自のGoogleドライブに保存され、PC・携帯のどの端末でも同じ内容が表示されます（3人それぞれのアカウントで各自のタスクのみ表示）。
     </p>
   </div>
@@ -2924,26 +2969,60 @@
     return null;
   }
 
-  function createTag(name) {
+  // 中タグ（これまでのタグ）と、その下に付ける小タグ（parent に中タグのID）
+  function tagParent(tag) { return tag && tag.parent ? findTag(tag.parent) : null; }
+  function tagLabel(tag) { var p = tagParent(tag); return p ? p.name + " › " + tag.name : tag.name; }
+  function tagKids(id) { return state.tags.filter(function (g) { return g.parent === id; }); }
+  function tagTops() { return state.tags.filter(function (g) { return !tagParent(g); }); }
+  function tagOrdered() { var out = []; tagTops().forEach(function (g) { out.push(g); tagKids(g.id).forEach(function (k) { out.push(k); }); }); return out; }
+  // タスクがこのタグを持つか（中タグは、その小タグが付いていても「持つ」）
+  function hasTag(t, id) {
+    var l = t.tags || [];
+    if (l.indexOf(id) >= 0) return true;
+    for (var i = 0; i < l.length; i++) { var g = findTag(l[i]); if (g && g.parent === id) return true; }
+    return false;
+  }
+  // 集計用：小タグは中タグにまとめる
+  function rootTagIds(ids) {
+    var out = [];
+    (ids || []).forEach(function (id) { var g = findTag(id); if (!g) return; var p = tagParent(g); var r = p ? p.id : g.id; if (out.indexOf(r) < 0) out.push(r); });
+    return out;
+  }
+  // 表示用：小タグが付いていれば、その中タグは重ねて出さない
+  function displayTagIds(ids) {
+    ids = (ids || []).filter(function (id) { return !!findTag(id); });
+    return ids.filter(function (id) { return !ids.some(function (x) { var g = findTag(x); return g && g.parent === id; }); });
+  }
+  function tagNames0(ids) { return tagNames(ids); }
+  function tagNames(ids) { return displayTagIds(ids).map(function (id) { return tagLabel(findTag(id)); }); }
+
+  function createTag(name, parentId) {
     name = (name || "").trim();
     if (!name) return null;
+    parentId = parentId || "";
+    if (parentId && !findTag(parentId)) parentId = "";
     for (var i = 0; i < state.tags.length; i++) {
-      if (state.tags[i].name === name) return state.tags[i];
+      if (state.tags[i].name === name && (state.tags[i].parent || "") === parentId) return state.tags[i];
     }
-    var tag = { id: newId(), name: name, color: state.tags.length % TAG_COLORS.length };
+    var tag = { id: newId(), name: name, color: parentId ? findTag(parentId).color : tagTops().length % TAG_COLORS.length };
+    if (parentId) tag.parent = parentId;
     state.tags.push(tag);
     return tag;
   }
 
-  function tagChip(tag) {
-    var c = TAG_COLORS[tag.color % TAG_COLORS.length];
+  function tagChip(tag, short) {
+    var p = tagParent(tag);
+    var c = TAG_COLORS[(p || tag).color % TAG_COLORS.length];
     var el = document.createElement("span");
-    el.className = "tag-chip";
+    el.className = "tag-chip" + (p ? " sub" : "");
     el.style.background = c.bg;
     el.style.color = c.fg;
-    el.textContent = "#" + tag.name;
+    if (p && short) el.textContent = tag.name;
+    else if (p) { el.appendChild(document.createTextNode("#" + p.name)); el.appendChild(el2("span", "tc-sub", " › " + tag.name)); }
+    else el.textContent = "#" + tag.name;
     return el;
   }
+  function el2(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
   function eachTask(fn) {
     Object.keys(state.days).forEach(function (k) {
@@ -2952,6 +3031,7 @@
   }
 
   function deleteTagEverywhere(id) {
+    tagKids(id).forEach(function (k) { deleteTagEverywhere(k.id); });
     state.tags = state.tags.filter(function (t) { return t.id !== id; });
     eachTask(function (t) {
       if (t.tags) t.tags = t.tags.filter(function (x) { return x !== id; });
@@ -3075,7 +3155,7 @@
     if (filter === "s:due") return !t.done && t.deadline === state.currentDate;
     if (filter === "s:late") return !t.done && !!t.deadline && t.deadline < state.currentDate;
     if (filter === "s:done") return !!t.done;
-    if (filter.indexOf("tag:") === 0) return (t.tags || []).indexOf(filter.slice(4)) >= 0;
+    if (filter.indexOf("tag:") === 0) return hasTag(t, filter.slice(4));
     return true;
   }
 
@@ -3534,7 +3614,7 @@
     var input = document.getElementById("taskInput");
     var ft = filter.indexOf("tag:") === 0 ? findTag(filter.slice(4)) : null;
     input.placeholder = ft
-      ? "タスクを入力 → タグ「#" + ft.name + "」付きで追加されます。追加(完了): Alt+Enter または「追加」ボタン"
+      ? "タスクを入力 → タグ「#" + tagLabel(ft) + "」付きで追加されます。追加(完了): Alt+Enter または「追加」ボタン"
       : "タスクを入力（改行して2行目以降はメモ）";
 
     var ul = document.getElementById("taskList");
@@ -3633,9 +3713,17 @@
     chip("すべて", "");
     var w = list.filter(isWaiting).length;
     if (w || filter === "wait") chip("相手待ち " + w, "wait");
-    state.tags.forEach(function (tag) {
-      var n = list.filter(function (t) { return !t.done && (t.tags || []).indexOf(tag.id) >= 0; }).length;
+    var fTag = filter.indexOf("tag:") === 0 ? findTag(filter.slice(4)) : null;
+    var fTop = fTag ? (tagParent(fTag) || fTag) : null;
+    tagTops().forEach(function (tag) {
+      var n = list.filter(function (t) { return !t.done && hasTag(t, tag.id); }).length;
       chip("#" + tag.name + (n ? " " + n : ""), "tag:" + tag.id);
+      // 中タグで絞っているときは、その小タグを横に出す
+      if (fTop === tag) tagKids(tag.id).forEach(function (k) {
+        var m = list.filter(function (t) { return !t.done && hasTag(t, k.id); }).length;
+        chip("› " + k.name + (m ? " " + m : ""), "tag:" + k.id);
+        box.lastChild.classList.add("fchip-sub");
+      });
     });
 
   }
@@ -6084,7 +6172,7 @@
     if (hi < 0) { res.error = "見出しの行に「タスク」（または 件名・内容）の列が見つかりません。"; return res; }
     var seen = {};
     Object.keys(state.days).forEach(function (d) { (state.days[d] || []).forEach(function (t) { seen[(t.text || "") + "|" + (t.done ? d : "")] = 1; }); });
-    var tagByName = {}; state.tags.forEach(function (g) { tagByName[g.name.replace(/^#/, "")] = g.id; });
+    var tagByName = {}; tagTops().forEach(function (g) { tagByName[g.name.replace(/^#/, "")] = g.id; });
     var today = state.currentDate;
     rows.slice(hi + 1).forEach(function (r) {
       var g = function (k) { return col[k] === undefined ? "" : r[col[k]]; };
@@ -6105,6 +6193,15 @@
       var tags = [];
       tkCell(g("tags")).split(/[\s,、・\/]+/).forEach(function (n) {
         n = n.replace(/^#/, "").trim(); if (!n) return;
+        var hp = n.split(/\s*[>＞›]\s*/);
+        if (hp.length > 1 && hp[0] && hp[1]) {
+          // 「中タグ>小タグ」
+          var before = state.tags.length;
+          var top = createTag(hp[0]); var sub = createTag(hp[1], top.id);
+          res.tagsNew += state.tags.length - before;
+          if (tags.indexOf(sub.id) < 0) tags.push(sub.id);
+          return;
+        }
         if (!tagByName[n]) { var tg = { id: newId(), name: n, color: state.tags.length % TAG_COLORS.length }; state.tags.push(tg); tagByName[n] = tg.id; res.tagsNew++; }
         if (tags.indexOf(tagByName[n]) < 0) tags.push(tagByName[n]);
       });
@@ -6373,7 +6470,7 @@
     // 部署共通タグ：なければ足す（名前でそろえる）
     (TEAMCFG.commonTags || []).forEach(function (ct) {
       var nm = String(ct.name || "").replace(/^#/, "").trim(); if (!nm) return;
-      var hit = state.tags.filter(function (g) { return g.name === nm; })[0];
+      var hit = state.tags.filter(function (g) { return g.name === nm && !g.parent; })[0];
       if (!hit) { state.tags.push({ id: newId(), name: nm, color: (ct.color | 0) % TAG_COLORS.length, common: true }); }
       else if (!hit.common) hit.common = true;
     });
@@ -6436,7 +6533,7 @@
       var s3 = sec("部署共通のタグ（全員に最初から入る）");
       var tagBox = el("div", "add-tag-list");
       var commonNames = (cfg.commonTags || []).map(function (t) { return t.name; });
-      state.tags.forEach(function (g) {
+      tagTops().forEach(function (g) {
         var lab = el("label", "add-tag-item"); var cb = document.createElement("input"); cb.type = "checkbox"; cb.value = g.id;
         cb.checked = !!g.common || commonNames.indexOf(g.name) >= 0;
         lab.appendChild(cb); lab.appendChild(tagChip(g)); tagBox.appendChild(lab);
@@ -6725,7 +6822,7 @@
         r.appendChild(ub);
         var tg = document.createElement("select"); tg.title = "付けるタグ";
         var o0 = document.createElement("option"); o0.value = ""; o0.textContent = "タグなし"; tg.appendChild(o0);
-        state.tags.forEach(function (g) { var o = document.createElement("option"); o.value = g.id; o.textContent = "#" + g.name; tg.appendChild(o); });
+        tagOrdered().forEach(function (g) { var o = document.createElement("option"); o.value = g.id; o.textContent = "#" + tagLabel(g); tg.appendChild(o); });
         tg.value = (rule.tags && rule.tags[0]) || "";
         tg.addEventListener("change", function () { var l = mailCfg().rules.slice(); l[i] = Object.assign({}, l[i], { tags: tg.value ? [tg.value] : [] }); state.mail.rules = l; save(); });
         r.appendChild(tg);
@@ -7437,7 +7534,7 @@
   function anCsv(rows) {
     var head = ["完了日", "タスク", "タグ", "登録日", "締切", "所要日数", "締切内", "最優先", "相手待ち"];
     var lines = [head].concat(rows.map(function (x) {
-      return [x.date, x.t.text, (x.t.tags || []).map(function (id) { var g = findTag(id); return g ? g.name : ""; }).filter(Boolean).join(" "),
+      return [x.date, x.t.text, tagNames(x.t.tags).join(" "),
         x.created, x.t.deadline || "", x.lead, x.onTime === null ? "" : (x.onTime ? "○" : "×"), x.t.urgent ? "最優先" : "", x.t.wait ? x.t.wait.type : ""];
     })).map(function (r) {
       return r.map(function (v) { v = String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(",");
@@ -7467,7 +7564,7 @@
       ["うち子タスクの完了", a.done.filter(function (x) { return !!x.t.isSub; }).length], ["いま残っているタスク", a.open.length]];
     var trend = [["期間", "登録", "完了"]].concat(a.bk.map(function (b, i) { return [b.tip, a.cNew[i], a.cDone[i]]; }));
     var tc = {};
-    a.done.forEach(function (x) { var ids = (x.t.tags || []).filter(function (id) { return !!findTag(id); }); if (!ids.length) ids = ["__none"]; ids.forEach(function (id) { tc[id] = (tc[id] || 0) + 1; }); });
+    a.done.forEach(function (x) { var ids = rootTagIds(x.t.tags); if (!ids.length) ids = ["__none"]; ids.forEach(function (id) { tc[id] = (tc[id] || 0) + 1; }); });
     var tags = [["分野（タグ）", "完了数", "割合（%）"]].concat(Object.keys(tc).sort(function (x, y) { return tc[y] - tc[x]; }).map(function (id) { var g = findTag(id); return [g ? "#" + g.name : "タグなし", tc[id], a.done.length ? Math.round(tc[id] / a.done.length * 100) : 0]; }));
     var wdn = ["月", "火", "水", "木", "金", "土", "日"], wd = [0, 0, 0, 0, 0, 0, 0];
     a.done.forEach(function (x) { wd[(parseDate(x.date).getDay() + 6) % 7]++; });
@@ -7475,11 +7572,11 @@
     var bins = [["当日", 0, 0], ["1〜2日", 1, 2], ["3〜6日", 3, 6], ["1〜2週間", 7, 13], ["2週間〜1か月", 14, 29], ["1か月以上", 30, 1e9]];
     var lead = [["完了までの日数", "件数"]].concat(bins.map(function (b) { return [b[0], a.leads.filter(function (l) { return l >= b[1] && l <= b[2]; }).length]; }));
     var list = [["完了日", "タスク", "メモ", "タグ", "登録日", "締切", "所要日数", "締切内", "最優先", "種類"]].concat(a.done.slice().sort(function (x, y) { return x.date < y.date ? -1 : 1; }).map(function (x) {
-      return [x.date, x.t.text, x.t.memo || "", (x.t.tags || []).map(function (id) { var g = findTag(id); return g ? g.name : ""; }).filter(Boolean).join(" "), x.created, x.t.deadline || "", x.lead, x.onTime === null ? "" : (x.onTime ? "○" : "×"), x.t.urgent ? "最優先" : "", x.t.isSub ? "子タスク" : "タスク"];
+      return [x.date, x.t.text, x.t.memo || "", tagNames(x.t.tags).join(" "), x.created, x.t.deadline || "", x.lead, x.onTime === null ? "" : (x.onTime ? "○" : "×"), x.t.urgent ? "最優先" : "", x.t.isSub ? "子タスク" : "タスク"];
     }));
     var open = [["残っているタスク", "登録からの日数", "状態", "締切"]].concat(a.open.slice().sort(function (x, y) { return y.age - x.age; }).map(function (x) { return [x.t.text, x.age, x.t.wait ? x.t.wait.type : "", x.t.deadline || ""]; }));
     var ts = {};
-    a.done.forEach(function (x) { var ids = (x.t.tags || []).filter(function (id) { return !!findTag(id); }); if (!ids.length) ids = ["__none"]; ids.forEach(function (id) { var o = ts[id] || (ts[id] = { n: 0, l: [], dl: 0, ok: 0 }); o.n++; o.l.push(x.lead); if (x.onTime !== null) { o.dl++; if (x.onTime) o.ok++; } }); });
+    a.done.forEach(function (x) { var ids = rootTagIds(x.t.tags); if (!ids.length) ids = ["__none"]; ids.forEach(function (id) { var o = ts[id] || (ts[id] = { n: 0, l: [], dl: 0, ok: 0 }); o.n++; o.l.push(x.lead); if (x.onTime !== null) { o.dl++; if (x.onTime) o.ok++; } }); });
     var tagDetail = [["分野", "完了数", "日数の中央値", "日数の平均", "締切内（%）", "締切あり"]].concat(Object.keys(ts).sort(function (x, y) { return ts[y].n - ts[x].n; }).map(function (id) { var g = findTag(id), o = ts[id]; return [g ? "#" + g.name : "タグなし", o.n, anMedian(o.l), Math.round(o.l.reduce(function (p, q) { return p + q; }, 0) / o.n * 10) / 10, o.dl ? Math.round(o.ok / o.dl * 100) : "", o.dl]; }));
     var inq = a.inq && a.inq.length ? [["日付", "何で", "誰", "種別", "内容", "状態", "完了日"]].concat(a.inq.map(function (x) { return [x.date, x.via, x.who, (x.kinds || []).join("・"), x.text, x.done ? "完了" : x.taskId ? "タスクで対応中" : "未対応", x.doneAt || ""]; })) : null;
     return { kpi: kpi, trend: trend, tags: tags, week: week, lead: lead, list: list, open: open, tagDetail: tagDetail, inq: inq };
@@ -7611,7 +7708,7 @@
           // ---- タグ別 ----
           var tagCount = {};
           done.forEach(function (x) {
-            var ids = (x.t.tags || []).filter(function (id) { return !!findTag(id); });
+            var ids = rootTagIds(x.t.tags);
             if (!ids.length) ids = ["__none"];
             ids.forEach(function (id) { tagCount[id] = (tagCount[id] || 0) + 1; });
           });
@@ -7660,7 +7757,7 @@
           // 分野別の詳細
           var tagStat = {};
           done.forEach(function (x) {
-            var ids = (x.t.tags || []).filter(function (id) { return !!findTag(id); }); if (!ids.length) ids = ["__none"];
+            var ids = rootTagIds(x.t.tags); if (!ids.length) ids = ["__none"];
             ids.forEach(function (id) { var o = tagStat[id] || (tagStat[id] = { n: 0, leads: [], dl: 0, ok: 0, urg: 0 }); o.n++; o.leads.push(x.lead); if (x.onTime !== null) { o.dl++; if (x.onTime) o.ok++; } if (x.t.urgent) o.urg++; });
           });
           var tagDetail = Object.keys(tagStat).map(function (id) { var g = findTag(id), o = tagStat[id]; return { name: g ? "#" + g.name : "タグなし", n: o.n, med: med(o.leads), avg: o.leads.reduce(function (a, b) { return a + b; }, 0) / o.n, ok: o.dl ? Math.round(o.ok / o.dl * 100) : null, dl: o.dl, urg: o.urg }; }).sort(function (a, b) { return b.n - a.n; });
@@ -7812,7 +7909,7 @@
             var k = q.value.trim().toLowerCase();
             return done.filter(function (x) {
               if (!k) return true;
-              var tagNames = (x.t.tags || []).map(function (id) { var g = findTag(id); return g ? g.name : ""; }).join(" ");
+              var tagNames = tagNames0(x.t.tags).join(" ");
               return (x.t.text + " " + (x.t.memo || "") + " " + tagNames).toLowerCase().indexOf(k) >= 0;
             }).sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
           };
@@ -7831,7 +7928,7 @@
               li.appendChild(el("span", "t", x.t.text));
               var meta = [];
               if (x.t.urgent) meta.push("最優先");
-              (x.t.tags || []).forEach(function (id) { var g = findTag(id); if (g) meta.push("#" + g.name); });
+              tagNames(x.t.tags).forEach(function (n) { meta.push("#" + n); });
               meta.push(x.lead ? x.lead + "日" : "当日");
               li.appendChild(el("span", "m", meta.join(" ")));
               ul.appendChild(li);
@@ -8071,7 +8168,7 @@
       wi.title = (t.wait.since ? formatDue(t.wait.since) + " から" : "") + t.wait.type;
       meta.appendChild(wi);
     }
-    (t.tags || []).forEach(function (id) {
+    displayTagIds(t.tags).forEach(function (id) {
       var tag = findTag(id);
       if (!tag) return;
       var c = tagChip(tag);
@@ -8244,7 +8341,7 @@
       item("calendar", farmMode() ? "収穫予定日（締切）" : "締切日", t.deadline ? formatDue(t.deadline) : "なし", function () { openPopover(anchor, function (q) { fillDuePop(q, t); }); });
       item("hourglass", "相手待ち・保留", t.wait ? t.wait.type + (t.wait.who ? "（" + t.wait.who + "）" : "") : "", function () { openPopover(anchor, function (q) { fillWaitPop(q, t.id); }); });
       item("subtask", "子タスクを追加", t.subs && t.subs.length ? t.subs.length + "件" : "", function () { subFocus = t.id; expandedIds[t.id] = true; render(); });
-      item("tag", "タグ", (t.tags || []).map(function (id) { var g = findTag(id); return g ? "#" + g.name : ""; }).filter(Boolean).join(" "), function () { openPopover(anchor, function (q) { fillTagPop(q, t.id); }); });
+      item("tag", "タグ", tagNames(t.tags).map(function (n) { return "#" + n; }).join(" "), function () { openPopover(anchor, function (q) { fillTagPop(q, t.id); }); });
       item(t.later ? "coffee" : "flag", "優先度", t.urgent ? "最優先" : t.later ? "時間があるとき" : "ふつう", function () { openPopover(anchor, function (q) { fillPrioPop(q, prioOf(t), function (k) { var x = findTask(t.id); if (x) { setPrio(x, k); save(); render(); if (k !== "normal") motionPop(x.id); } }); }); });
       item("x", "削除", "", function () { deleteTask(t.id); }, "danger");
     });
@@ -8375,6 +8472,44 @@
     who.addEventListener("keydown", function (e) { if (e.key === "Enter") ok.click(); });
   }
 
+  // 新しく作るタグを「中タグ」にするか、どの中タグの「小タグ」にするか
+  function parentSelect(sel) {
+    var s0 = document.createElement("select");
+    s0.className = "tag-parent-sel"; s0.title = "中タグとして作るか、どの中タグの下（小タグ）に作るか";
+    var o = document.createElement("option"); o.value = ""; o.textContent = "中タグとして"; s0.appendChild(o);
+    tagTops().forEach(function (g) { var o2 = document.createElement("option"); o2.value = g.id; o2.textContent = "#" + g.name + " の小タグ"; s0.appendChild(o2); });
+    if (sel) s0.value = sel;
+    return s0;
+  }
+  // タグを選ぶ一覧：中タグはチェック、その小タグは下に小さなチップで並べる（色は中タグと同じ）
+  function tagPickList(isOn, toggle) {
+    var box = el("div", "tag-pick-list");
+    tagTops().forEach(function (tag) {
+      var col = TAG_COLORS[tag.color % TAG_COLORS.length];
+      var grp = el("div", "tp-grp");
+      var lab = el("label", "tag-check");
+      var cb = el("input"); cb.type = "checkbox"; cb.checked = isOn(tag.id);
+      cb.addEventListener("change", function () { toggle(tag.id); });
+      lab.appendChild(cb); lab.appendChild(tagChip(tag));
+      grp.appendChild(lab);
+      var kids = tagKids(tag.id);
+      if (kids.length) {
+        var kr = el("div", "tp-kids");
+        kids.forEach(function (k) {
+          var on = isOn(k.id);
+          var b = el("button", "tp-kid" + (on ? " on" : ""), (on ? "✓ " : "") + k.name);
+          b.type = "button";
+          b.style.color = col.fg; b.style.borderColor = on ? col.fg : col.bg; b.style.background = on ? col.bg : "transparent";
+          b.title = "#" + tag.name + " › " + k.name;
+          b.addEventListener("click", function () { toggle(k.id); });
+          kr.appendChild(b);
+        });
+        grp.appendChild(kr);
+      }
+      box.appendChild(grp);
+    });
+    return box;
+  }
   // 🏷 タグ
   function fillTagPop(p, taskId) {
     var t = findTask(taskId);
@@ -8382,27 +8517,16 @@
     p.innerHTML = "";
     p.appendChild(el("h4", null, "タグ"));
     if (!state.tags.length) p.appendChild(el("p", "muted", "まだタグがありません。下で作成してください。"));
-    state.tags.forEach(function (tag) {
-      var lab = el("label", "tag-check");
-      var cb = el("input");
-      cb.type = "checkbox";
-      cb.checked = (t.tags || []).indexOf(tag.id) >= 0;
-      cb.addEventListener("change", function () {
-        toggleTaskTag(taskId, tag.id);
-        fillTagPop(p, taskId);
-      });
-      lab.appendChild(cb);
-      lab.appendChild(tagChip(tag));
-      p.appendChild(lab);
-    });
+    p.appendChild(tagPickList(function (id) { return (t.tags || []).indexOf(id) >= 0; }, function (id) { toggleTaskTag(taskId, id); fillTagPop(p, taskId); }));
     var row = el("div", "new-tag-row");
     var inp = el("input");
     inp.type = "text";
     inp.placeholder = "新しいタグ名";
+    var par = parentSelect();
     var add = el("button", "btn", "作成して付ける");
     p._onDismiss = function () { if (inp.value.trim()) doAdd(); };
     function doAdd() {
-      var tag = createTag(inp.value);
+      var tag = createTag(inp.value, par.value);
       if (!tag) return;
       if (!t.tags) t.tags = [];
       if (t.tags.indexOf(tag.id) < 0) t.tags.push(tag.id);
@@ -8415,6 +8539,7 @@
     add.addEventListener("click", doAdd);
     inp.addEventListener("keydown", function (e) { if (e.key === "Enter") doAdd(); });
     row.appendChild(inp);
+    if (tagTops().length) row.appendChild(par);
     row.appendChild(add);
     p.appendChild(row);
     var manage = el("button", "link-btn", "タグの名前・色を管理…");
@@ -8464,61 +8589,106 @@
   }
 
   function openTagManager() {
+    var subOpen = "", palOpen = "", renaming = "";
     openModal("タグ管理", function fill(c) {
       c.innerHTML = "";
-      var ul = el("ul", "m-list");
-      if (!state.tags.length) ul.appendChild(el("li", "muted", "タグはまだありません。"));
-      state.tags.forEach(function (tag) {
-        var li = el("li", "m-item");
+      c.appendChild(el("p", "muted tag-help", "タグは「中タグ」と、その下の「小タグ」の2段です。中タグで絞り込むと、小タグが付いたタスクも出ます。"));
+      var wrap = el("div", "tg-cards");
+      if (!state.tags.length) wrap.appendChild(el("p", "muted", "タグはまだありません。下で作成してください。"));
+      function countOf(id) { var n = 0; eachTask(function (t) { if (hasTag(t, id)) n++; }); return n; }
+      function refocus(sel) { var a = c.querySelector(sel); if (a) a.focus(); }
+      tagTops().forEach(function (tag) {
+        var col = TAG_COLORS[tag.color % TAG_COLORS.length];
         var locked = tag.common && teamLocked();
-        li.classList.add("tag-row");
-        var prev = tagChip(tag); prev.classList.add("tag-prev");
-        li.appendChild(prev);
-        var name = el("input", "grow");
-        name.type = "text";
-        name.value = tag.name;
+        var card = el("div", "tg-card");
+        card.style.borderLeftColor = col.fg;
+        // 1段目：色・名前・件数・操作
+        var hd = el("div", "tg-head");
+        var sw = el("button", "tg-swatch", "A");
+        sw.type = "button"; sw.style.background = col.bg; sw.style.color = col.fg;
+        sw.title = "色を変える";
+        sw.addEventListener("click", function () { palOpen = palOpen === tag.id ? "" : tag.id; fill(c); });
+        hd.appendChild(sw);
+        var name = el("input", "tg-name");
+        name.type = "text"; name.value = tag.name;
         if (locked) { name.disabled = true; name.title = "部署共通のタグ（管理者が設定）"; }
-        name.addEventListener("change", function () {
-          var v = name.value.trim();
-          if (v) { tag.name = v; save(); render(); }
-          else name.value = tag.name;
-        });
-        li.appendChild(name);
-        var n = 0;
-        eachTask(function (t) { if ((t.tags || []).indexOf(tag.id) >= 0) n++; });
-        li.appendChild(el("span", "muted", n + "件"));
-        if (tag.common) li.appendChild(el("span", "common-badge", "共通"));
-        var del = el("button", "mini-btn", "削除");
-        if (locked) { del.disabled = true; del.title = "部署共通のタグは削除できません"; }
+        name.addEventListener("change", function () { var v = name.value.trim(); if (v) { tag.name = v; save(); render(); } else name.value = tag.name; });
+        hd.appendChild(name);
+        if (tag.common) hd.appendChild(el("span", "common-badge", "共通"));
+        hd.appendChild(el("span", "tg-count", countOf(tag.id) + "件"));
+        var del = el("button", "tg-del"); del.type = "button"; del.innerHTML = icoHTML("trash", 15); del.title = locked ? "部署共通のタグは削除できません" : "この中タグを削除";
+        if (locked) del.disabled = true;
         del.addEventListener("click", function () {
-          if (!window.confirm("タグ「" + tag.name + "」を削除します。\nタスク自体は消えず、タグだけ外れます。よろしいですか？")) return;
-          deleteTagEverywhere(tag.id);
-          save(); render(); fill(c);
+          var kids = tagKids(tag.id);
+          if (!window.confirm("タグ「" + tag.name + "」を削除します。" + (kids.length ? "\nこの下の小タグ（" + kids.map(function (k) { return k.name; }).join("、") + "）も消えます。" : "") + "\nタスク自体は消えず、タグだけ外れます。よろしいですか？")) return;
+          deleteTagEverywhere(tag.id); save(); render(); fill(c);
         });
-        li.appendChild(del);
-        var pal = el("div", "tag-pal");
-        pal.appendChild(el("span", "tp-lab", "色"));
-        TAG_COLORS.forEach(function (col, ci) {
-          var on = (tag.color % TAG_COLORS.length) === ci;
-          var cb = el("button", "tp-c" + (on ? " on" : ""), "A");
-          cb.type = "button";
-          cb.style.background = col.bg; cb.style.color = col.fg; cb.style.borderColor = on ? col.fg : "transparent";
-          cb.title = TAG_COLOR_NAMES[ci] + (on ? "（いまの色）" : "にする");
-          cb.addEventListener("click", function () { tag.color = ci; save(); render(); fill(c); });
-          pal.appendChild(cb);
+        hd.appendChild(del);
+        card.appendChild(hd);
+        // 色（押したときだけ出す）
+        if (palOpen === tag.id) {
+          var pal = el("div", "tag-pal tg-pal");
+          TAG_COLORS.forEach(function (cc, ci) {
+            var on = (tag.color % TAG_COLORS.length) === ci;
+            var cb = el("button", "tp-c" + (on ? " on" : ""), "A");
+            cb.type = "button";
+            cb.style.background = cc.bg; cb.style.color = cc.fg; cb.style.borderColor = on ? cc.fg : "transparent";
+            cb.title = TAG_COLOR_NAMES[ci] + (on ? "（いまの色）" : "にする");
+            cb.addEventListener("click", function () { tag.color = ci; tagKids(tag.id).forEach(function (k) { k.color = ci; }); palOpen = ""; save(); render(); fill(c); });
+            pal.appendChild(cb);
+          });
+          card.appendChild(pal);
+        }
+        // 2段目：小タグ（チップで並べる）
+        var kidsRow = el("div", "tg-kids");
+        tagKids(tag.id).forEach(function (k) {
+          if (renaming === k.id) {
+            var ri = el("input", "tg-kid-in"); ri.type = "text"; ri.value = k.name;
+            var done = false;
+            var fin = function (ok) { if (done) return; done = true; var v = ri.value.trim(); if (ok && v) { k.name = v; save(); render(); } renaming = ""; fill(c); };
+            ri.addEventListener("keydown", function (e) { if (e.key === "Enter") fin(true); if (e.key === "Escape") { e.stopPropagation(); fin(false); } });
+            ri.addEventListener("blur", function () { fin(true); });
+            kidsRow.appendChild(ri);
+            setTimeout(function () { ri.focus(); ri.select(); }, 0);
+            return;
+          }
+          var pill = el("span", "tg-kid");
+          pill.style.background = col.bg; pill.style.color = col.fg;
+          var nm = el("button", "tg-kid-name", k.name); nm.type = "button"; nm.title = "押すと名前を変えられます";
+          nm.addEventListener("click", function () { renaming = k.id; fill(c); });
+          pill.appendChild(nm);
+          pill.appendChild(el("span", "tg-kid-n", String(countOf(k.id))));
+          var kx = el("button", "tg-kid-x", "×"); kx.type = "button"; kx.title = "この小タグを削除";
+          kx.addEventListener("click", function () {
+            if (!window.confirm("小タグ「" + k.name + "」を削除します。\nタスク自体は消えず、タグだけ外れます。よろしいですか？")) return;
+            deleteTagEverywhere(k.id); save(); render(); fill(c);
+          });
+          pill.appendChild(kx);
+          kidsRow.appendChild(pill);
         });
-        li.appendChild(pal);
-        ul.appendChild(li);
+        if (subOpen === tag.id) {
+          var si = el("input", "tg-kid-in"); si.type = "text"; si.placeholder = "小タグ名 → Enter";
+          var doSub = function () { if (createTag(si.value, tag.id)) { save(); render(); fill(c); refocus(".tg-kids input"); } };
+          si.addEventListener("keydown", function (e) { if (e.key === "Enter") doSub(); if (e.key === "Escape") { e.stopPropagation(); subOpen = ""; fill(c); } });
+          si.addEventListener("blur", function () { setTimeout(function () { if (!si.isConnected) return; if (si.value.trim()) doSub(); else { subOpen = ""; fill(c); } }, 120); });
+          kidsRow.appendChild(si);
+        } else {
+          var ad = el("button", "tg-kid-add", "＋ 小タグ"); ad.type = "button";
+          ad.addEventListener("click", function () { subOpen = tag.id; fill(c); refocus(".tg-kids input"); });
+          kidsRow.appendChild(ad);
+        }
+        card.appendChild(kidsRow);
+        wrap.appendChild(card);
       });
-      c.appendChild(ul);
+      c.appendChild(wrap);
 
       var form = el("div", "new-tag-row");
       var inp = el("input");
       inp.type = "text";
-      inp.placeholder = "新しいタグ名（例: NIKAGO、事故報告、移転）";
-      var add = el("button", "btn", "追加");
+      inp.placeholder = "新しい中タグ名（例: NIKAGO、事故報告、移転）";
+      var add = el("button", "btn", "中タグを追加");
       function doAdd() {
-        if (createTag(inp.value)) { save(); render(); fill(c); var a = c.querySelector(".new-tag-row input"); if (a) a.focus(); }
+        if (createTag(inp.value)) { save(); render(); fill(c); refocus(".new-tag-row input"); }
       }
       add.addEventListener("click", doAdd);
       inp.addEventListener("keydown", function (e) { if (e.key === "Enter") doAdd(); });
@@ -8622,7 +8792,7 @@
       if (state.tags.length) {
         form.appendChild(el("label", "f-label", "タグ"));
         var tbox = el("div", "inline-checks");
-        state.tags.forEach(function (tag) {
+        tagOrdered().forEach(function (tag) {
           var lab = el("label");
           var cb = el("input");
           cb.type = "checkbox";
@@ -9187,7 +9357,7 @@
   function renderAddTagBtn() {
     addTags = addTags.filter(function (id) { return !!findTag(id); });
     var sp = addTagBtn.querySelector("span");
-    var names = addTags.map(function (id) { return "#" + findTag(id).name; });
+    var names = tagNames(addTags).map(function (n) { return "#" + n; });
     sp.textContent = names.length ? names[0] + (names.length > 1 ? " +" + (names.length - 1) : "") : "タグ";
     addTagBtn.classList.toggle("on", names.length > 0);
     addTagBtn.title = names.length ? "付けるタグ：" + names.join(" ") : "タグを付けて追加する";
@@ -9199,19 +9369,14 @@
     openPopover(addTagBtn, function (p) {
       p.appendChild(el("h4", null, "追加するタスクに付けるタグ"));
       if (!state.tags.length) { p.appendChild(el("p", "muted", "タグはまだありません。タスクのタグボタンから作れます。")); return; }
-      var box = el("div", "add-tag-list");
-      state.tags.forEach(function (tag) {
-        var lab = el("label", "add-tag-item");
-        var cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = addTags.indexOf(tag.id) >= 0;
-        cb.addEventListener("change", function () {
-          var k = addTags.indexOf(tag.id);
-          if (cb.checked && k < 0) addTags.push(tag.id);
-          if (!cb.checked && k >= 0) addTags.splice(k, 1);
-          renderAddTagBtn();
+      var redraw = function () {
+        var nb = tagPickList(function (id) { return addTags.indexOf(id) >= 0; }, function (id) {
+          var k = addTags.indexOf(id); if (k >= 0) addTags.splice(k, 1); else addTags.push(id);
+          renderAddTagBtn(); redraw();
         });
-        lab.appendChild(cb); lab.appendChild(tagChip(tag)); box.appendChild(lab);
-      });
-      p.appendChild(box);
+        if (box) box.replaceWith(nb); box = nb;
+      };
+      var box = null; redraw(); p.insertBefore(box, p.children[1] || null);
       var clr = el("button", "tool-btn", "外す");
       clr.addEventListener("click", function () { addTags = []; renderAddTagBtn(); closePopover(); input.focus(); });
       p.appendChild(clr);
