@@ -2373,6 +2373,27 @@
 
   .exp-main { margin: 4px 0 8px; }
   .exp-main .btn { flex: 1 1 auto; }
+
+  .exp-range { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 0 0 12px; font-size: 12.5px; }
+  .exp-range input[type=date] { height: 32px; border: 1px solid var(--line); border-radius: 4px; padding: 0 8px; font: inherit; }
+  .exp-tilde { color: var(--gray-text); }
+  .exp-cnt { margin-left: 8px; font-weight: 700; color: var(--blue-700); }
+  .exp-presets { flex-wrap: wrap; }
+
+  .exp-range .iq-lbl { white-space: nowrap; }
+  .modal .pop-actions .btn.sub { padding: 0 14px; white-space: nowrap; }
+
+  .auto-row-h { font-size: 12.5px; color: var(--gray-text); }
+  .mail-rule { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .mail-rule input[type=text] { flex: 1 1 200px; height: 34px; border: 1px solid var(--line); border-radius: 4px; padding: 0 10px; font: inherit; }
+  .mail-rule select { height: 34px; border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; font: inherit; }
+  .mail-rule .mail-urg { width: auto; padding: 0 10px; }
+  .mail-rule .mail-urg.on { background: #fff4d6; border-color: #e8c96a; color: #8a6200; }
+
+  .set-pane > p.muted { margin: 0 0 14px; }
+  .mail-rule select { width: auto !important; flex: 0 0 auto; min-width: 120px; }
+  .mail-rule input[type=text] { min-width: 0; }
+  .auto-rows > .tool-btn { justify-self: start; }
 </style>
 <script src="https://accounts.google.com/gsi/client" async></script>
 </head>
@@ -2510,7 +2531,7 @@
       「🔁 繰り返し」で、毎日・平日・毎週○曜・毎月○日（月末も可）に自動で出るタスクを登録できます。前回分が未完了のまま残っている場合は重複して出しません。<br>
       「本日終了」（上部・下部どちらのボタンでも可）を押すと、次のページの日付を「翌日」「次の営業日（土日・祝日を飛ばす）」「日付を指定」から選べます。連休や出張で数日空くときに使ってください。<br>
       「本日終了」を押し間違えたら、「取り消し」ボタン（終了後に黄色く押せるようになります）で前日に戻せます（翌日に追加・変更した分は残ります）。<br>
-      <span class="ver">ver 2026-12-04a（問い合わせをすべてGoogleスプレッドシート・Excel・CSVに出力）</span><br>
+      <span class="ver">ver 2026-12-09a（メールからタスク：Gmailの件名で自動追加）</span><br>
       Googleでログインすると、各自のGoogleドライブに保存され、PC・携帯のどの端末でも同じ内容が表示されます（3人それぞれのアカウントで各自のタスクのみ表示）。
     </p>
   </div>
@@ -2642,7 +2663,7 @@
     return { off: off, work: work, total: daysBetween(a, b) - 1 };
   }
 
-  var ICONS = {"more": "<circle cx=\"5\" cy=\"12\" r=\"1.4\"/><circle cx=\"12\" cy=\"12\" r=\"1.4\"/><circle cx=\"19\" cy=\"12\" r=\"1.4\"/>", "lock": "<rect x=\"5\" y=\"11\" width=\"14\" height=\"9\" rx=\"1.5\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\"/>", "coffee": "<path d=\"M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z\"/><path d=\"M17 10h1.5a2.5 2.5 0 0 1 0 5H17\"/><path d=\"M8 3.5c0 1 1 1.5 1 2.5M12 3.5c0 1 1 1.5 1 2.5\"/>", "subtask": "<path d=\"M4 5h16M9 12h11M9 19h11\"/><path d=\"M4 9v8a2 2 0 0 0 2 2h1M4 12h3\"/>", "calendar": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M16 2v4M8 2v4M3 10h18\"/>", "hourglass": "<path d=\"M5 22h14M5 2h14M17 22v-4.17a2 2 0 0 0-.59-1.42L12 12l-4.41 4.41A2 2 0 0 0 7 17.83V22M7 2v4.17a2 2 0 0 0 .59 1.42L12 12l4.41-4.41A2 2 0 0 0 17 6.17V2\"/>", "tag": "<path d=\"M12.59 2.59A2 2 0 0 0 11.17 2H4a2 2 0 0 0-2 2v7.17a2 2 0 0 0 .59 1.42l8.7 8.7a2.43 2.43 0 0 0 3.42 0l6.58-6.58a2.43 2.43 0 0 0 0-3.42z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\"1.2\"/>", "flag": "<path d=\"M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z\"/><path d=\"M4 22v-7\"/>", "x": "<path d=\"M18 6 6 18M6 6l12 12\"/>", "chart": "<path d=\"M3 3v18h18\"/><path d=\"M18 17V9M13 17V5M8 17v-3\"/>", "sliders": "<path d=\"M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6\"/>", "user": "<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/>", "check": "<path d=\"M20 6 9 17l-5-5\"/>", "list": "<path d=\"M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01\"/>", "palette": "<circle cx=\"13.5\" cy=\"6.5\" r=\"1\"/><circle cx=\"17.5\" cy=\"10.5\" r=\"1\"/><circle cx=\"8.5\" cy=\"7.5\" r=\"1\"/><circle cx=\"6.5\" cy=\"12.5\" r=\"1\"/><path d=\"M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.13-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.97 6.01 17.46 2 12 2z\"/>", "repeat": "<path d=\"m17 2 4 4-4 4\"/><path d=\"M3 11v-1a4 4 0 0 1 4-4h14\"/><path d=\"m7 22-4-4 4-4\"/><path d=\"M21 13v1a4 4 0 0 1-4 4H3\"/>", "link": "<path d=\"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71\"/><path d=\"M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71\"/>", "help": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01\"/>", "chevron": "<path d=\"m9 18 6-6-6-6\"/>", "copy": "<rect x=\"9\" y=\"9\" width=\"13\" height=\"13\" rx=\"2\"/><path d=\"M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1\"/>", "bell": "<path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9\"/><path d=\"M10.3 21a1.94 1.94 0 0 0 3.4 0\"/>", "can":"<path d=\"M3.5 10.5h10v8a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2z\"/><path d=\"M13.5 13l6.5-4.5\"/><path d=\"M18.5 6.5l3 3\"/><path d=\"M6 10.5V8.5a2.5 2.5 0 0 1 5 0v2\"/><path d=\"M21 12.5v.01M19.5 15v.01M22 16v.01\"/>", "sprout":"<path d=\"M12 21v-9\"/><path d=\"M12 13c-4.5 0-7-2.5-7-6 4 0 7 2.5 7 6z\"/><path d=\"M12 11c0-3.5 2.5-6 7-6 0 3.5-2.5 6-7 6z\"/><path d=\"M5 21h14\"/>", "chat":"<path d=\"M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z\"/><path d=\"M8.5 11h7M8.5 14h4.5\"/>", "pencil":"<path d=\"M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z\"/><path d=\"M15 5l4 4\"/>", "sun":"<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4\"/>", "cloud":"<path d=\"M17.5 19H7a5 5 0 1 1 1.1-9.9A6 6 0 0 1 19.6 11 4 4 0 0 1 17.5 19z\"/>", "rain":"<path d=\"M17.5 15H7a5 5 0 1 1 1.1-9.9A6 6 0 0 1 19.6 7 4 4 0 0 1 17.5 15z\"/><path d=\"M8 18l-1 3M12 18l-1 3M16 18l-1 3\"/>", "seed":"<path d=\"M7 4h10l1 4v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V8z\"/><path d=\"M6 8h12\"/><path d=\"M12 17v-4\"/><path d=\"M12 13c-2 0-3-1.2-3-2.6 1.8 0 3 1 3 2.6zM12 13c2 0 3-1.2 3-2.6-1.8 0-3 1-3 2.6z\"/>", "basket":"<path d=\"M4.5 10h15l-1.6 9.2a2 2 0 0 1-2 1.8H8.1a2 2 0 0 1-2-1.8z\"/><path d=\"M2.5 10h19M8 10l3.2-6M16 10l-3.2-6M9.5 14v3M14.5 14v3\"/>", "alert": "<path d=\"M12 9v4M12 17h.01\"/><path d=\"M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z\"/>"};
+  var ICONS = {"inbox": "<path d=\"M4 13l2.5-7.5h11L20 13v5.5H4z\"/><path d=\"M4 13h4.5l1.2 2.5h4.6l1.2-2.5H20\"/>", "more": "<circle cx=\"5\" cy=\"12\" r=\"1.4\"/><circle cx=\"12\" cy=\"12\" r=\"1.4\"/><circle cx=\"19\" cy=\"12\" r=\"1.4\"/>", "lock": "<rect x=\"5\" y=\"11\" width=\"14\" height=\"9\" rx=\"1.5\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\"/>", "coffee": "<path d=\"M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z\"/><path d=\"M17 10h1.5a2.5 2.5 0 0 1 0 5H17\"/><path d=\"M8 3.5c0 1 1 1.5 1 2.5M12 3.5c0 1 1 1.5 1 2.5\"/>", "subtask": "<path d=\"M4 5h16M9 12h11M9 19h11\"/><path d=\"M4 9v8a2 2 0 0 0 2 2h1M4 12h3\"/>", "calendar": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M16 2v4M8 2v4M3 10h18\"/>", "hourglass": "<path d=\"M5 22h14M5 2h14M17 22v-4.17a2 2 0 0 0-.59-1.42L12 12l-4.41 4.41A2 2 0 0 0 7 17.83V22M7 2v4.17a2 2 0 0 0 .59 1.42L12 12l4.41-4.41A2 2 0 0 0 17 6.17V2\"/>", "tag": "<path d=\"M12.59 2.59A2 2 0 0 0 11.17 2H4a2 2 0 0 0-2 2v7.17a2 2 0 0 0 .59 1.42l8.7 8.7a2.43 2.43 0 0 0 3.42 0l6.58-6.58a2.43 2.43 0 0 0 0-3.42z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\"1.2\"/>", "flag": "<path d=\"M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z\"/><path d=\"M4 22v-7\"/>", "x": "<path d=\"M18 6 6 18M6 6l12 12\"/>", "chart": "<path d=\"M3 3v18h18\"/><path d=\"M18 17V9M13 17V5M8 17v-3\"/>", "sliders": "<path d=\"M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6\"/>", "user": "<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/>", "check": "<path d=\"M20 6 9 17l-5-5\"/>", "list": "<path d=\"M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01\"/>", "palette": "<circle cx=\"13.5\" cy=\"6.5\" r=\"1\"/><circle cx=\"17.5\" cy=\"10.5\" r=\"1\"/><circle cx=\"8.5\" cy=\"7.5\" r=\"1\"/><circle cx=\"6.5\" cy=\"12.5\" r=\"1\"/><path d=\"M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.13-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.97 6.01 17.46 2 12 2z\"/>", "repeat": "<path d=\"m17 2 4 4-4 4\"/><path d=\"M3 11v-1a4 4 0 0 1 4-4h14\"/><path d=\"m7 22-4-4 4-4\"/><path d=\"M21 13v1a4 4 0 0 1-4 4H3\"/>", "link": "<path d=\"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71\"/><path d=\"M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71\"/>", "help": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01\"/>", "chevron": "<path d=\"m9 18 6-6-6-6\"/>", "copy": "<rect x=\"9\" y=\"9\" width=\"13\" height=\"13\" rx=\"2\"/><path d=\"M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1\"/>", "bell": "<path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9\"/><path d=\"M10.3 21a1.94 1.94 0 0 0 3.4 0\"/>", "can":"<path d=\"M3.5 10.5h10v8a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2z\"/><path d=\"M13.5 13l6.5-4.5\"/><path d=\"M18.5 6.5l3 3\"/><path d=\"M6 10.5V8.5a2.5 2.5 0 0 1 5 0v2\"/><path d=\"M21 12.5v.01M19.5 15v.01M22 16v.01\"/>", "sprout":"<path d=\"M12 21v-9\"/><path d=\"M12 13c-4.5 0-7-2.5-7-6 4 0 7 2.5 7 6z\"/><path d=\"M12 11c0-3.5 2.5-6 7-6 0 3.5-2.5 6-7 6z\"/><path d=\"M5 21h14\"/>", "chat":"<path d=\"M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z\"/><path d=\"M8.5 11h7M8.5 14h4.5\"/>", "pencil":"<path d=\"M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z\"/><path d=\"M15 5l4 4\"/>", "sun":"<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4\"/>", "cloud":"<path d=\"M17.5 19H7a5 5 0 1 1 1.1-9.9A6 6 0 0 1 19.6 11 4 4 0 0 1 17.5 19z\"/>", "rain":"<path d=\"M17.5 15H7a5 5 0 1 1 1.1-9.9A6 6 0 0 1 19.6 7 4 4 0 0 1 17.5 15z\"/><path d=\"M8 18l-1 3M12 18l-1 3M16 18l-1 3\"/>", "seed":"<path d=\"M7 4h10l1 4v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V8z\"/><path d=\"M6 8h12\"/><path d=\"M12 17v-4\"/><path d=\"M12 13c-2 0-3-1.2-3-2.6 1.8 0 3 1 3 2.6zM12 13c2 0 3-1.2 3-2.6-1.8 0-3 1-3 2.6z\"/>", "basket":"<path d=\"M4.5 10h15l-1.6 9.2a2 2 0 0 1-2 1.8H8.1a2 2 0 0 1-2-1.8z\"/><path d=\"M2.5 10h19M8 10l3.2-6M16 10l-3.2-6M9.5 14v3M14.5 14v3\"/>", "alert": "<path d=\"M12 9v4M12 17h.01\"/><path d=\"M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z\"/>"};
   // 線のアイコン（SVG）を返す
   function icoHTML(name, size) {
     return '<svg class="ico" width="' + (size || 16) + '" height="' + (size || 16) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || "") + "</svg>";
@@ -5321,9 +5342,14 @@
   var SHEETS_SCOPE = "https://www.googleapis.com/auth/drive.file";
   function hasScope(sc) { return !!(auth.scopes && auth.scopes.indexOf(sc) >= 0); }
   // ボタンを押したその場で呼ぶこと（ポップアップのため）
-  function ensureSheetsScope() {
-    if (!auth.account) return Promise.reject(new Error("Googleスプレッドシートに出すには、右上の「Googleでログイン」でログインしてください。"));
-    if (hasScope(SHEETS_SCOPE) && tokenValid()) return Promise.resolve();
+  function ensureSheetsScope() { return ensureScope(SHEETS_SCOPE, "Googleスプレッドシートに出す"); }
+  // 追加の許可（スプレッドシート作成・Gmail読み取り）をその場で求める。ボタンを押したその場で呼ぶこと
+  function ensureScope(SC, why) {
+    if (!auth.account) return Promise.reject(new Error(why + "には、右上の「Googleでログイン」でログインしてください。"));
+    if (hasScope(SC) && tokenValid()) return Promise.resolve();
+    var want = [DRIVE_SCOPE, SC];
+    if (hasScope(SHEETS_SCOPE) && SC !== SHEETS_SCOPE) want.push(SHEETS_SCOPE);
+    if (hasScope(GMAIL_SCOPE) && SC !== GMAIL_SCOPE) want.push(GMAIL_SCOPE);
     return new Promise(function (resolve, reject) {
       if (!ensureTokenClient()) { reject(new Error("Googleの部品を読み込み中です。少し待ってからもう一度押してください。")); return; }
       tokenClient.callback = function (resp) {
@@ -5332,12 +5358,12 @@
           auth.expiry = Date.now() + ((resp.expires_in || 3600) * 1000) - 60000;
           auth.scopes = resp.scope || "";
           saveSession();
-          if (!hasScope(SHEETS_SCOPE)) { reject(new Error("ドライブへの書き込みが許可されませんでした。もう一度押して、許可にチェックを入れてください。")); return; }
+          if (!hasScope(SC)) { reject(new Error("許可されませんでした。もう一度押して、Googleの画面で許可にチェックを入れてください。")); return; }
           resolve();
         } else reject(new Error("許可がキャンセルされました。"));
       };
       try {
-        tokenClient.requestAccessToken({ prompt: "", scope: DRIVE_SCOPE + " " + SHEETS_SCOPE, include_granted_scopes: true, hint: auth.account.email || undefined });
+        tokenClient.requestAccessToken({ prompt: "", scope: want.join(" "), include_granted_scopes: true, hint: auth.account.email || undefined });
       } catch (e) { reject(e); }
     });
   }
@@ -5364,18 +5390,50 @@
   function openInqExport(r, label) {
     openModal("書き出し", function (c) {
       c.appendChild(el("div", "muted", "「Googleスプレッドシートに出力」を押すと、自分のGoogleドライブにスプレッドシートを作ります（まとめ・一覧・月ごとのシート）。ファイルとして保存したいときは Excel か CSV を選んでください。"));
-      var scope = "all";
-      var sc = el("div", "iq-chips"); sc.style.margin = "12px 0";
+      // 期間：いつから〜いつまで（空欄なら最初から／今日まで）
+      var all0 = inqList().map(function (x) { return x.date; }).sort();
+      var minD = all0[0] || todayStr(), maxD = all0[all0.length - 1] || todayStr();
+      var t0 = todayStr(), td = parseDate(t0);
+      var mStart = function (y, m) { var d = new Date(y, m, 1); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-01"; };
+      var mEnd = function (y, m) { var d = new Date(y, m + 1, 0); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
+      var fyStartY = td.getMonth() >= 7 ? td.getFullYear() : td.getFullYear() - 1; // 決算期：8月始まり
+      var presets = [
+        ["all", "全期間", "", ""],
+        ["view", "表示中（" + inqRangeLabel(r) + "）", r.from, r.to],
+        ["tm", "今月", mStart(td.getFullYear(), td.getMonth()), mEnd(td.getFullYear(), td.getMonth())],
+        ["lm", "先月", mStart(td.getFullYear(), td.getMonth() - 1), mEnd(td.getFullYear(), td.getMonth() - 1)],
+        ["3m", "直近3か月", mStart(td.getFullYear(), td.getMonth() - 2), t0],
+        ["fy", "今期（8月〜）", fyStartY + "-08-01", t0]
+      ];
+      var fromV = "", toV = "";
+      var sc = el("div", "iq-chips exp-presets"); sc.style.margin = "12px 0 6px";
       sc.appendChild(el("span", "iq-lbl", "範囲"));
-      [["range", "表示中の期間（" + inqRangeLabel(r) + "）"], ["all", "全期間（" + inqList().length + "件）"]].forEach(function (o) {
-        var b = el("button", "iq-chip" + (o[0] === scope ? " on" : ""), o[1]);
-        b.addEventListener("click", function () { scope = o[0]; Array.prototype.forEach.call(sc.querySelectorAll(".iq-chip"), function (x) { x.classList.toggle("on", x === b); }); });
+      var rr = el("div", "exp-range");
+      var fi0 = document.createElement("input"); fi0.type = "date"; fi0.min = minD; fi0.max = maxD > t0 ? maxD : t0;
+      var ti0 = document.createElement("input"); ti0.type = "date"; ti0.min = minD; ti0.max = fi0.max;
+      var cnt = el("span", "exp-cnt");
+      rr.appendChild(el("span", "iq-lbl", "いつから")); rr.appendChild(fi0); rr.appendChild(el("span", "exp-tilde", "〜")); rr.appendChild(el("span", "iq-lbl", "いつまで")); rr.appendChild(ti0); rr.appendChild(cnt);
+      function inRangeItems() { return inqList().filter(function (x) { return (!fromV || x.date >= fromV) && (!toV || x.date <= toV); }); }
+      function refresh(activeId) {
+        fi0.value = fromV; ti0.value = toV;
+        Array.prototype.forEach.call(sc.querySelectorAll(".iq-chip"), function (x) { x.classList.toggle("on", x.getAttribute("data-p") === activeId); });
+        cnt.textContent = inRangeItems().length + "件" + (fromV || toV ? "" : "（すべて）");
+      }
+      presets.forEach(function (o) {
+        var b = el("button", "iq-chip", o[1]); b.setAttribute("data-p", o[0]);
+        b.addEventListener("click", function () { fromV = o[2]; toV = o[3]; refresh(o[0]); });
         sc.appendChild(b);
       });
-      c.appendChild(sc);
-      function pick() {
-        return scope === "all" ? { items: inqList().slice(), label: "全期間" } : { items: inqList().filter(function (x) { return x.date >= r.from && x.date <= r.to; }), label: label };
+      fi0.addEventListener("change", function () { fromV = fi0.value; if (toV && fromV > toV) toV = fromV; refresh(""); });
+      ti0.addEventListener("change", function () { toV = ti0.value; if (fromV && toV < fromV) fromV = toV; refresh(""); });
+      c.appendChild(sc); c.appendChild(rr);
+      refresh("all");
+      function rangeLabel() {
+        if (!fromV && !toV) return "全期間";
+        var f = fromV ? fromV.replace(/-/g, "") : "最初", t = toV ? toV.replace(/-/g, "") : "今日";
+        return f + "-" + t;
       }
+      function pick() { return { items: inRangeItems(), label: rangeLabel() }; }
       var st = el("div", "detail-saved", "");
       var act = el("div", "pop-actions");
       var bx = el("button", "btn", "Excel（.xlsx）で保存");
@@ -6445,6 +6503,128 @@
     }
     draw();
   }
+
+  /* ================= メールからタスク（Gmail） =================
+     件名に決めた言葉（例：NG報告）が入ったメールが届いたら、タスクに入れる。
+     読むのは件名・差出人・日時・本文の冒頭だけ。メールを変更・送信することはない。 */
+  var GMAIL_SCOPE = "https://www.googleapis.com/auth/gmail.readonly";
+  function mailCfg() {
+    var m = state.mail || {};
+    return { on: !!m.on, rules: Array.isArray(m.rules) && m.rules.length ? m.rules : [{ id: "r1", word: "NG報告", urgent: true, tags: [] }], since: m.since || 0, last: m.last || 0 };
+  }
+  var mailBusy = false, mailMsg = "";
+  function mailCheck(manual) {
+    var c = mailCfg();
+    if (!c.on || mailBusy || !auth.account) return Promise.resolve(0);
+    if (!tokenValid() || !hasScope(GMAIL_SCOPE)) { mailMsg = "Googleに再接続すると確認します"; return Promise.resolve(0); }
+    mailBusy = true;
+    var seen = {}; (state.mailSeen || []).forEach(function (id) { seen[id] = 1; });
+    var have = {}; Object.keys(state.days).forEach(function (d) { (state.days[d] || []).forEach(function (t) { have[t.id] = 1; }); });
+    var after = Math.floor((c.since || Date.now()) / 1000);
+    var added = 0;
+    var gfetch = function (u) { return fetch("https://gmail.googleapis.com/gmail/v1/users/me/" + u, { headers: { Authorization: "Bearer " + auth.token } }).then(function (r) { if (!r.ok) throw new Error("Gmail " + r.status); return r.json(); }); };
+    var chain = Promise.resolve();
+    c.rules.forEach(function (rule) {
+      if (!rule.word) return;
+      chain = chain.then(function () {
+        var q = 'subject:"' + rule.word.replace(/"/g, "") + '" after:' + after;
+        return gfetch("messages?maxResults=30&q=" + encodeURIComponent(q)).then(function (j) {
+          var ids = (j.messages || []).map(function (m) { return m.id; }).filter(function (id) { return !seen[id] && !have["mail-" + id]; });
+          return ids.reverse().reduce(function (pp, id) {
+            return pp.then(function () {
+              return gfetch("messages/" + id + "?format=metadata&metadataHeaders=Subject&metadataHeaders=From&metadataHeaders=Date").then(function (m) {
+                var h = {}; ((m.payload && m.payload.headers) || []).forEach(function (x) { h[x.name.toLowerCase()] = x.value; });
+                var subj = h.subject || "(件名なし)";
+                if (subj.indexOf(rule.word) < 0) { seen[id] = 1; (state.mailSeen = state.mailSeen || []).push(id); return; }
+                var from = (h.from || "").replace(/<[^>]*>/, "").replace(/"/g, "").trim();
+                var when = m.internalDate ? new Date(+m.internalDate) : null;
+                var memo = "【メール】" + from + (when ? "　" + (when.getMonth() + 1) + "/" + when.getDate() + " " + pad(when.getHours()) + ":" + pad(when.getMinutes()) : "") + "\n" + (m.snippet || "").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").slice(0, 200) + "\nhttps://mail.google.com/mail/u/0/#all/" + (m.threadId || id);
+                var t = { id: "mail-" + id, createdAt: when ? when.getTime() : Date.now(), text: subj.slice(0, 200), memo: memo, done: false, urgent: !!rule.urgent, deadline: "", tags: (rule.tags || []).filter(function (g) { return !!findTag(g); }), fromMail: true };
+                var list = tasksOf(state.currentDate);
+                list.splice(placementIndex(list, t), 0, t);
+                (state.mailSeen = state.mailSeen || []).push(id); seen[id] = 1; added++;
+              });
+            });
+          }, Promise.resolve());
+        });
+      });
+    });
+    return chain.then(function () {
+      mailBusy = false;
+      if (state.mailSeen && state.mailSeen.length > 600) state.mailSeen = state.mailSeen.slice(-600);
+      state.mail = state.mail || {}; state.mail.last = Date.now();
+      mailMsg = "最終確認 " + new Date().toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" }) + (added ? "・" + added + "件をタスクに追加" : "・新しいメールなし");
+      if (added) { save(); render(); inqToast("メールから " + added + "件をタスクに追加しました"); } else saveLocalOnly();
+      return added;
+    }, function (e) {
+      mailBusy = false;
+      mailMsg = /401|403/.test(e.message) ? "Gmailを読めませんでした。「Gmailとつなぐ」をもう一度押してください" : "確認できませんでした（" + e.message + "）";
+      return 0;
+    });
+  }
+  setTimeout(function () { mailCheck(); }, 9000);
+  setInterval(function () { mailCheck(); }, 10 * 60 * 1000);
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible" && Date.now() - (mailCfg().last || 0) > 3 * 60 * 1000) setTimeout(function () { mailCheck(); }, 4000); });
+
+  function fillMailPane(c) {
+    c.appendChild(el("h4", "set-h", "メールからタスク（Gmail）"));
+    c.appendChild(el("p", "muted", "件名に決めた言葉が入ったメールが届いたら、自動で今日のタスクに入れます。アプリを開いたとき・開いている間は10分ごとに確認します。読むのは件名・差出人・日時・本文の冒頭だけで、メールを変えたり送ったりはしません。"));
+    var box = el("div", "auto-box"); c.appendChild(box);
+    function draw() {
+      box.innerHTML = "";
+      var cfg = mailCfg(); state.mail = state.mail || {};
+      if (!auth.account) { box.appendChild(el("p", "muted", "使うには、右上の「Googleでログイン」でログインしてください（タスクアプリと同じGoogleアカウントのGmailを読みます）。")); return; }
+      var connected = hasScope(GMAIL_SCOPE);
+      var sw = el("button", "iq-urg auto-sw" + (cfg.on && connected ? " on" : "")); sw.type = "button";
+      sw.innerHTML = '<span class="sw"></span><span>' + (cfg.on && connected ? "メールからタスクに入れる（オン）" : "オフ（押してGmailとつなぐ）") + "</span>";
+      var st = el("div", "muted");
+      sw.addEventListener("click", function () {
+        if (cfg.on && connected) { state.mail.on = false; save(); draw(); return; }
+        st.textContent = "Googleの画面で、Gmailの読み取りを許可してください…";
+        ensureScope(GMAIL_SCOPE, "Gmailとつなぐ").then(function () {
+          state.mail.on = true; if (!state.mail.since) state.mail.since = Date.now() - 24 * 3600e3;
+          if (!state.mail.rules) state.mail.rules = cfg.rules;
+          save(); draw(); mailCheck(true).then(draw);
+        }, function (e) { st.textContent = e.message; });
+      });
+      box.appendChild(sw); box.appendChild(st);
+      var rows = el("div", "auto-rows" + (cfg.on && connected ? "" : " off")); box.appendChild(rows);
+      rows.appendChild(el("div", "auto-row-h", "件名にこの言葉が入っていたらタスクにする"));
+      cfg.rules.forEach(function (rule, i) {
+        var r = el("div", "mail-rule");
+        var wi = document.createElement("input"); wi.type = "text"; wi.value = rule.word || ""; wi.placeholder = "例：NG報告";
+        wi.addEventListener("change", function () { var l = mailCfg().rules.slice(); l[i] = Object.assign({}, l[i], { word: wi.value.trim() }); state.mail.rules = l; save(); });
+        r.appendChild(wi);
+        var ub = el("button", "auto-w mail-urg" + (rule.urgent ? " on" : ""), "最優先"); ub.type = "button"; ub.title = "このメールのタスクを最優先にする";
+        ub.addEventListener("click", function () { var l = mailCfg().rules.slice(); l[i] = Object.assign({}, l[i], { urgent: !l[i].urgent }); state.mail.rules = l; save(); draw(); });
+        r.appendChild(ub);
+        var tg = document.createElement("select"); tg.title = "付けるタグ";
+        var o0 = document.createElement("option"); o0.value = ""; o0.textContent = "タグなし"; tg.appendChild(o0);
+        state.tags.forEach(function (g) { var o = document.createElement("option"); o.value = g.id; o.textContent = "#" + g.name; tg.appendChild(o); });
+        tg.value = (rule.tags && rule.tags[0]) || "";
+        tg.addEventListener("change", function () { var l = mailCfg().rules.slice(); l[i] = Object.assign({}, l[i], { tags: tg.value ? [tg.value] : [] }); state.mail.rules = l; save(); });
+        r.appendChild(tg);
+        if (cfg.rules.length > 1) { var x = el("button", "opt-del", "×"); x.title = "この条件を消す"; x.addEventListener("click", function () { var l = mailCfg().rules.slice(); l.splice(i, 1); state.mail.rules = l; save(); draw(); }); r.appendChild(x); }
+        rows.appendChild(r);
+      });
+      var addR = el("button", "tool-btn", "＋ 条件を追加");
+      addR.addEventListener("click", function () { var l = mailCfg().rules.slice(); l.push({ id: "r" + Date.now().toString(36), word: "", urgent: false, tags: [] }); state.mail.rules = l; save(); draw(); });
+      rows.appendChild(addR);
+      var ctl = el("div", "imp-btns");
+      var now = el("button", "tool-btn", "今すぐ確認");
+      now.addEventListener("click", function () {
+        if (!tokenValid() || !hasScope(GMAIL_SCOPE)) { ensureScope(GMAIL_SCOPE, "Gmailとつなぐ").then(function () { mailCheck(true).then(draw); }, function (e) { st.textContent = e.message; }); return; }
+        now.textContent = "確認中…"; mailCheck(true).then(draw);
+      });
+      var past = el("button", "tool-btn", "過去7日分も確認");
+      past.title = "つなぐ前に届いていたメールも、7日前までさかのぼってタスクにします";
+      past.addEventListener("click", function () { state.mail.since = Date.now() - 7 * 24 * 3600e3; save(); mailCheck(true).then(draw); });
+      ctl.appendChild(now); ctl.appendChild(past); rows.appendChild(ctl);
+      rows.appendChild(el("div", "auto-status", mailMsg || (cfg.last ? "最終確認 " + new Date(cfg.last).toLocaleString("ja-JP", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "まだ確認していません")));
+      rows.appendChild(el("p", "muted", "同じメールが二重に入ることはありません。タスクのメモに、差出人・日時・本文の冒頭・Gmailで開くリンクが入ります。"));
+    }
+    draw();
+  }
   var paneTarget = null; // 設定画面の右側に、ほかの設定画面を表示するための入れ物
   function openSettings(secId) {
     closeModal(); closePopover();
@@ -6480,6 +6660,7 @@
       { id: "theme", icon: "palette", label: "色のテーマ", build: function (c) { c.appendChild(themePanel()); } },
       { id: "tags", icon: "tag", label: "タグ", build: function () { openTagManager(); } },
       { id: "auto", icon: "calendar", label: "日付の自動切り替え", build: function (c) { fillAutoPane(c); } },
+      { id: "mail", icon: "inbox", label: "メールからタスク", build: function (c) { fillMailPane(c); } },
       { id: "recur", icon: "repeat", label: "繰り返しタスク", build: function () { openRecurManager(); } },
       { id: "import", icon: "copy", label: "データの取り込み", build: function () { openDataImport(); } },
       { id: "lw", icon: "link", label: "LINE WORKS連携", build: function (c) { c.appendChild(el("h4", "set-h", "LINE WORKS連携")); c.appendChild(extPanel(function () { render(); })); } },
@@ -8338,8 +8519,12 @@
         }
       };
       try {
-        var opt = { prompt: prompt };
+        var opt = { prompt: prompt, include_granted_scopes: true };
         if (auth.account && auth.account.email) opt.hint = auth.account.email;
+        var extra = [];
+        if (typeof SHEETS_SCOPE !== "undefined" && hasScope(SHEETS_SCOPE)) extra.push(SHEETS_SCOPE);
+        if (typeof GMAIL_SCOPE !== "undefined" && hasScope(GMAIL_SCOPE)) extra.push(GMAIL_SCOPE);
+        if (extra.length) opt.scope = [DRIVE_SCOPE].concat(extra).join(" ");
         tokenClient.requestAccessToken(opt);
       } catch (e) {
         reject(e);
