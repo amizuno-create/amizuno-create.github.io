@@ -2394,6 +2394,14 @@
   .mail-rule select { width: auto !important; flex: 0 0 auto; min-width: 120px; }
   .mail-rule input[type=text] { min-width: 0; }
   .auto-rows > .tool-btn { justify-self: start; }
+
+  .mail-status { white-space: pre-line; word-break: break-all; }
+
+  .how-box { border: 1px solid var(--line); border-radius: 6px; padding: 8px 14px; margin: 0 0 12px; background: color-mix(in srgb, var(--blue-050) 50%, #fff); font-size: 12.5px; }
+  .how-box.admin { background: #fffaf0; }
+  .how-box summary { cursor: pointer; font-weight: 700; padding: 2px 0; }
+  .how-box ol { margin: 8px 0 6px; padding-left: 1.4em; display: grid; gap: 4px; line-height: 1.6; }
+  .how-box p { margin: 4px 0 2px; }
 </style>
 <script src="https://accounts.google.com/gsi/client" async></script>
 </head>
@@ -2531,7 +2539,9 @@
       「🔁 繰り返し」で、毎日・平日・毎週○曜・毎月○日（月末も可）に自動で出るタスクを登録できます。前回分が未完了のまま残っている場合は重複して出しません。<br>
       「本日終了」（上部・下部どちらのボタンでも可）を押すと、次のページの日付を「翌日」「次の営業日（土日・祝日を飛ばす）」「日付を指定」から選べます。連休や出張で数日空くときに使ってください。<br>
       「本日終了」を押し間違えたら、「取り消し」ボタン（終了後に黄色く押せるようになります）で前日に戻せます（翌日に追加・変更した分は残ります）。<br>
-      <span class="ver">ver 2026-12-09a（メールからタスク：Gmailの件名で自動追加）</span><br>
+      「⚙ 設定 → 日付の自動切り替え」をオンにすると、決めた時刻（初めは5:00）を過ぎたら自動で「本日終了」し、未完了を新しい日に持ち越します。休みの曜日・祝日・指定した休みの日は切り替えず、次の出勤日に切り替えます。<br>
+      「⚙ 設定 → メールからタスク」で、件名に決めた言葉（例：NG報告）が入ったGmailを自動でタスクにできます。設定は一人ひとりのアカウントごとです。①自分のGoogleアカウントでログイン → ②「今すぐ確認」を押す → ③Googleの画面で「Gmailの読み取り」を許可、の3手順で使えます。アプリを開いたとき・開いている間は10分ごとに確認します。<br>
+      <span class="ver">ver 2026-12-09c（メールからタスク：アカウントごと・使い方を表示）</span><br>
       Googleでログインすると、各自のGoogleドライブに保存され、PC・携帯のどの端末でも同じ内容が表示されます（3人それぞれのアカウントで各自のタスクのみ表示）。
     </p>
   </div>
@@ -6522,7 +6532,15 @@
     var have = {}; Object.keys(state.days).forEach(function (d) { (state.days[d] || []).forEach(function (t) { have[t.id] = 1; }); });
     var after = Math.floor((c.since || Date.now()) / 1000);
     var added = 0;
-    var gfetch = function (u) { return fetch("https://gmail.googleapis.com/gmail/v1/users/me/" + u, { headers: { Authorization: "Bearer " + auth.token } }).then(function (r) { if (!r.ok) throw new Error("Gmail " + r.status); return r.json(); }); };
+    var gfetch = function (u) {
+      return fetch("https://gmail.googleapis.com/gmail/v1/users/me/" + u, { headers: { Authorization: "Bearer " + auth.token } }).then(function (r) {
+        if (r.ok) return r.json();
+        return r.text().then(function (tx) {
+          var msg = ""; try { msg = JSON.parse(tx).error.message || ""; } catch (e) { msg = tx.slice(0, 200); }
+          var er = new Error("Gmail " + r.status + "：" + msg); er.status = r.status; er.detail = msg; throw er;
+        });
+      });
+    };
     var chain = Promise.resolve();
     c.rules.forEach(function (rule) {
       if (!rule.word) return;
@@ -6558,7 +6576,17 @@
       return added;
     }, function (e) {
       mailBusy = false;
-      mailMsg = /401|403/.test(e.message) ? "Gmailを読めませんでした。「Gmailとつなぐ」をもう一度押してください" : "確認できませんでした（" + e.message + "）";
+      var d = e.detail || e.message || "";
+      if (/has not been used|is disabled|SERVICE_DISABLED|accessNotConfigured/i.test(d)) {
+        var mm = d.match(/https:\/\/console\.developers\.google\.com\/[^\s"]+/);
+        mailMsg = "Google Cloud で「Gmail API」が有効になっていません。管理者が有効にすると使えます。" + (mm ? "\n有効にする画面：" + mm[0] : "");
+      } else if (e.status === 401) {
+        mailMsg = "Googleとの接続が切れています。「今すぐ確認」を押して、もう一度つないでください。";
+        auth.scopes = (auth.scopes || "").replace(GMAIL_SCOPE, ""); saveSession();
+      } else if (e.status === 403) {
+        mailMsg = "Gmailを読む許可がありません（" + d.slice(0, 120) + "）。「今すぐ確認」を押して、Googleの画面で許可にチェックを入れてください。";
+        auth.scopes = (auth.scopes || "").replace(GMAIL_SCOPE, ""); saveSession();
+      } else mailMsg = "確認できませんでした（" + d.slice(0, 160) + "）";
       return 0;
     });
   }
@@ -6569,6 +6597,29 @@
   function fillMailPane(c) {
     c.appendChild(el("h4", "set-h", "メールからタスク（Gmail）"));
     c.appendChild(el("p", "muted", "件名に決めた言葉が入ったメールが届いたら、自動で今日のタスクに入れます。アプリを開いたとき・開いている間は10分ごとに確認します。読むのは件名・差出人・日時・本文の冒頭だけで、メールを変えたり送ったりはしません。"));
+    var how = el("details", "how-box");
+    how.appendChild(el("summary", null, "使い方（はじめての人へ）"));
+    var ol = el("ol");
+    ["この設定は一人ひとりのアカウントごとです。自分のGoogleアカウント（Gmailを受け取っているもの）でログインします。",
+     "下の「件名にこの言葉が入っていたら」に言葉を入れます（初めは「NG報告」）。最優先にするか、付けるタグも選べます。",
+     "「今すぐ確認」を押します。Googleの画面が出たら、自分のアカウントを選び「Gmailの読み取り」にチェックを入れて許可します（最初の1回だけ）。",
+     "今日届いた該当メールがタスクに入ります。前に届いた分も入れたいときは「過去7日分も確認」を押します。",
+     "あとは、アプリを開いたとき・開いている間は10分ごとに自動で確認します。止めたいときはスイッチをオフにします。"].forEach(function (t) { ol.appendChild(el("li", null, t)); });
+    how.appendChild(ol);
+    how.appendChild(el("p", "muted", "うまくいかないとき：一番下に出るメッセージを確認してください。「Gmail API が有効になっていません」と出たら、管理者がGoogle Cloudで Gmail API を有効にする必要があります（全員で1回だけ）。"));
+    if (!prefGet("mailHowSeen")) { how.open = true; prefSet("mailHowSeen", "1"); }
+    c.appendChild(how);
+    if (auth.account && isAdmin()) {
+      var adm = el("details", "how-box admin");
+      adm.appendChild(el("summary", null, "管理者向け：最初に1回だけ必要な設定"));
+      var ol2 = el("ol");
+      ["Google Cloud Console（console.cloud.google.com）で、このアプリのログイン設定（OAuthクライアント）があるプロジェクトを開く。",
+       "「APIとサービス → ライブラリ」で「Gmail API」を検索して「有効にする」。",
+       "「OAuth同意画面（Google Auth Platform）→ データアクセス」で「スコープを追加」から gmail.readonly を追加して保存。",
+       "テスト中のアプリの場合は「対象（テストユーザー）」に、使う人全員のメールアドレスが入っていることを確認。"].forEach(function (t) { ol2.appendChild(el("li", null, t)); });
+      adm.appendChild(ol2);
+      c.appendChild(adm);
+    }
     var box = el("div", "auto-box"); c.appendChild(box);
     function draw() {
       box.innerHTML = "";
@@ -6588,7 +6639,7 @@
         }, function (e) { st.textContent = e.message; });
       });
       box.appendChild(sw); box.appendChild(st);
-      var rows = el("div", "auto-rows" + (cfg.on && connected ? "" : " off")); box.appendChild(rows);
+      var rows = el("div", "auto-rows"); box.appendChild(rows);
       rows.appendChild(el("div", "auto-row-h", "件名にこの言葉が入っていたらタスクにする"));
       cfg.rules.forEach(function (rule, i) {
         var r = el("div", "mail-rule");
@@ -6612,15 +6663,18 @@
       rows.appendChild(addR);
       var ctl = el("div", "imp-btns");
       var now = el("button", "tool-btn", "今すぐ確認");
-      now.addEventListener("click", function () {
-        if (!tokenValid() || !hasScope(GMAIL_SCOPE)) { ensureScope(GMAIL_SCOPE, "Gmailとつなぐ").then(function () { mailCheck(true).then(draw); }, function (e) { st.textContent = e.message; }); return; }
-        now.textContent = "確認中…"; mailCheck(true).then(draw);
-      });
+      // まだつないでいない・接続が切れているときは、押したその場でつないでから確認
+      function runCheck(btn) {
+        var go = function () { state.mail.on = true; if (!state.mail.since) state.mail.since = Date.now() - 24 * 3600e3; save(); btn.textContent = "確認中…"; mailCheck(true).then(draw); };
+        if (!tokenValid() || !hasScope(GMAIL_SCOPE)) { st.textContent = "Googleの画面で、Gmailの読み取りを許可してください…"; ensureScope(GMAIL_SCOPE, "Gmailとつなぐ").then(go, function (e) { st.textContent = e.message; }); return; }
+        go();
+      }
+      now.addEventListener("click", function () { runCheck(now); });
       var past = el("button", "tool-btn", "過去7日分も確認");
       past.title = "つなぐ前に届いていたメールも、7日前までさかのぼってタスクにします";
-      past.addEventListener("click", function () { state.mail.since = Date.now() - 7 * 24 * 3600e3; save(); mailCheck(true).then(draw); });
+      past.addEventListener("click", function () { state.mail.since = Date.now() - 7 * 24 * 3600e3; save(); runCheck(past); });
       ctl.appendChild(now); ctl.appendChild(past); rows.appendChild(ctl);
-      rows.appendChild(el("div", "auto-status", mailMsg || (cfg.last ? "最終確認 " + new Date(cfg.last).toLocaleString("ja-JP", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "まだ確認していません")));
+      rows.appendChild(el("div", "auto-status mail-status", mailMsg || (cfg.last ? "最終確認 " + new Date(cfg.last).toLocaleString("ja-JP", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "まだ確認していません")));
       rows.appendChild(el("p", "muted", "同じメールが二重に入ることはありません。タスクのメモに、差出人・日時・本文の冒頭・Gmailで開くリンクが入ります。"));
     }
     draw();
