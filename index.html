@@ -2411,6 +2411,24 @@
   .reset-go { background: #b3261e !important; border-color: #b3261e !important; color: #fff !important; }
   .reset-go:disabled { opacity: .4; cursor: not-allowed; }
   .reset-conf .reset-go { flex: 0 0 auto; padding: 0 24px; }
+
+  /* 一括削除 */
+  .bulk-btn { display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; border: 1px solid var(--line, #d8dde3); border-radius: 8px; background: transparent; color: inherit; font: inherit; font-size: 12.5px; cursor: pointer; white-space: nowrap; }
+  .bulk-btn:hover { border-color: #c0392b; color: #c0392b; }
+  .bulk-btn.on { background: #c0392b; border-color: #c0392b; color: #fff; }
+  .bulk-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 20px 10px; padding: 8px 10px; border: 1px solid color-mix(in srgb, #c0392b 35%, transparent); border-radius: 10px; background: color-mix(in srgb, #c0392b 6%, transparent); font-size: 13px; position: sticky; top: 0; z-index: 20; backdrop-filter: blur(6px); }
+  .bulk-bar .bk-n { font-weight: 700; margin-right: 4px; }
+  .bulk-bar button { padding: 4px 10px; border: 1px solid var(--line, #d8dde3); border-radius: 7px; background: var(--card, #fff); color: inherit; font: inherit; font-size: 12.5px; cursor: pointer; }
+  .bulk-bar .bk-sp { flex: 1; }
+  .bulk-bar .bk-del { background: #c0392b; border-color: #c0392b; color: #fff; font-weight: 700; }
+  .bulk-bar .bk-del.armed { background: #8e1f14; animation: bkPulse .9s ease-in-out infinite alternate; }
+  .bulk-bar .bk-del:disabled { opacity: .4; cursor: default; animation: none; }
+  @keyframes bkPulse { from { box-shadow: 0 0 0 0 rgba(192,57,43,.5); } to { box-shadow: 0 0 0 5px rgba(192,57,43,0); } }
+  .bk-cb { width: 18px; height: 18px; flex: 0 0 auto; margin: 0 6px 0 2px; accent-color: #c0392b; cursor: pointer; }
+  body.bulk-on .task, .iq-list.bulk-on .iq-row:not(.iq-head) { cursor: pointer; }
+  body.bulk-on .task .drag-handle, body.bulk-on .task > .cb, body.bulk-on .task .cb-wrap { display: none; }
+  .task.bk-sel, .iq-row.bk-sel { background: color-mix(in srgb, #c0392b 10%, transparent) !important; outline: 1.5px solid color-mix(in srgb, #c0392b 45%, transparent); outline-offset: -1.5px; }
+  .iq-list.bulk-on .iq-row:not(.iq-head) > *:not(.bk-cb) { pointer-events: none; }
 </style>
 <script src="https://accounts.google.com/gsi/client" async></script>
 </head>
@@ -2508,8 +2526,10 @@
               <option value="manual">手動（☰ドラッグ）</option>
             </select>
           </label>
+          <button type="button" class="bulk-btn" id="bulkBtn" title="いくつか選んでまとめて削除">一括削除</button>
         </div>
       </div>
+      <div class="bulk-bar" id="bulkBar" style="display:none"></div>
 
       <div class="day-summary" id="daySummary" style="display:none"></div>
       <div class="task-cols" id="taskCols">
@@ -2550,7 +2570,7 @@
       「本日終了」を押し間違えたら、「取り消し」ボタン（終了後に黄色く押せるようになります）で前日に戻せます（翌日に追加・変更した分は残ります）。<br>
       「⚙ 設定 → 日付の自動切り替え」をオンにすると、決めた時刻（初めは5:00）を過ぎたら自動で「本日終了」し、未完了を新しい日に持ち越します。休みの曜日・祝日・指定した休みの日は切り替えず、次の出勤日に切り替えます。<br>
       「⚙ 設定 → メールからタスク」で、件名に決めた言葉（例：NG報告）が入ったGmailを自動でタスクにできます。設定は一人ひとりのアカウントごとです。①自分のGoogleアカウントでログイン → ②「今すぐ確認」を押す → ③Googleの画面で「Gmailの読み取り」を許可、の3手順で使えます。アプリを開いたとき・開いている間は10分ごとに確認します。<br>
-      <span class="ver">ver 2026-12-09f（データの削除・リセット）</span><br>
+      <span class="ver">ver 2026-12-09g（一括削除ボタン）</span><br>
       Googleでログインすると、各自のGoogleドライブに保存され、PC・携帯のどの端末でも同じ内容が表示されます（3人それぞれのアカウントで各自のタスクのみ表示）。
     </p>
   </div>
@@ -2682,7 +2702,7 @@
     return { off: off, work: work, total: daysBetween(a, b) - 1 };
   }
 
-  var ICONS = {"inbox": "<path d=\"M4 13l2.5-7.5h11L20 13v5.5H4z\"/><path d=\"M4 13h4.5l1.2 2.5h4.6l1.2-2.5H20\"/>", "more": "<circle cx=\"5\" cy=\"12\" r=\"1.4\"/><circle cx=\"12\" cy=\"12\" r=\"1.4\"/><circle cx=\"19\" cy=\"12\" r=\"1.4\"/>", "lock": "<rect x=\"5\" y=\"11\" width=\"14\" height=\"9\" rx=\"1.5\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\"/>", "coffee": "<path d=\"M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z\"/><path d=\"M17 10h1.5a2.5 2.5 0 0 1 0 5H17\"/><path d=\"M8 3.5c0 1 1 1.5 1 2.5M12 3.5c0 1 1 1.5 1 2.5\"/>", "subtask": "<path d=\"M4 5h16M9 12h11M9 19h11\"/><path d=\"M4 9v8a2 2 0 0 0 2 2h1M4 12h3\"/>", "calendar": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M16 2v4M8 2v4M3 10h18\"/>", "hourglass": "<path d=\"M5 22h14M5 2h14M17 22v-4.17a2 2 0 0 0-.59-1.42L12 12l-4.41 4.41A2 2 0 0 0 7 17.83V22M7 2v4.17a2 2 0 0 0 .59 1.42L12 12l4.41-4.41A2 2 0 0 0 17 6.17V2\"/>", "tag": "<path d=\"M12.59 2.59A2 2 0 0 0 11.17 2H4a2 2 0 0 0-2 2v7.17a2 2 0 0 0 .59 1.42l8.7 8.7a2.43 2.43 0 0 0 3.42 0l6.58-6.58a2.43 2.43 0 0 0 0-3.42z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\"1.2\"/>", "flag": "<path d=\"M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z\"/><path d=\"M4 22v-7\"/>", "x": "<path d=\"M18 6 6 18M6 6l12 12\"/>", "chart": "<path d=\"M3 3v18h18\"/><path d=\"M18 17V9M13 17V5M8 17v-3\"/>", "sliders": "<path d=\"M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6\"/>", "user": "<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/>", "check": "<path d=\"M20 6 9 17l-5-5\"/>", "list": "<path d=\"M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01\"/>", "palette": "<circle cx=\"13.5\" cy=\"6.5\" r=\"1\"/><circle cx=\"17.5\" cy=\"10.5\" r=\"1\"/><circle cx=\"8.5\" cy=\"7.5\" r=\"1\"/><circle cx=\"6.5\" cy=\"12.5\" r=\"1\"/><path d=\"M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.13-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.97 6.01 17.46 2 12 2z\"/>", "repeat": "<path d=\"m17 2 4 4-4 4\"/><path d=\"M3 11v-1a4 4 0 0 1 4-4h14\"/><path d=\"m7 22-4-4 4-4\"/><path d=\"M21 13v1a4 4 0 0 1-4 4H3\"/>", "link": "<path d=\"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71\"/><path d=\"M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71\"/>", "help": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01\"/>", "chevron": "<path d=\"m9 18 6-6-6-6\"/>", "copy": "<rect x=\"9\" y=\"9\" width=\"13\" height=\"13\" rx=\"2\"/><path d=\"M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1\"/>", "bell": "<path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9\"/><path d=\"M10.3 21a1.94 1.94 0 0 0 3.4 0\"/>", "can":"<path d=\"M3.5 10.5h10v8a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2z\"/><path d=\"M13.5 13l6.5-4.5\"/><path d=\"M18.5 6.5l3 3\"/><path d=\"M6 10.5V8.5a2.5 2.5 0 0 1 5 0v2\"/><path d=\"M21 12.5v.01M19.5 15v.01M22 16v.01\"/>", "sprout":"<path d=\"M12 21v-9\"/><path d=\"M12 13c-4.5 0-7-2.5-7-6 4 0 7 2.5 7 6z\"/><path d=\"M12 11c0-3.5 2.5-6 7-6 0 3.5-2.5 6-7 6z\"/><path d=\"M5 21h14\"/>", "chat":"<path d=\"M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z\"/><path d=\"M8.5 11h7M8.5 14h4.5\"/>", "pencil":"<path d=\"M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z\"/><path d=\"M15 5l4 4\"/>", "sun":"<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4\"/>", "cloud":"<path d=\"M17.5 19H7a5 5 0 1 1 1.1-9.9A6 6 0 0 1 19.6 11 4 4 0 0 1 17.5 19z\"/>", "rain":"<path d=\"M17.5 15H7a5 5 0 1 1 1.1-9.9A6 6 0 0 1 19.6 7 4 4 0 0 1 17.5 15z\"/><path d=\"M8 18l-1 3M12 18l-1 3M16 18l-1 3\"/>", "seed":"<path d=\"M7 4h10l1 4v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V8z\"/><path d=\"M6 8h12\"/><path d=\"M12 17v-4\"/><path d=\"M12 13c-2 0-3-1.2-3-2.6 1.8 0 3 1 3 2.6zM12 13c2 0 3-1.2 3-2.6-1.8 0-3 1-3 2.6z\"/>", "basket":"<path d=\"M4.5 10h15l-1.6 9.2a2 2 0 0 1-2 1.8H8.1a2 2 0 0 1-2-1.8z\"/><path d=\"M2.5 10h19M8 10l3.2-6M16 10l-3.2-6M9.5 14v3M14.5 14v3\"/>", "alert": "<path d=\"M12 9v4M12 17h.01\"/><path d=\"M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z\"/>"};
+  var ICONS = {"inbox": "<path d=\"M4 13l2.5-7.5h11L20 13v5.5H4z\"/><path d=\"M4 13h4.5l1.2 2.5h4.6l1.2-2.5H20\"/>", "more": "<circle cx=\"5\" cy=\"12\" r=\"1.4\"/><circle cx=\"12\" cy=\"12\" r=\"1.4\"/><circle cx=\"19\" cy=\"12\" r=\"1.4\"/>", "lock": "<rect x=\"5\" y=\"11\" width=\"14\" height=\"9\" rx=\"1.5\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\"/>", "coffee": "<path d=\"M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z\"/><path d=\"M17 10h1.5a2.5 2.5 0 0 1 0 5H17\"/><path d=\"M8 3.5c0 1 1 1.5 1 2.5M12 3.5c0 1 1 1.5 1 2.5\"/>", "subtask": "<path d=\"M4 5h16M9 12h11M9 19h11\"/><path d=\"M4 9v8a2 2 0 0 0 2 2h1M4 12h3\"/>", "calendar": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M16 2v4M8 2v4M3 10h18\"/>", "hourglass": "<path d=\"M5 22h14M5 2h14M17 22v-4.17a2 2 0 0 0-.59-1.42L12 12l-4.41 4.41A2 2 0 0 0 7 17.83V22M7 2v4.17a2 2 0 0 0 .59 1.42L12 12l4.41-4.41A2 2 0 0 0 17 6.17V2\"/>", "tag": "<path d=\"M12.59 2.59A2 2 0 0 0 11.17 2H4a2 2 0 0 0-2 2v7.17a2 2 0 0 0 .59 1.42l8.7 8.7a2.43 2.43 0 0 0 3.42 0l6.58-6.58a2.43 2.43 0 0 0 0-3.42z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\"1.2\"/>", "flag": "<path d=\"M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z\"/><path d=\"M4 22v-7\"/>", "x": "<path d=\"M18 6 6 18M6 6l12 12\"/>", "chart": "<path d=\"M3 3v18h18\"/><path d=\"M18 17V9M13 17V5M8 17v-3\"/>", "sliders": "<path d=\"M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6\"/>", "user": "<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/>", "check": "<path d=\"M20 6 9 17l-5-5\"/>", "list": "<path d=\"M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01\"/>", "palette": "<circle cx=\"13.5\" cy=\"6.5\" r=\"1\"/><circle cx=\"17.5\" cy=\"10.5\" r=\"1\"/><circle cx=\"8.5\" cy=\"7.5\" r=\"1\"/><circle cx=\"6.5\" cy=\"12.5\" r=\"1\"/><path d=\"M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.13-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.97 6.01 17.46 2 12 2z\"/>", "repeat": "<path d=\"m17 2 4 4-4 4\"/><path d=\"M3 11v-1a4 4 0 0 1 4-4h14\"/><path d=\"m7 22-4-4 4-4\"/><path d=\"M21 13v1a4 4 0 0 1-4 4H3\"/>", "link": "<path d=\"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71\"/><path d=\"M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71\"/>", "help": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01\"/>", "chevron": "<path d=\"m9 18 6-6-6-6\"/>", "copy": "<rect x=\"9\" y=\"9\" width=\"13\" height=\"13\" rx=\"2\"/><path d=\"M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1\"/>", "bell": "<path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9\"/><path d=\"M10.3 21a1.94 1.94 0 0 0 3.4 0\"/>", "can":"<path d=\"M3.5 10.5h10v8a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2z\"/><path d=\"M13.5 13l6.5-4.5\"/><path d=\"M18.5 6.5l3 3\"/><path d=\"M6 10.5V8.5a2.5 2.5 0 0 1 5 0v2\"/><path d=\"M21 12.5v.01M19.5 15v.01M22 16v.01\"/>", "sprout":"<path d=\"M12 21v-9\"/><path d=\"M12 13c-4.5 0-7-2.5-7-6 4 0 7 2.5 7 6z\"/><path d=\"M12 11c0-3.5 2.5-6 7-6 0 3.5-2.5 6-7 6z\"/><path d=\"M5 21h14\"/>", "chat":"<path d=\"M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z\"/><path d=\"M8.5 11h7M8.5 14h4.5\"/>", "pencil":"<path d=\"M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z\"/><path d=\"M15 5l4 4\"/>", "sun":"<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4\"/>", "cloud":"<path d=\"M17.5 19H7a5 5 0 1 1 1.1-9.9A6 6 0 0 1 19.6 11 4 4 0 0 1 17.5 19z\"/>", "rain":"<path d=\"M17.5 15H7a5 5 0 1 1 1.1-9.9A6 6 0 0 1 19.6 7 4 4 0 0 1 17.5 15z\"/><path d=\"M8 18l-1 3M12 18l-1 3M16 18l-1 3\"/>", "seed":"<path d=\"M7 4h10l1 4v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V8z\"/><path d=\"M6 8h12\"/><path d=\"M12 17v-4\"/><path d=\"M12 13c-2 0-3-1.2-3-2.6 1.8 0 3 1 3 2.6zM12 13c2 0 3-1.2 3-2.6-1.8 0-3 1-3 2.6z\"/>", "basket":"<path d=\"M4.5 10h15l-1.6 9.2a2 2 0 0 1-2 1.8H8.1a2 2 0 0 1-2-1.8z\"/><path d=\"M2.5 10h19M8 10l3.2-6M16 10l-3.2-6M9.5 14v3M14.5 14v3\"/>", "trash": "<path d=\"M3 6h18\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/><path d=\"M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6\"/><path d=\"M10 11v6M14 11v6\"/>", "alert": "<path d=\"M12 9v4M12 17h.01\"/><path d=\"M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z\"/>"};
   // 線のアイコン（SVG）を返す
   function icoHTML(name, size) {
     return '<svg class="ico" width="' + (size || 16) + '" height="' + (size || 16) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || "") + "</svg>";
@@ -3504,6 +3524,9 @@
     document.getElementById("nextBtn").disabled = viewDate >= state.currentDate;
     document.getElementById("todayBtn").disabled = isCurrent;
 
+    document.body.classList.toggle("bulk-on", bulk.where === "task");
+    var bkBtn = document.getElementById("bulkBtn");
+    if (bkBtn) { bkBtn.className = "bulk-btn" + (bulk.where === "task" ? " on" : ""); bkBtn.innerHTML = icoHTML("trash", 14) + "<span>" + (bulk.where === "task" ? "選択をやめる" : "一括削除") + "</span>"; }
     var list = state.days[viewDate] || [];
     if (filter.indexOf("tag:") === 0 && !findTag(filter.slice(4))) filter = "";
     renderToolbar(list);
@@ -3546,7 +3569,7 @@
       active.forEach(function (t) { ul.appendChild(buildRow(t, isCurrent)); });
       if (!active.length) emptyLi(ul, "急ぎのタスクはありません。");
       if (laterList.length) {
-        var lOpen = prefGet("laterOpen") !== "0";
+        var lOpen = prefGet("laterOpen") !== "0" || bulk.where === "task";
         head(ul, "later-head toggle" + (lOpen ? " open" : ""), "時間があるときに（" + laterList.length + "件）", lOpen ? "" : "クリックで表示", "coffee");
         ul.lastChild.title = lOpen ? "クリックでたたむ" : "クリックで表示";
         ul.lastChild.addEventListener("click", function () { prefSet("laterOpen", lOpen ? "0" : "1"); render(); });
@@ -3568,7 +3591,7 @@
 
     // 左列の下：その日に完了したもの（チェックした順）
     if (finished.length) {
-      var openDone = prefGet("doneOpen") === "1" || filter === "s:done";
+      var openDone = prefGet("doneOpen") === "1" || filter === "s:done" || bulk.where === "task";
       head(dl, "done-head toggle" + (openDone ? " open" : ""), (farmMode() ? (isCurrent ? "今日の収穫（" : "この日の収穫（") : "完了（") + finished.length + "件）",
         openDone ? (isCurrent ? "日付を進めると一覧から消え、この日の記録に残ります" : "") : "クリックで表示", "chevron");
       dl.lastChild.title = openDone ? "クリックで閉じる" : "クリックで完了したタスクを表示";
@@ -3589,6 +3612,8 @@
         + (waitCount ? " / 相手待ち " + waitCount + " 件" : "")
         + (overdueCount ? " / 締切超過 " + overdueCount + " 件" : "");
     }
+    var bkBar = document.getElementById("bulkBar");
+    if (bulk.where === "task") bulkPaintBar(); else if (bkBar) { bkBar.style.display = "none"; bkBar.innerHTML = ""; }
   }
 
   function renderToolbar(list) {
@@ -5814,6 +5839,11 @@
     q.type = "search"; q.placeholder = "検索"; q.className = "iq-search"; q.value = inqState.q; q.setAttribute("data-iq", "q");
     q.addEventListener("input", function () { inqState.q = q.value; renderInquiries(); });
     fl.appendChild(q);
+    var bkI = el("button", "bulk-btn" + (bulk.where === "inq" ? " on" : ""));
+    bkI.type = "button"; bkI.title = "いくつか選んでまとめて削除";
+    bkI.innerHTML = icoHTML("trash", 14) + "<span>" + (bulk.where === "inq" ? "選択をやめる" : "一括削除") + "</span>";
+    bkI.addEventListener("click", function () { if (bulk.where === "inq") bulkEnd(); else bulkStart("inq"); });
+    fl.appendChild(bkI);
     root.appendChild(fl);
 
     // 月表示ではまとめ
@@ -5857,7 +5887,9 @@
       sl.insertBefore(el("span", "iq-sl", "届いた種（問い合わせ）"), sl.firstChild);
       root.appendChild(sl);
     }
-    var list = el("div", "iq-list");
+    var ibar = el("div", "bulk-bar"); ibar.id = "inqBulkBar"; ibar.style.display = "none";
+    root.appendChild(ibar);
+    var list = el("div", "iq-list" + (bulk.where === "inq" ? " bulk-on" : ""));
     var head = el("div", "iq-row iq-head");
     ["", "何で", "誰", "種別", "内容", "状況", "対応メモ", ""].forEach(function (h) { head.appendChild(el("span", null, h)); });
     list.appendChild(head);
@@ -5873,7 +5905,7 @@
         dh.appendChild(el("span", "iq-daycnt", dayAll.length + "件" + (dOpen ? "・未対応 " + dOpen : "・すべて完了")));
         list.appendChild(dh);
       }
-      if (inqState.editId === x.id) { list.appendChild(inqEditor(x)); return; }
+      if (inqState.editId === x.id && bulk.where !== "inq") { list.appendChild(inqEditor(x)); return; }
       var row = el("div", "iq-row" + (x.done ? " done" : "") + (x.urgent && !x.done ? " urgent" : "") + (inqState.flashId === x.id ? " iq-flash" : ""));
       if (inqState.flashId === x.id) { inqState.flashId = ""; setTimeout(function () { var r0 = row.getBoundingClientRect(); if (r0.top < 0 || r0.bottom > window.innerHeight) row.scrollIntoView({ block: "center", behavior: reduceMotion() ? "auto" : "smooth" }); }, 30); }
       var seedSt = x.done ? "harvest" : (x.taskId && findTaskAnywhere(x.taskId)) ? "sprout" : "seed";
@@ -5883,7 +5915,8 @@
         if (x.taskId) { var hit = findTaskAnywhere(x.taskId); if (hit && !!hit.t.done !== cb.checked && hit.date === state.currentDate) { hit.t.done = cb.checked; } }
         save(); renderInquiries();
       });
-      if (farmMode()) {
+      if (bulk.where === "inq") { row.classList.add("iq-bk"); bulkDecorate(row, x.id, "inq"); }
+      else if (farmMode()) {
         var cbw = el("span", "iq-cbw");
         cbw.appendChild(cb);
         var sd = el("span", "iq-seed s-" + seedSt);
@@ -5934,6 +5967,7 @@
       list.appendChild(row);
     });
     root.appendChild(list);
+    if (bulk.where === "inq") bulkPaintBar();
     if (keep) { var n2 = root.querySelector('[data-iq="' + keep + '"]'); if (n2) { n2.focus(); if (keep === "q") { try { n2.setSelectionRange(n2.value.length, n2.value.length); } catch (e) { /* 無視 */ } } } }
   }
 
@@ -7841,11 +7875,91 @@
     });
   }
 
+
+  /* ---- 一括削除（選んでまとめて消す） ---- */
+  var bulk = { where: "", ids: {}, armed: false, armTimer: null };
+  function bulkCount() { return Object.keys(bulk.ids).length; }
+  function bulkStart(where) { bulk.where = where; bulk.ids = {}; bulk.armed = false; bulkRefresh(); }
+  function bulkEnd() { bulk.where = ""; bulk.ids = {}; bulk.armed = false; bulkRefresh(); }
+  function bulkRefresh() { render(); if (document.body.classList.contains("view-inq")) renderInquiries(); }
+  function bulkDecorate(row, id, where) {
+    var cb = document.createElement("input");
+    cb.type = "checkbox"; cb.className = "bk-cb"; cb.checked = !!bulk.ids[id]; cb.tabIndex = -1;
+    if (cb.checked) row.classList.add("bk-sel");
+    row.insertBefore(cb, row.firstChild);
+    row.setAttribute("data-bk", id);
+    // 選択中は行のどこを押しても選ぶ／外すだけ（編集などは開かない）
+    row.addEventListener("click", function (e) {
+      if (bulk.where !== where) return;
+      e.preventDefault(); e.stopPropagation();
+      if (bulk.ids[id]) delete bulk.ids[id]; else bulk.ids[id] = 1;
+      bulk.armed = false;
+      var on = !!bulk.ids[id];
+      cb.checked = on; row.classList.toggle("bk-sel", on);
+      bulkPaintBar();
+    }, true);
+  }
+  function bulkCandidates() {
+    var sel = bulk.where === "inq" ? "#inqView [data-bk]" : "#taskCols [data-bk]";
+    return Array.prototype.map.call(document.querySelectorAll(sel), function (r) { return { id: r.getAttribute("data-bk"), done: r.classList.contains("done") }; });
+  }
+  function bulkPaintBar() {
+    var bar = bulk.where === "inq" ? document.getElementById("inqBulkBar") : document.getElementById("bulkBar");
+    if (!bar) return;
+    var n = bulkCount(), cands = bulkCandidates();
+    bar.innerHTML = "";
+    bar.style.display = "flex";
+    bar.appendChild(el("span", "bk-n", n + "件を選択中"));
+    function btn(label, fn, cls) { var b = el("button", cls || null, label); b.type = "button"; b.addEventListener("click", fn); bar.appendChild(b); return b; }
+    btn("表示中をすべて選ぶ（" + cands.length + "）", function () { cands.forEach(function (c) { bulk.ids[c.id] = 1; }); bulk.armed = false; bulkRefresh(); });
+    var dn = cands.filter(function (c) { return c.done; });
+    if (dn.length) btn((bulk.where === "inq" ? "対応済みだけ選ぶ（" : "完了済みだけ選ぶ（") + dn.length + "）", function () { bulk.ids = {}; dn.forEach(function (c) { bulk.ids[c.id] = 1; }); bulk.armed = false; bulkRefresh(); });
+    if (n) btn("選択を外す", function () { bulk.ids = {}; bulk.armed = false; bulkRefresh(); });
+    bar.appendChild(el("span", "bk-sp"));
+    var del = btn(bulk.armed ? "もう一度押すと " + n + "件を削除" : n + "件を削除", function () {
+      if (!bulkCount()) return;
+      if (!bulk.armed) { bulk.armed = true; clearTimeout(bulk.armTimer); bulk.armTimer = setTimeout(function () { if (bulk.armed) { bulk.armed = false; bulkPaintBar(); } }, 4000); bulkPaintBar(); return; }
+      bulkDelete();
+    }, "bk-del" + (bulk.armed ? " armed" : ""));
+    del.disabled = !n;
+    btn("やめる", bulkEnd);
+  }
+  function saveResetSnapshot() {
+    try {
+      var k = RESET_PREFIX + storageKey() + "::" + Date.now();
+      localStorage.setItem(k, JSON.stringify(state));
+      var olds = Object.keys(localStorage).filter(function (x) { return x.indexOf(RESET_PREFIX + storageKey() + "::") === 0; }).sort();
+      while (olds.length > 3) localStorage.removeItem(olds.shift());
+    } catch (e) { /* 容量不足は無視 */ }
+  }
+  function bulkDelete() {
+    var ids = bulk.ids, n = bulkCount();
+    if (!n) return;
+    saveResetSnapshot();
+    if (bulk.where === "inq") {
+      state.inquiries = inqList().filter(function (x) { return !ids[x.id]; });
+    } else {
+      Object.keys(state.days).forEach(function (d) {
+        var l = state.days[d] || [];
+        var keep = l.filter(function (t) { return !ids[t.id]; });
+        if (keep.length !== l.length) state.days[d] = keep;
+      });
+      Object.keys(ids).forEach(markTaskDeleted);
+    }
+    var where = bulk.where;
+    save();
+    bulkEnd();
+    var msg = n + "件を削除しました（戻すとき：設定→データの取り込み→控えから戻す）";
+    inqToast(msg);
+  }
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && bulk.where && !pop) bulkEnd(); });
+
   function buildRow(t, editable) {
     var li = document.createElement("li");
     li.setAttribute("data-id", t.id);
     li.className = "task" + (t.done ? " done" : "") + (t.urgent ? " urgent" : "")
       + (isWaiting(t) ? " waiting" : "");
+    if (bulk.where === "task") bulkDecorate(li, t.id, "task");
 
     if (editable) {
       var handle = document.createElement("span");
@@ -8647,6 +8761,7 @@
     render();
   });
   (function () {
+    document.getElementById("bulkBtn").addEventListener("click", function () { if (bulk.where === "task") bulkEnd(); else bulkStart("task"); });
     var sel = document.getElementById("sortSel");
     sel.value = sortMode;
     if (!sel.value) { sortMode = "deadline-asc"; sel.value = sortMode; }
