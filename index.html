@@ -2692,6 +2692,20 @@
   .cs-item .c-cat.inc { background: #e6f4ea; color: #1e6b34; }
   .cs-net { font-size: 12.5px; font-weight: 700; }
   .cs-net.plus { color: #2e7d4f; } .cs-net.minus { color: #b03a2e; }
+
+  .cs-fh { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .cs-fh h4 { margin: 0 !important; }
+  .cs-mode { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; font-size: 12px; }
+  .cs-mode-l { padding: 3px 8px 3px 10px; color: var(--gray-text); }
+  .cs-mode button { border: 0; border-left: 1px solid var(--line); background: #fff; font: inherit; font-size: 12px; padding: 4px 10px; cursor: pointer; color: var(--gray-text); }
+  .cs-mode button.on { background: var(--blue-700); color: #fff; font-weight: 700; }
+  .cs-cat.cs-edit { color: var(--gray-text); border-style: dashed; padding: 4px 9px; display: inline-flex; align-items: center; }
+  .cs-hint { font-size: 12px; color: var(--gray-text); }
+  .cs-tagrow { gap: 8px 12px; }
+  .cs-tggrp { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  .cs-tg { border: 1.5px solid; border-radius: 999px; font: inherit; font-size: 12.5px; font-weight: 700; padding: 3px 10px; cursor: pointer; }
+  .cs-tg.sub { font-size: 11.5px; font-weight: 600; padding: 2px 9px; }
+  .cs-tg.on::before { content: "✓ "; }
 </style>
 <script src="https://accounts.google.com/gsi/client" async></script>
 </head>
@@ -2838,7 +2852,7 @@
       「本日終了」を押し間違えたら、「取り消し」ボタン（終了後に黄色く押せるようになります）で前日に戻せます（翌日に追加・変更した分は残ります）。<br>
       「⚙ 設定 → 日付の自動切り替え」をオンにすると、決めた時刻（初めは5:00）を過ぎたら自動で「本日終了」し、未完了を新しい日に持ち越します。休みの曜日・祝日・指定した休みの日は切り替えず、次の出勤日に切り替えます。<br>
       「⚙ 設定 → メールからタスク」で、件名に決めた言葉（例：NG報告）が入ったGmailを自動でタスクにできます。設定は一人ひとりのアカウントごとです。①自分のGoogleアカウントでログイン → ②「今すぐ確認」を押す → ③Googleの画面で「Gmailの読み取り」を許可、の3手順で使えます。アプリを開いたとき・開いている間は10分ごとに確認します。<br>
-      <span class="ver">ver 2026-12-10a（収入も記録・名前順を短く）</span> <a href="#" id="updLink">更新情報を見る</a><br>
+      <span class="ver">ver 2026-12-10b（費用の分け方：区分・タグ・両方）</span> <a href="#" id="updLink">更新情報を見る</a><br>
       Googleでログインすると、各自のGoogleドライブに保存され、PC・携帯のどの端末でも同じ内容が表示されます（3人それぞれのアカウントで各自のタスクのみ表示）。
     </p>
   </div>
@@ -7338,7 +7352,18 @@
 
     // ---- 入力 ----
     var fm = el("div", "cs-form");
-    fm.appendChild(withIco(el("h4"), "yen", costName() + "を記録", 15));
+    var fh = el("div", "cs-fh");
+    fh.appendChild(withIco(el("h4"), "yen", costName() + "を記録", 15));
+    var mode = cfg.catMode || "cat";
+    var ms = el("div", "cs-mode"); ms.title = "分け方：区分（修理費など）／タグ／両方";
+    ms.appendChild(el("span", "cs-mode-l", "分け方"));
+    [["cat", "区分"], ["tag", "タグ"], ["both", "両方"]].forEach(function (q) {
+      var b = el("button", mode === q[0] ? "on" : "", q[1]); b.type = "button";
+      b.addEventListener("click", function () { cfg.catMode = q[0]; save(); renderCosts(); });
+      ms.appendChild(b);
+    });
+    fh.appendChild(ms);
+    fm.appendChild(fh);
     var row = el("div", "cs-row");
     var di = document.createElement("input"); di.type = "date"; di.className = "cs-in"; di.value = dr.date; di.setAttribute("data-cs", "date");
     di.title = dr.taskId ? "タスクを追加した日（あとから変えられます）" : "記録する日（あとから変えられます）";
@@ -7360,12 +7385,37 @@
       kd.appendChild(b);
     });
     r2.appendChild(kd);
-    (dr.kind === "in" ? cfg.incCats : cfg.cats).forEach(function (c0) {
-      var b = el("button", "cs-cat" + (dr.cat === c0 ? " on" : ""), c0); b.type = "button";
-      b.addEventListener("click", function () { dr.cat = dr.cat === c0 ? "" : c0; Array.prototype.forEach.call(r2.querySelectorAll(".cs-cat"), function (z) { z.classList.toggle("on", z.textContent === dr.cat); }); });
-      r2.appendChild(b);
-    });
+    if (mode !== "tag") {
+      (dr.kind === "in" ? cfg.incCats : cfg.cats).forEach(function (c0) {
+        var b = el("button", "cs-cat" + (dr.cat === c0 ? " on" : ""), c0); b.type = "button";
+        b.addEventListener("click", function () { dr.cat = dr.cat === c0 ? "" : c0; Array.prototype.forEach.call(r2.querySelectorAll(".cs-cat"), function (z) { z.classList.toggle("on", z.textContent === dr.cat); }); });
+        r2.appendChild(b);
+      });
+      var edC = el("button", "cs-cat cs-edit"); edC.type = "button"; edC.innerHTML = icoHTML("pencil", 12); edC.title = (dr.kind === "in" ? "収入" : "支出") + "の区分を編集（自分用）";
+      edC.addEventListener("click", function () { openPopover(edC, function (q) { q.appendChild(el("h4", null, (dr.kind === "in" ? "収入" : "支出") + "の区分（自分用）")); var bx = el("div"); q.appendChild(bx); buildCatEditor(bx, dr.kind === "in" ? "incCats" : "cats"); q.appendChild(el("p", "muted", "× で消しても、記録済みのデータはそのまま残ります。")); q._onDismiss = function () { renderCosts(); }; }); });
+      r2.appendChild(edC);
+    } else r2.appendChild(el("span", "cs-hint", "タグで分けます（下のタグを押して選択）"));
     fm.appendChild(r2);
+    // タグを区分の代わりに（または一緒に）チップで並べる
+    if (mode !== "cat") {
+      var rt = el("div", "cs-row2 cs-tagrow");
+      if (!state.tags.length) rt.appendChild(el("span", "cs-hint", "タグがまだありません。設定 →「タグ」で作れます。"));
+      tagTops().forEach(function (g) {
+        var col = TAG_COLORS[g.color % TAG_COLORS.length];
+        var mk = function (tag, label, sub) {
+          var on = dr.tags.indexOf(tag.id) >= 0;
+          var b = el("button", "cs-tg" + (on ? " on" : "") + (sub ? " sub" : ""), label); b.type = "button";
+          b.style.borderColor = on ? col.fg : col.bg; b.style.background = on ? col.bg : "#fff"; b.style.color = col.fg;
+          b.addEventListener("click", function () { var k = dr.tags.indexOf(tag.id); if (k >= 0) dr.tags.splice(k, 1); else dr.tags.push(tag.id); renderCosts(); });
+          return b;
+        };
+        var grp = el("span", "cs-tggrp");
+        grp.appendChild(mk(g, "#" + g.name));
+        tagKids(g.id).forEach(function (k) { grp.appendChild(mk(k, k.name, true)); });
+        rt.appendChild(grp);
+      });
+      fm.appendChild(rt);
+    }
     var r3 = el("div", "cs-row2");
     // 関連タスク
     var tk = dr.taskId ? findTaskAnywhere(dr.taskId) : null;
@@ -7391,7 +7441,7 @@
         q._onDismiss = function () { renderCosts(); };
       });
     });
-    r3.appendChild(tgB);
+    if (mode === "cat") r3.appendChild(tgB);
     var mi = document.createElement("input"); mi.type = "text"; mi.className = "cs-in cs-memo"; mi.placeholder = "メモ（任意：見積番号・部品名など）"; mi.value = dr.memo; mi.setAttribute("data-cs", "memo");
     mi.addEventListener("input", function () { dr.memo = mi.value; });
     r3.appendChild(mi);
@@ -7615,6 +7665,30 @@
     p.appendChild(ok);
     [ti, ai, mi].forEach(function (inp) { inp.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.isComposing) { commit(); closePopover(); } }); });
   }
+  // 区分の編集（支出 cats ／ 収入 incCats）
+  function buildCatEditor(host, key) {
+    var cfg = costCfg(), inc = key === "incCats";
+    var kw = el("div", "tg-kids"); kw.style.margin = "0"; host.appendChild(kw);
+    function draw() {
+      kw.innerHTML = "";
+      cfg[key].forEach(function (c0, i) {
+        var pill = el("span", "tg-kid"); pill.style.background = inc ? "#e6f4ea" : "var(--blue-050)"; pill.style.color = inc ? "#1e6b34" : "var(--blue-700)";
+        var nm = el("span", "tg-kid-name", c0); nm.title = "ダブルクリックで名前を変える";
+        nm.addEventListener("dblclick", function () { var v = window.prompt("区分の名前", c0); if (v && v.trim()) { cfg[key][i] = v.trim(); save(); draw(); } });
+        pill.appendChild(nm);
+        var x = el("button", "tg-kid-x", "×"); x.type = "button"; x.title = "この区分を消す（記録はそのまま）";
+        x.addEventListener("click", function () { cfg[key].splice(i, 1); save(); draw(); });
+        pill.appendChild(x); kw.appendChild(pill);
+      });
+      var ai = document.createElement("input"); ai.type = "text"; ai.className = "tg-kid-in"; ai.placeholder = "＋ 区分を追加 → Enter";
+      ai.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.isComposing) { var v = ai.value.trim(); if (v && cfg[key].indexOf(v) < 0) { cfg[key].push(v); save(); draw(); var a2 = kw.querySelector("input"); if (a2) a2.focus(); } } });
+      kw.appendChild(ai);
+      var rs = el("button", "link-btn", "最初の区分に戻す"); rs.type = "button";
+      rs.addEventListener("click", function () { cfg[key] = (inc ? COST_INC0 : COST_CATS0).slice(); save(); draw(); });
+      kw.appendChild(rs);
+    }
+    draw();
+  }
   // 設定：タブの表示と費用の区分
   function fillTabsPane(c) {
     c.appendChild(el("h4", "set-h", "タブの表示"));
@@ -7635,37 +7709,18 @@
     ni.addEventListener("change", function () { cfg.name = ni.value.trim() || "費用"; ni.value = cfg.name; save(); render(); });
     r1.appendChild(ni); rows.appendChild(r1);
     var r2 = el("div", "auto-row"); r2.appendChild(el("label", null, "支出の区分"));
-    var kw = el("div", "tg-kids"); kw.style.margin = "0";
-    function drawCats() {
-      kw.innerHTML = "";
-      cfg.cats.forEach(function (c0, i) {
-        var pill = el("span", "tg-kid"); pill.style.background = "var(--blue-050)"; pill.style.color = "var(--blue-700)";
-        pill.appendChild(el("span", "tg-kid-name", c0));
-        var x = el("button", "tg-kid-x", "×"); x.type = "button"; x.title = "この区分を消す（記録はそのまま残ります）";
-        x.addEventListener("click", function () { cfg.cats.splice(i, 1); save(); drawCats(); });
-        pill.appendChild(x); kw.appendChild(pill);
-      });
-      var ai = document.createElement("input"); ai.type = "text"; ai.className = "tg-kid-in"; ai.placeholder = "＋ 区分を追加 → Enter";
-      ai.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.isComposing) { var v = ai.value.trim(); if (v && cfg.cats.indexOf(v) < 0) { cfg.cats.push(v); save(); drawCats(); var a2 = kw.querySelector("input"); if (a2) a2.focus(); } } });
-      kw.appendChild(ai);
-    }
-    drawCats();
+    var kw = el("div"); buildCatEditor(kw, "cats");
     r2.appendChild(kw); rows.appendChild(r2);
     var r3 = el("div", "auto-row"); r3.appendChild(el("label", null, "収入の区分"));
-    var kw2 = el("div", "tg-kids"); kw2.style.margin = "0";
-    function drawInc() {
-      kw2.innerHTML = "";
-      cfg.incCats.forEach(function (c0, i) {
-        var pill = el("span", "tg-kid"); pill.style.background = "#e6f4ea"; pill.style.color = "#1e6b34";
-        pill.appendChild(el("span", "tg-kid-name", c0));
-        var x = el("button", "tg-kid-x", "×"); x.type = "button"; x.addEventListener("click", function () { cfg.incCats.splice(i, 1); save(); drawInc(); });
-        pill.appendChild(x); kw2.appendChild(pill);
-      });
-      var ai = document.createElement("input"); ai.type = "text"; ai.className = "tg-kid-in"; ai.placeholder = "＋ 区分を追加 → Enter";
-      ai.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.isComposing) { var v = ai.value.trim(); if (v && cfg.incCats.indexOf(v) < 0) { cfg.incCats.push(v); save(); drawInc(); var a2 = kw2.querySelector("input"); if (a2) a2.focus(); } } });
-      kw2.appendChild(ai);
-    }
-    drawInc();
+    var r0 = el("div", "auto-row"); r0.appendChild(el("label", null, "分け方"));
+    var w0 = el("div", "exp-range");
+    [["cat", "区分（修理費など）"], ["tag", "タグ"], ["both", "両方"]].forEach(function (q) {
+      var l = el("label", "exp-radio"); var i = document.createElement("input"); i.type = "radio"; i.name = "csMode"; i.checked = (cfg.catMode || "cat") === q[0];
+      i.addEventListener("change", function () { cfg.catMode = q[0]; save(); });
+      l.appendChild(i); l.appendChild(document.createTextNode(q[1])); w0.appendChild(l);
+    });
+    r0.appendChild(w0); rows.insertBefore(r0, rows.children[1]);
+    var kw2 = el("div"); buildCatEditor(kw2, "incCats");
     r3.appendChild(kw2); rows.appendChild(r3);
     c.appendChild(el("p", "muted", "依頼先の会社ごとに集計したいときは、タグの小タグに会社名を作っておき（例：修理 › ○○社）、記録のときにそのタグを付けてください。"));
   }
@@ -10707,6 +10762,7 @@
 
   /* ---- 更新情報（アップデートのお知らせ） ---- */
   var UPDATES = [
+    { v: "2026-12-10b", d: "12/10", t: "費用の分け方を選べるように", items: ["費用の入力欄の右上「分け方」で、区分（修理費など）／タグ／両方 を切り替え（自分用に保存）", "区分の横の鉛筆マークから、その場で自分用の区分を追加・削除・名前変更"] },
     { v: "2026-12-10a", d: "12/10", t: "収入も記録できるように", items: ["費用タブの入力で「支出／収入」を切り替えられます（収入は緑で表示、差引も出ます）", "設定 →「タブ・お金の記録」で収入の区分も自分用に編集できます", "並び順の名前順を「名前順 ↑ / ↓」に短く"] },
     { v: "2026-12-09q", d: "12/9", t: "費用の日付", items: ["タスクから費用を記録すると、日付はそのタスクを追加した日に", "一覧の各行の日付を押すと、その場で日付を変えられます"] },
     { v: "2026-12-09p", d: "12/9", t: "費用の集計を分析に", items: ["費用タブは記録と一覧に集中（合計は1行で表示）", "分析の「費用」タブに、推移のグラフ・月ごと×区分の表・月ごと×タグ（会社）の表を追加"] },
