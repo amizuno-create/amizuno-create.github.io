@@ -2682,6 +2682,16 @@
     .cs-item .c-amt { grid-row: 1 / 3; min-width: 0; }
     .cs-item .c-acts { grid-row: 1 / 3; }
   }
+
+  .cs-kind { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; margin-right: 6px; }
+  .cs-k { border: 0; background: #fff; font: inherit; font-size: 12.5px; padding: 4px 12px; cursor: pointer; color: var(--gray-text); }
+  .cs-k.on { background: var(--blue-700); color: #fff; font-weight: 700; }
+  .cs-k.inc.on { background: #2e7d4f; }
+  .btn.cs-add.inc { background: #2e7d4f; border-color: #2e7d4f; }
+  .cs-item .c-amt.inc, .an-table td.inc, .cs-incsum b { color: #2e7d4f; }
+  .cs-item .c-cat.inc { background: #e6f4ea; color: #1e6b34; }
+  .cs-net { font-size: 12.5px; font-weight: 700; }
+  .cs-net.plus { color: #2e7d4f; } .cs-net.minus { color: #b03a2e; }
 </style>
 <script src="https://accounts.google.com/gsi/client" async></script>
 </head>
@@ -2778,8 +2788,8 @@
               <option value="deadline-desc">締切日 ↓ 遠い順</option>
               <option value="created-asc">登録順 ↑ 古い順</option>
               <option value="created-desc">登録順 ↓ 新しい順</option>
-              <option value="name-asc">名前順 ↑ 数字・記号・ABC・あいう</option>
-              <option value="name-desc">名前順 ↓ 逆から</option>
+              <option value="name-asc" title="数字・記号・ABC・あいう・漢字の順">名前順 ↑</option>
+              <option value="name-desc">名前順 ↓</option>
               <option value="manual">手動（☰ドラッグ）</option>
             </select>
           </label>
@@ -2828,7 +2838,7 @@
       「本日終了」を押し間違えたら、「取り消し」ボタン（終了後に黄色く押せるようになります）で前日に戻せます（翌日に追加・変更した分は残ります）。<br>
       「⚙ 設定 → 日付の自動切り替え」をオンにすると、決めた時刻（初めは5:00）を過ぎたら自動で「本日終了」し、未完了を新しい日に持ち越します。休みの曜日・祝日・指定した休みの日は切り替えず、次の出勤日に切り替えます。<br>
       「⚙ 設定 → メールからタスク」で、件名に決めた言葉（例：NG報告）が入ったGmailを自動でタスクにできます。設定は一人ひとりのアカウントごとです。①自分のGoogleアカウントでログイン → ②「今すぐ確認」を押す → ③Googleの画面で「Gmailの読み取り」を許可、の3手順で使えます。アプリを開いたとき・開いている間は10分ごとに確認します。<br>
-      <span class="ver">ver 2026-12-09q（費用の日付）</span> <a href="#" id="updLink">更新情報を見る</a><br>
+      <span class="ver">ver 2026-12-10a（収入も記録・名前順を短く）</span> <a href="#" id="updLink">更新情報を見る</a><br>
       Googleでログインすると、各自のGoogleドライブに保存され、PC・携帯のどの端末でも同じ内容が表示されます（3人それぞれのアカウントで各自のタスクのみ表示）。
     </p>
   </div>
@@ -4497,9 +4507,9 @@
     ti.title = "未対応の問い合わせ " + openI + " 件";
     var tc = document.getElementById("tabCost");
     if (tc) {
-      var mk = todayStr().slice(0, 7), mt = costList().filter(function (x) { return x.date.slice(0, 7) === mk; }).reduce(function (a, x) { return a + (x.amount || 0); }, 0);
+      var mk = todayStr().slice(0, 7), mt = sumOut(costList().filter(function (x) { return x.date.slice(0, 7) === mk; }));
       tc.innerHTML = icoHTML("yen", 15) + "<span>" + escHTML(costName()) + '</span><span class="vt-n">' + (mt ? yenShort(mt) : "0") + "</span>";
-      tc.title = "今月の" + costName() + "：" + yen(mt);
+      tc.title = "今月の支出：" + yen(mt);
       tc.style.display = tabOn("cost") ? "" : "none";
     }
     ti.style.display = tabOn("inq") ? "" : "none";
@@ -7242,14 +7252,20 @@
   function escHTML(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   var COST_CATS0 = ["修理費", "部品費", "外注費", "交通費", "消耗品", "その他"];
   function costList() { if (!Array.isArray(state.costs)) state.costs = []; return state.costs; }
-  function costCfg() { if (!state.costCfg) state.costCfg = { name: "費用", cats: COST_CATS0.slice() }; if (!Array.isArray(state.costCfg.cats)) state.costCfg.cats = COST_CATS0.slice(); return state.costCfg; }
+  var COST_INC0 = ["売上・入金", "返金", "その他収入"];
+  function costCfg() { if (!state.costCfg) state.costCfg = { name: "費用", cats: COST_CATS0.slice() }; if (!Array.isArray(state.costCfg.cats)) state.costCfg.cats = COST_CATS0.slice(); if (!Array.isArray(state.costCfg.incCats)) state.costCfg.incCats = COST_INC0.slice(); return state.costCfg; }
   function costName() { return (costCfg().name || "費用").trim() || "費用"; }
   function tabOn(k) { var tb = state.tabs || {}; if (k === "inq") return tb.inq !== false; if (k === "cost") return !!tb.cost; return true; }
   function yen(n) { return "¥" + Math.round(n || 0).toLocaleString("ja-JP"); }
   function yenShort(n) { n = Math.round(n || 0); if (n >= 1e8) return "¥" + anFmt(n / 1e8) + "億"; if (n >= 1e4) return "¥" + (Math.round(n / 1000) / 10) + "万"; return "¥" + n.toLocaleString("ja-JP"); }
   function parseYen(v) { v = String(v || "").replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).replace(/[^0-9\-]/g, ""); var n = parseInt(v, 10); return isNaN(n) ? 0 : n; }
   function costsOfTask(id) { return costList().filter(function (x) { return x.taskId === id; }); }
-  function costTotalOfTask(id) { return costsOfTask(id).reduce(function (a, x) { return a + (x.amount || 0); }, 0); }
+  // 支出・収入（kind: "in" が収入。ないものは支出）
+  function isInc(x) { return x && x.kind === "in"; }
+  function sumOut(arr) { return arr.reduce(function (a, x) { return a + (isInc(x) ? 0 : (x.amount || 0)); }, 0); }
+  function sumIn(arr) { return arr.reduce(function (a, x) { return a + (isInc(x) ? (x.amount || 0) : 0); }, 0); }
+  function costTotalOfTask(id) { return sumOut(costsOfTask(id)); }
+  function costIncOfTask(id) { return sumIn(costsOfTask(id)); }
   function costTouch(x) { x.u = Date.now(); }
   function costDelete(id) {
     if (!state.costDel) state.costDel = {};
@@ -7259,7 +7275,7 @@
   var costState = { mode: "month", anchor: "", cat: "", q: "", taskId: "", draft: null, editId: "" };
   function costDraftReset(keepTask) {
     var tk = keepTask ? (costState.draft && costState.draft.taskId) : "";
-    costState.draft = { date: todayStr(), title: "", amount: "", cat: "", memo: "", tags: [], taskId: tk || "" };
+    costState.draft = { date: todayStr(), title: "", amount: "", cat: "", memo: "", tags: [], taskId: tk || "", kind: "out" };
   }
   function costRange() {
     var a = costState.anchor || todayStr(), d = parseDate(a);
@@ -7337,7 +7353,14 @@
     row.appendChild(di); row.appendChild(ti); row.appendChild(aw);
     fm.appendChild(row);
     var r2 = el("div", "cs-row2");
-    cfg.cats.forEach(function (c0) {
+    var kd = el("div", "cs-kind");
+    [["out", "支出"], ["in", "収入"]].forEach(function (q) {
+      var b = el("button", "cs-k" + (dr.kind === q[0] ? " on" : "") + (q[0] === "in" ? " inc" : ""), q[1]); b.type = "button";
+      b.addEventListener("click", function () { if (dr.kind === q[0]) return; dr.kind = q[0]; dr.cat = ""; renderCosts(); });
+      kd.appendChild(b);
+    });
+    r2.appendChild(kd);
+    (dr.kind === "in" ? cfg.incCats : cfg.cats).forEach(function (c0) {
       var b = el("button", "cs-cat" + (dr.cat === c0 ? " on" : ""), c0); b.type = "button";
       b.addEventListener("click", function () { dr.cat = dr.cat === c0 ? "" : c0; Array.prototype.forEach.call(r2.querySelectorAll(".cs-cat"), function (z) { z.classList.toggle("on", z.textContent === dr.cat); }); });
       r2.appendChild(b);
@@ -7372,7 +7395,7 @@
     var mi = document.createElement("input"); mi.type = "text"; mi.className = "cs-in cs-memo"; mi.placeholder = "メモ（任意：見積番号・部品名など）"; mi.value = dr.memo; mi.setAttribute("data-cs", "memo");
     mi.addEventListener("input", function () { dr.memo = mi.value; });
     r3.appendChild(mi);
-    var add = el("button", "btn cs-add", "記録する"); add.type = "button";
+    var add = el("button", "btn cs-add" + (dr.kind === "in" ? " inc" : ""), dr.kind === "in" ? "収入を記録" : "記録する"); add.type = "button";
     r3.appendChild(add);
     fm.appendChild(r3);
     var fmsg = el("div", "exp-msg"); fm.appendChild(fmsg);
@@ -7380,7 +7403,8 @@
       dr.amount = parseYen(ai.value);
       if (!dr.title.trim() && !dr.amount) { fmsg.textContent = "件名か金額を入れてください。"; ti.focus(); return; }
       if (!dr.amount) { fmsg.textContent = "金額を入れてください。"; ai.focus(); return; }
-      var x = { id: newId(), date: dr.date || todayStr(), title: dr.title.trim() || (dr.cat || costName()), amount: dr.amount, cat: dr.cat, memo: dr.memo.trim(), tags: dr.tags.slice(), taskId: dr.taskId || "", createdAt: Date.now() };
+      var x = { id: newId(), date: dr.date || todayStr(), title: dr.title.trim() || (dr.cat || (dr.kind === "in" ? "収入" : costName())), amount: dr.amount, cat: dr.cat, memo: dr.memo.trim(), tags: dr.tags.slice(), taskId: dr.taskId || "", createdAt: Date.now() };
+      if (dr.kind === "in") x.kind = "in";
       costTouch(x);
       costList().push(x);
       save();
@@ -7400,23 +7424,27 @@
     var inR = all.filter(function (x) { return x.date >= r.from && x.date <= r.to; });
     if (costState.taskId) inR = all.filter(function (x) { return x.taskId === costState.taskId; });
     var items = inR.filter(function (x) {
-      if (costState.cat && (x.cat || "未分類") !== costState.cat) return false;
+      if (costState.cat === "__in" && !isInc(x)) return false;
+      if (costState.cat === "__out" && isInc(x)) return false;
+      if (costState.cat && costState.cat.indexOf("__") !== 0 && (x.cat || "未分類") !== costState.cat) return false;
       if (costState.q) { var h = (x.title + " " + (x.memo || "") + " " + (x.cat || "") + " " + tagNames(x.tags).join(" ")).toLowerCase(); if (costState.q.toLowerCase().split(/[\s　]+/).filter(Boolean).some(function (w) { return h.indexOf(w.replace(/^#/, "")) < 0; })) return false; }
       return true;
     });
-    var sum = function (arr) { return arr.reduce(function (a, x) { return a + (x.amount || 0); }, 0); };
+    var sum = sumOut;
     var total = sum(items);
     // 前の期間
     var prevTotal = null;
     if (!costState.taskId && costState.mode !== "all") {
       var pf = costState.mode === "year" ? (parseDate(r.from).getFullYear() - 1) + "-01-01" : anMonthStart(anShift(parseDate(r.from).getFullYear(), parseDate(r.from).getMonth(), -1).y, anShift(parseDate(r.from).getFullYear(), parseDate(r.from).getMonth(), -1).m);
       var pt = addDays(r.from, -1);
-      prevTotal = sum(all.filter(function (x) { return x.date >= pf && x.date <= pt && (!costState.cat || (x.cat || "未分類") === costState.cat); }));
+      prevTotal = sum(all.filter(function (x) { return x.date >= pf && x.date <= pt && (!costState.cat || costState.cat.indexOf("__") === 0 || (x.cat || "未分類") === costState.cat); }));
     }
     // 合計は1行だけ（詳しい集計は分析の「費用」タブへ）
     var sline = el("div", "cs-sumline");
-    sline.appendChild(el("span", null, (costState.taskId ? "このタスク" : r.label) + "：" + items.length + "件"));
+    sline.appendChild(el("span", null, (costState.taskId ? "このタスク" : r.label) + "：" + items.length + "件　支出"));
     sline.appendChild(el("b", null, yen(total)));
+    var incT = sumIn(items);
+    if (incT) { var ib = el("span", "cs-incsum"); ib.appendChild(document.createTextNode("収入 ")); ib.appendChild(el("b", null, yen(incT))); sline.appendChild(ib); var net = incT - total; sline.appendChild(el("span", "cs-net" + (net >= 0 ? " plus" : " minus"), "差引 " + (net >= 0 ? "+" : "−") + yen(Math.abs(net)))); }
     if (prevTotal !== null) { var dd0 = total - prevTotal; sline.appendChild(el("small", null, "前の期間 " + yen(prevTotal) + (dd0 ? "（" + (dd0 > 0 ? "+" : "−") + yen(Math.abs(dd0)) + "）" : ""))); }
     var goAn = el("button", "cs-goan"); goAn.type = "button"; goAn.innerHTML = icoHTML("chart", 13) + "<span>分析で詳しく見る（月ごと・区分・会社ごと）</span>";
     goAn.addEventListener("click", function () { anState.cat = "cost"; prefSet("anCat", "cost"); if (costState.mode === "year") anState.mode = "y"; openAnalytics(); });
@@ -7431,6 +7459,11 @@
       cx2.addEventListener("click", function () { costState.taskId = ""; costState.mode = "month"; renderCosts(); });
       ch.appendChild(cx2); fl.appendChild(ch);
     }
+    if (inR.some(isInc)) [["__out", "支出"], ["__in", "収入"]].forEach(function (q) {
+      var b = el("button", "fchip" + (costState.cat === q[0] ? " on" : ""), q[1]); b.type = "button";
+      b.addEventListener("click", function () { costState.cat = costState.cat === q[0] ? "" : q[0]; renderCosts(); });
+      fl.appendChild(b);
+    });
     var cats = {}; inR.forEach(function (x) { cats[x.cat || "未分類"] = 1; });
     Object.keys(cats).forEach(function (k) {
       var b = el("button", "fchip" + (costState.cat === k ? " on" : ""), k); b.type = "button";
@@ -7451,14 +7484,14 @@
       if (x.date !== cur) {
         cur = x.date;
         var dayItems = sorted.filter(function (y) { return y.date === cur; });
-        var dh = el("div", "cs-day"); dh.appendChild(el("span", null, labelDate(cur))); dh.appendChild(el("span", null, dayItems.length + "件 " + yen(sum(dayItems))));
+        var dh = el("div", "cs-day"); dh.appendChild(el("span", null, labelDate(cur))); var dIn = sumIn(dayItems); var dOut = sum(dayItems); dh.appendChild(el("span", null, dayItems.length + "件 " + (dOut || !dIn ? yen(dOut) : "") + (dIn ? (dOut ? "　" : "") + "収入 " + yen(dIn) : "")));
         list.appendChild(dh);
       }
       var it = el("div", "cs-item" + (costState.flashId === x.id ? " iq-flash" : ""));
       var dI = document.createElement("input"); dI.type = "date"; dI.className = "c-date"; dI.value = x.date; dI.title = "日付を変える";
       dI.addEventListener("change", function () { if (!dI.value || dI.value === x.date) return; x.date = dI.value; costTouch(x); save(); costState.flashId = x.id; if (costState.mode !== "all" && !costState.taskId && (x.date < r.from || x.date > r.to)) costState.anchor = x.date; renderCosts(); render(); });
       it.appendChild(dI);
-      it.appendChild(el("span", "c-cat", x.cat || "未分類"));
+      var cc1 = el("span", "c-cat" + (isInc(x) ? " inc" : ""), ""); cc1.title = (isInc(x) ? "収入" : "支出") + (x.cat ? "：" + x.cat : ""); it.appendChild(cc1); cc1.textContent = (isInc(x) ? (x.cat || "収入") : x.cat || "未分類");
       var mn = el("div", "c-main");
       mn.appendChild(el("div", "c-title", x.title));
       var sb = el("div", "c-sub");
@@ -7475,7 +7508,7 @@
       var ttl = mn.querySelector(".c-title"); ttl.title = x.title + "（クリックで編集）";
       [ttl, sb].forEach(function (n) { n.addEventListener("click", function (e) { if (e.target.classList.contains("c-link")) return; openPopover(ttl, function (q) { fillCostEdit(q, x); }); }); });
       it.appendChild(mn);
-      it.appendChild(el("span", "c-amt", yen(x.amount)));
+      it.appendChild(el("span", "c-amt" + (isInc(x) ? " inc" : ""), (isInc(x) ? "+" : "") + yen(x.amount)));
       var ac = el("span", "c-acts");
       var ed = el("button", "iq-act"); ed.type = "button"; ed.innerHTML = icoHTML("pencil", 15); ed.title = "編集";
       ed.addEventListener("click", function () { openPopover(ed, function (q) { fillCostEdit(q, x); }); });
@@ -7492,7 +7525,7 @@
     function rowsOut() { return costExportRows(sorted.slice().reverse()); }
     var lbl = costState.taskId ? "タスク別" : r.label;
     ox.addEventListener("click", function () {
-      loadXLSX().then(function (X) { var wb = X.utils.book_new(); var ws = X.utils.aoa_to_sheet(rowsOut()); ws["!cols"] = [11, 12, 34, 12, 20, 20, 30, 30].map(function (w) { return { wch: w }; }); X.utils.book_append_sheet(wb, ws, costName()); X.writeFile(wb, costName() + "_" + lbl + ".xlsx"); }, function (e) { window.alert("Excelの部品を読み込めませんでした。CSVをお使いください。"); });
+      loadXLSX().then(function (X) { var wb = X.utils.book_new(); var ws = X.utils.aoa_to_sheet(rowsOut()); ws["!cols"] = [11, 9, 12, 34, 12, 20, 20, 30, 30].map(function (w) { return { wch: w }; }); X.utils.book_append_sheet(wb, ws, costName()); X.writeFile(wb, costName() + "_" + lbl + ".xlsx"); }, function (e) { window.alert("Excelの部品を読み込めませんでした。CSVをお使いください。"); });
     });
     oc.addEventListener("click", function () { downloadBlob(new Blob([csvOf(rowsOut())], { type: "text/csv" }), costName() + "_" + lbl + ".csv"); });
 
@@ -7512,11 +7545,11 @@
     return ul;
   }
   function costExportRows(items) {
-    return [["日付", "区分", "件名", "金額", "中タグ", "小タグ", "関連タスク", "メモ"]].concat(items.map(function (x) {
+    return [["日付", "支出／収入", "区分", "件名", "金額", "中タグ", "小タグ", "関連タスク", "メモ"]].concat(items.map(function (x) {
       var top = [], sub = [];
       (x.tags || []).forEach(function (gid) { var g = findTag(gid); if (!g) return; var p0 = tagParent(g); if (p0) { if (top.indexOf(p0.name) < 0) top.push(p0.name); sub.push(g.name); } else if (top.indexOf(g.name) < 0) top.push(g.name); });
       var hit = x.taskId ? findTaskAnywhere(x.taskId) : null;
-      return [x.date, x.cat || "", x.title, x.amount || 0, top.join(" "), sub.join(" "), hit ? String(hit.t.text).split("\n")[0] : "", x.memo || ""];
+      return [x.date, isInc(x) ? "収入" : "支出", x.cat || "", x.title, x.amount || 0, top.join(" "), sub.join(" "), hit ? String(hit.t.text).split("\n")[0] : "", x.memo || ""];
     }));
   }
   // つなぐタスクを選ぶ（今日のページの未完了・最近完了したもの）
@@ -7554,8 +7587,15 @@
     var di = document.createElement("input"); di.type = "date"; di.className = "cs-in"; di.value = x.date;
     var ti = document.createElement("input"); ti.type = "text"; ti.className = "cs-in"; ti.value = x.title;
     var aw = el("div", "cs-amtw"); var ai = document.createElement("input"); ai.type = "text"; ai.inputMode = "numeric"; ai.className = "cs-in cs-amt"; ai.value = Number(x.amount || 0).toLocaleString("ja-JP"); aw.appendChild(ai);
-    var cats = el("div", "cs-row2"); var cat = x.cat || "";
-    costCfg().cats.forEach(function (c0) { var b = el("button", "cs-cat" + (cat === c0 ? " on" : ""), c0); b.type = "button"; b.addEventListener("click", function () { cat = cat === c0 ? "" : c0; Array.prototype.forEach.call(cats.children, function (z) { z.classList.toggle("on", z.textContent === cat); }); }); cats.appendChild(b); });
+    var cats = el("div", "cs-row2"); var cat = x.cat || ""; var kind = isInc(x) ? "in" : "out";
+    function drawEC() {
+      cats.innerHTML = "";
+      var kd = el("div", "cs-kind");
+      [["out", "支出"], ["in", "収入"]].forEach(function (q) { var b = el("button", "cs-k" + (kind === q[0] ? " on" : "") + (q[0] === "in" ? " inc" : ""), q[1]); b.type = "button"; b.addEventListener("click", function () { if (kind !== q[0]) { kind = q[0]; cat = ""; drawEC(); } }); kd.appendChild(b); });
+      cats.appendChild(kd);
+      (kind === "in" ? costCfg().incCats : costCfg().cats).forEach(function (c0) { var b = el("button", "cs-cat" + (cat === c0 ? " on" : ""), c0); b.type = "button"; b.addEventListener("click", function () { cat = cat === c0 ? "" : c0; drawEC(); }); cats.appendChild(b); });
+    }
+    drawEC();
     var mi = document.createElement("input"); mi.type = "text"; mi.className = "cs-in"; mi.placeholder = "メモ"; mi.value = x.memo || "";
     var tags = (x.tags || []).slice();
     var tagBox = el("div");
@@ -7567,7 +7607,7 @@
     function commit() {
       if (done) return; done = true;
       var a = parseYen(ai.value);
-      x.date = di.value || x.date; x.title = ti.value.trim() || x.title; if (a) x.amount = a; x.cat = cat; x.memo = mi.value.trim(); x.tags = tags;
+      x.date = di.value || x.date; x.title = ti.value.trim() || x.title; if (a) x.amount = a; x.cat = cat; x.memo = mi.value.trim(); x.tags = tags; if (kind === "in") x.kind = "in"; else delete x.kind;
       costTouch(x); save(); renderCosts(); render();
     }
     p._onDismiss = commit;
@@ -7594,7 +7634,7 @@
     var ni = document.createElement("input"); ni.type = "text"; ni.className = "cs-in"; ni.value = cfg.name || "費用"; ni.placeholder = "費用・経費・修理費 など"; ni.maxLength = 12;
     ni.addEventListener("change", function () { cfg.name = ni.value.trim() || "費用"; ni.value = cfg.name; save(); render(); });
     r1.appendChild(ni); rows.appendChild(r1);
-    var r2 = el("div", "auto-row"); r2.appendChild(el("label", null, "区分"));
+    var r2 = el("div", "auto-row"); r2.appendChild(el("label", null, "支出の区分"));
     var kw = el("div", "tg-kids"); kw.style.margin = "0";
     function drawCats() {
       kw.innerHTML = "";
@@ -7611,6 +7651,22 @@
     }
     drawCats();
     r2.appendChild(kw); rows.appendChild(r2);
+    var r3 = el("div", "auto-row"); r3.appendChild(el("label", null, "収入の区分"));
+    var kw2 = el("div", "tg-kids"); kw2.style.margin = "0";
+    function drawInc() {
+      kw2.innerHTML = "";
+      cfg.incCats.forEach(function (c0, i) {
+        var pill = el("span", "tg-kid"); pill.style.background = "#e6f4ea"; pill.style.color = "#1e6b34";
+        pill.appendChild(el("span", "tg-kid-name", c0));
+        var x = el("button", "tg-kid-x", "×"); x.type = "button"; x.addEventListener("click", function () { cfg.incCats.splice(i, 1); save(); drawInc(); });
+        pill.appendChild(x); kw2.appendChild(pill);
+      });
+      var ai = document.createElement("input"); ai.type = "text"; ai.className = "tg-kid-in"; ai.placeholder = "＋ 区分を追加 → Enter";
+      ai.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.isComposing) { var v = ai.value.trim(); if (v && cfg.incCats.indexOf(v) < 0) { cfg.incCats.push(v); save(); drawInc(); var a2 = kw2.querySelector("input"); if (a2) a2.focus(); } } });
+      kw2.appendChild(ai);
+    }
+    drawInc();
+    r3.appendChild(kw2); rows.appendChild(r3);
     c.appendChild(el("p", "muted", "依頼先の会社ごとに集計したいときは、タグの小タグに会社名を作っておき（例：修理 › ○○社）、記録のときにそのタグを付けてください。"));
   }
 
@@ -7723,7 +7779,7 @@
       var out = [];
       if (opt.tasks) out.push({ name: "タスク", rows: exportTaskRows(f, t), cols: [36, 30, 10, 11, 11, 11, 10, 14, 16, 30, 10, 11, 10, 18] });
       if (opt.inq) out.push({ name: "問い合わせ", rows: exportInqRows(f, t), cols: [11, 12, 10, 16, 40, 30, 6, 12, 11, 30, 18] });
-      if (opt.cost) out.push({ name: costName(), rows: costExportRows(costList().filter(function (x) { return (!f || x.date >= f) && (!t || x.date <= t); }).sort(function (a, b) { return a.date < b.date ? -1 : 1; })), cols: [11, 12, 34, 12, 20, 20, 30, 30] });
+      if (opt.cost) out.push({ name: costName(), rows: costExportRows(costList().filter(function (x) { return (!f || x.date >= f) && (!t || x.date <= t); }).sort(function (a, b) { return a.date < b.date ? -1 : 1; })), cols: [11, 9, 12, 34, 12, 20, 20, 30, 30] });
       if (opt.memo) out.push({ name: "メモ・勤務場所", rows: exportMemoRows(f, t), cols: [11, 16, 50] });
       return { list: out, label: opt.all ? "全期間" : (f + "_" + t) };
     }
@@ -8434,7 +8490,7 @@
       if (R.tagDetail) add("分野別の詳細", R.tagDetail, [18, 8, 12, 12, 10, 8]);
       if (anLast.tagRows) add("タグごと", anLast.tagRows, [18, 8, 10, 10, 10, 12, 10, 12]);
       if (anLast.kidRows) add("小タグ別", anLast.kidRows, [16, 18, 8, 10]);
-      if (anLast.costRows) add(costName(), anLast.costRows, [11, 12, 34, 12, 20, 20, 30, 30]);
+      if (anLast.costRows) add(costName(), anLast.costRows, [11, 9, 12, 34, 12, 20, 20, 30, 30]);
       if (R.inq) add("問い合わせ", R.inq, [11, 12, 10, 16, 40, 8, 10]);
       X.writeFile(wb, "作業の記録_" + anLast.label.replace(/[\/:*?"<>|]/g, "") + ".xlsx");
     });
@@ -8986,20 +9042,24 @@
 
 
         // ---- お金の記録（この期間） ----
-        var csR = costList().filter(function (x) { return x.date >= r.start && x.date <= r.end; });
-        if (csR.length) {
+        var csAll = costList().filter(function (x) { return x.date >= r.start && x.date <= r.end; });
+        var csR = csAll.filter(function (x) { return !isInc(x); });
+        var csInc = csAll.filter(isInc);
+        if (csAll.length) {
           anCat = "cost";
-          var csT = csR.reduce(function (a, x) { return a + (x.amount || 0); }, 0);
-          var cpr = costList().filter(function (x) { return x.date >= pr.start && x.date <= pr.end; }).reduce(function (a, x) { return a + (x.amount || 0); }, 0);
-          var ccd = anCard(costName() + "（この期間 " + csR.length + "件）", "「" + costName() + "」タブの記録から集計。", "span2");
+          var csT = sumOut(csR), csI = sumIn(csInc);
+          var cprA = costList().filter(function (x) { return x.date >= pr.start && x.date <= pr.end; });
+          var cpr = sumOut(cprA);
+          var ccd = anCard(costName() + "（この期間 " + csAll.length + "件）", "「" + costName() + "」タブの記録から集計。区分・タグ・表は支出の集計です。", "span2");
           var ck = el("div", "an-kpis an-kpis-s");
-          ck.appendChild(anKpi("合計", yen(csT).replace("¥", ""), "円", "前の期間 " + yen(cpr)));
-          var linked = csR.filter(function (x) { return x.taskId; });
-          ck.appendChild(anKpi("タスクにつながる", linked.length, "件", yen(linked.reduce(function (a, x) { return a + x.amount; }, 0))));
-          ck.appendChild(anKpi("1件あたり", yen(csT / csR.length).replace("¥", ""), "円", ""));
-          var bigC = csR.slice().sort(function (a, b) { return b.amount - a.amount; })[0];
-          ck.appendChild(anKpi("いちばん大きい", yen(bigC.amount).replace("¥", ""), "円", anOneLine(bigC.title)));
+          ck.appendChild(anKpi("支出", yen(csT).replace("¥", ""), "円", "前の期間 " + yen(cpr)));
+          ck.appendChild(anKpi("収入", yen(csI).replace("¥", ""), "円", csInc.length ? csInc.length + "件・前の期間 " + yen(sumIn(cprA)) : "記録なし"));
+          var net0 = csI - csT;
+          ck.appendChild(anKpi("差引（収入−支出）", (net0 < 0 ? "−" : "") + yen(Math.abs(net0)).replace("¥", ""), "円", ""));
+          var linked = csAll.filter(function (x) { return x.taskId; });
+          ck.appendChild(anKpi("タスクにつながる", linked.length, "件", "支出 " + yen(sumOut(linked))));
           ccd.appendChild(ck);
+          if (!csR.length) csR = [];
           var ctw = el("div", "an-two");
           var cg = {}; csR.forEach(function (x) { var k = x.cat || "未分類"; cg[k] = (cg[k] || 0) + x.amount; });
           var tg2 = {}; csR.forEach(function (x) { var ids = displayTagIds(x.tags); if (!ids.length) ids = ["__none"]; ids.forEach(function (id) { var g = findTag(id); var k = g ? "#" + tagLabel(g) : "タグなし"; tg2[k] = (tg2[k] || 0) + x.amount; }); });
@@ -9010,28 +9070,32 @@
           grid.appendChild(ccd);
           // 推移（日・週・月ごと）
           var cbk = anBuckets(r);
-          var cvals = cbk.map(function (b) { return csR.filter(function (x) { return x.date >= b.from && x.date <= b.to; }).reduce(function (a, x) { return a + x.amount; }, 0); });
+          var cvals = cbk.map(function (b) { return sumOut(csR.filter(function (x) { return x.date >= b.from && x.date <= b.to; })); });
+          var ivals = cbk.map(function (b) { return sumIn(csInc.filter(function (x) { return x.date >= b.from && x.date <= b.to; })); });
+          var cser = [{ name: "支出", color: AN_C_DONE, values: cvals }];
+          if (csInc.length) cser.push({ name: "収入", color: "#3f9a5c", values: ivals });
           var ctr = anCard(costName() + "の推移（" + unitName + "）", "棒にカーソルを合わせると金額が出ます。", "span2");
           grid.appendChild(ctr);
-          ctr.appendChild(anVBars(cbk.map(function (b) { return b.label; }), [{ name: costName(), color: AN_C_DONE, values: cvals }],
-            cbk.map(function (b, i) { return b.tip + "\n" + yen(cvals[i]); }),
+          ctr.appendChild(anVBars(cbk.map(function (b) { return b.label; }), cser,
+            cbk.map(function (b, i) { return b.tip + "\n支出 " + yen(cvals[i]) + (csInc.length ? " / 収入 " + yen(ivals[i]) : ""); }),
             { h: 170, w: ctr.clientWidth - 32, maxLabels: Math.max(6, Math.floor((ctr.clientWidth - 60) / (anUnit(r) === "m" ? 40 : 28))), offIdx: cbk.map(function (b) { return !!b.off; }) }));
           // 月ごと × 区分 の表
           var months = [];
           for (var mm0 = { y: r.sy, m: r.sm }; mm0.y < r.ey || (mm0.y === r.ey && mm0.m <= r.em); mm0 = anShift(mm0.y, mm0.m, 1)) months.push({ y: mm0.y, m: mm0.m, from: anMonthStart(mm0.y, mm0.m), to: anMonthEnd(mm0.y, mm0.m) });
           var catKeys = Object.keys(cg).sort(function (a, b) { return cg[b] - cg[a]; });
-          var cmt = anCard("月ごとの" + costName() + "（区分別）", "期間内の各月の合計を区分ごとに並べています。", "span2");
+          var cmt = anCard("月ごとの" + costName() + "（区分別）", "各月の支出を区分ごとに並べています。収入がある月は収入と差引も出します。", "span2");
           var tbm = el("table", "an-table");
-          var thm = el("tr"); thm.appendChild(el("th", null, "月")); catKeys.forEach(function (k) { thm.appendChild(el("th", "num", k)); }); thm.appendChild(el("th", "num", "合計")); tbm.appendChild(thm);
+          var thm = el("tr"); thm.appendChild(el("th", null, "月")); catKeys.forEach(function (k) { thm.appendChild(el("th", "num", k)); }); thm.appendChild(el("th", "num", "支出 計")); if (csInc.length) { thm.appendChild(el("th", "num", "収入")); thm.appendChild(el("th", "num", "差引")); } tbm.appendChild(thm);
           months.forEach(function (mo) {
             var inM = csR.filter(function (x) { return x.date >= mo.from && x.date <= mo.to; });
             var tr = el("tr"); tr.appendChild(el("td", null, mo.y + "年" + (mo.m + 1) + "月"));
             catKeys.forEach(function (k) { var v = inM.filter(function (x) { return (x.cat || "未分類") === k; }).reduce(function (a, x) { return a + x.amount; }, 0); tr.appendChild(el("td", "num", v ? yen(v) : "—")); });
             var tot = inM.reduce(function (a, x) { return a + x.amount; }, 0);
             var tdT = el("td", "num"); tdT.appendChild(el("b", null, tot ? yen(tot) : "—")); tr.appendChild(tdT);
+            if (csInc.length) { var iM = sumIn(csInc.filter(function (x) { return x.date >= mo.from && x.date <= mo.to; })); tr.appendChild(el("td", "num inc", iM ? yen(iM) : "—")); var nM = iM - tot; tr.appendChild(el("td", "num " + (nM >= 0 ? "inc" : "warn"), (iM || tot) ? (nM >= 0 ? "+" : "−") + yen(Math.abs(nM)) : "—")); }
             tbm.appendChild(tr);
           });
-          var trT = el("tr", "an-tot"); trT.appendChild(el("td", null, "合計")); catKeys.forEach(function (k) { trT.appendChild(el("td", "num", yen(cg[k]))); }); var tdA = el("td", "num"); tdA.appendChild(el("b", null, yen(csT))); trT.appendChild(tdA); tbm.appendChild(trT);
+          var trT = el("tr", "an-tot"); trT.appendChild(el("td", null, "合計")); catKeys.forEach(function (k) { trT.appendChild(el("td", "num", yen(cg[k]))); }); var tdA = el("td", "num"); tdA.appendChild(el("b", null, yen(csT))); trT.appendChild(tdA); if (csInc.length) { trT.appendChild(el("td", "num inc", yen(csI))); trT.appendChild(el("td", "num " + (net0 >= 0 ? "inc" : "warn"), (net0 >= 0 ? "+" : "−") + yen(Math.abs(net0)))); } tbm.appendChild(trT);
           var twm = el("div", "an-tablew"); twm.appendChild(tbm); cmt.appendChild(twm);
           grid.appendChild(cmt);
           // タグ（会社）ごと × 月
@@ -9052,7 +9116,7 @@
             var twt = el("div", "an-tablew"); twt.appendChild(tbt); cmt2.appendChild(twt);
             grid.appendChild(cmt2);
           }
-          anLast.costRows = costExportRows(csR.slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; }));
+          anLast.costRows = costExportRows(csAll.slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; }));
         } else anLast.costRows = null;
 
         // ---- 完了タスク一覧 ----
@@ -9391,8 +9455,9 @@
     var ctot = costsOfTask(t.id);
     if (ctot.length) {
       var cb0 = el("span", "badge-cost");
-      cb0.innerHTML = icoHTML("yen", 12) + escHTML(yen(costTotalOfTask(t.id)).replace("¥", "")) + (ctot.length > 1 ? "（" + ctot.length + "件）" : "");
-      cb0.title = costName() + "：" + ctot.map(function (x) { return (x.cat ? x.cat + " " : "") + x.title + " " + yen(x.amount); }).join(" / ") + "\nクリックで一覧へ";
+      var cOut = costTotalOfTask(t.id), cIn = costIncOfTask(t.id);
+      cb0.innerHTML = icoHTML("yen", 12) + escHTML((cOut || !cIn ? yen(cOut).replace("¥", "") : "") + (cIn ? (cOut ? " ／ " : "") + "収入 " + yen(cIn) : "")) + (ctot.length > 1 ? "（" + ctot.length + "件）" : "");
+      cb0.title = costName() + "：" + ctot.map(function (x) { return (isInc(x) ? "［収入］" : "") + (x.cat ? x.cat + " " : "") + x.title + " " + yen(x.amount); }).join(" / ") + "\nクリックで一覧へ";
       cb0.addEventListener("click", function (e) { e.stopPropagation(); costShowTask(t.id); });
       meta.appendChild(cb0);
     }
@@ -9561,7 +9626,7 @@
       item("calendar", farmMode() ? "収穫予定日（締切）" : "締切日", t.deadline ? formatDue(t.deadline) : "なし", function () { openPopover(anchor, function (q) { fillDuePop(q, t); }); });
       item("hourglass", "相手待ち・保留", t.wait ? t.wait.type + (t.wait.who ? "（" + t.wait.who + "）" : "") : "", function () { openPopover(anchor, function (q) { fillWaitPop(q, t.id); }); });
       item("subtask", "子タスクを追加", t.subs && t.subs.length ? t.subs.length + "件" : "", function () { subFocus = t.id; expandedIds[t.id] = true; render(); });
-      item("yen", costName() + "を記録", costTotalOfTask(t.id) ? yen(costTotalOfTask(t.id)) + "（" + costsOfTask(t.id).length + "件）" : "", function () { costFromTask(t); });
+      item("yen", costName() + "を記録", costsOfTask(t.id).length ? yen(costTotalOfTask(t.id)) + (costIncOfTask(t.id) ? "・収入 " + yen(costIncOfTask(t.id)) : "") + "（" + costsOfTask(t.id).length + "件）" : "", function () { costFromTask(t); });
       item("tag", "タグ", tagNames(t.tags).map(function (n) { return "#" + n; }).join(" "), function () { openPopover(anchor, function (q) { fillTagPop(q, t.id); }); });
       item(t.later ? "coffee" : "flag", "優先度", t.urgent ? "最優先" : t.later ? "時間があるとき" : "ふつう", function () { openPopover(anchor, function (q) { fillPrioPop(q, prioOf(t), function (k) { var x = findTask(t.id); if (x) { setPrio(x, k); save(); render(); if (k !== "normal") motionPop(x.id); } }); }); });
       item("x", "削除", "", function () { deleteTask(t.id); }, "danger");
@@ -10642,6 +10707,7 @@
 
   /* ---- 更新情報（アップデートのお知らせ） ---- */
   var UPDATES = [
+    { v: "2026-12-10a", d: "12/10", t: "収入も記録できるように", items: ["費用タブの入力で「支出／収入」を切り替えられます（収入は緑で表示、差引も出ます）", "設定 →「タブ・お金の記録」で収入の区分も自分用に編集できます", "並び順の名前順を「名前順 ↑ / ↓」に短く"] },
     { v: "2026-12-09q", d: "12/9", t: "費用の日付", items: ["タスクから費用を記録すると、日付はそのタスクを追加した日に", "一覧の各行の日付を押すと、その場で日付を変えられます"] },
     { v: "2026-12-09p", d: "12/9", t: "費用の集計を分析に", items: ["費用タブは記録と一覧に集中（合計は1行で表示）", "分析の「費用」タブに、推移のグラフ・月ごと×区分の表・月ごと×タグ（会社）の表を追加"] },
     { v: "2026-12-09o", d: "12/9", t: "お金の記録（費用タブ）", items: ["修理費・部品費などの金額を記録できる「費用」タブ（設定 →「タブ・お金の記録」でオンにします。名前や区分は自分用に変えられます）", "タスクの「…」→「費用を記録」で、そのタスクに金額をつなげられます。タスクには合計額が出て、押すと内訳へ", "区分ごと・タグ（小タグ＝依頼先の会社など）ごとの合計、Excel・CSVでの書き出し"] },
